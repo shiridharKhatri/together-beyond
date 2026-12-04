@@ -1,0 +1,12 @@
+import { audio } from '../../engine/audio/AudioManager.js';
+
+/** Chooses ambience and music from where the player is and what they are doing. */
+export class Soundscape {
+  constructor(level) { this.level = level; const at = (id) => level.byId.get(id).pos; this.points = [['river', 'ambience/river', [at('river')[0], at('river')[1], at('river')[2]], 0.9], ['brook', 'ambience/river', [0, 3.6, 173], 0.35], ['gorgeFall', 'ambience/waterfall', [level.json.waterfalls?.[0]?.pos ?? at('gorgeRiver')].flat(), 1], ['curtain', 'ambience/waterfall', [...at('curtain')], 1]]; this.track = null; this.puzzleUntil = 0; }
+  update(camera, s, tick, cave, me) {
+    if (!audio.ctx) return; audio.loop('forest', 'ambience/forest', { volume: 0.55 * (1 - cave) }); audio.loop('wind', 'ambience/wind', { volume: (0.12 + Math.max(0, me.y - 10) * 0.008) * (1 - cave) }); audio.loop('cave', 'ambience/cave', { volume: 0.6 * cave });
+    for (const [id, path, pos, vol] of this.points) { const d = Math.hypot(pos[2] - me.z, (id === 'river' || id === 'brook' ? 0 : pos[0] - me.x)); const p = id === 'river' || id === 'brook' ? [me.x, pos[1], pos[2]] : pos; if (d < 70 || audio.loops.has(id)) audio.loop(id, path, { pos: p, volume: d < 70 ? vol : 0, ref: 7 }); } const g = s.entities.get('gorgeMachine')?.on || s.entities.get('lift')?.rate > 0; audio.loop('machine', 'effects/machine', { volume: g ? 0.4 : 0, bus: 'effects', pos: g ? [me.x, me.y, me.z - 6] : null });
+    const working = s.entities.get('runeWall')?.on || s.entities.get('gorgeMachine')?.on || s.entities.get('basinMachine')?.on || (s.objective >= 8 && s.objective < 11); if (working) this.puzzleUntil = tick + 1200; const want = s.cinematic ? null : tick < this.puzzleUntil ? 'puzzle' : 'explore'; if (want && want !== this.track) { this.track = want; audio.playMusic(want, 4); } if (!want) this.track = null;
+  }
+  stop() { if (audio.ctx) audio.stopLoops(); this.track = null; }
+}

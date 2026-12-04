@@ -6,7 +6,7 @@ export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
 if (existsSync(path.join(ROOT, '.env'))) process.loadEnvFile(path.join(ROOT, '.env'));
 const e = process.env, int = (k, d) => { const v = e[k] === undefined ? d : Number(e[k]); if (!Number.isInteger(v)) throw new Error(`${k} must be a whole number`); return v; };
 export const config = {
-  port: int('PORT', 2567), host: e.HOST || '0.0.0.0', production: e.NODE_ENV === 'production',
+  port: int(e.NODE_ENV === 'production' && e.PORT ? 'PORT' : 'SERVER_PORT', 2567), host: e.HOST || '0.0.0.0', production: e.NODE_ENV === 'production',
   mongoUri: e.MONGODB_URI ?? 'mongodb://127.0.0.1:27017/together_beyond',
   dataDir: e.SAVE_DIR || path.join(ROOT, 'server/.data'),
   reconnectSeconds: int('RECONNECT_SECONDS', 120), inviteMinutes: int('INVITE_MINUTES', 120),

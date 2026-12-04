@@ -1,0 +1,8 @@
+/** Rolling frame statistics. Reads the renderer's own counters; nothing here is estimated except GPU bytes, which three reports. */
+export class PerfMonitor {
+  constructor(n = 240) { this.t = new Float32Array(n); this.i = 0; this.n = 0; this.cpu = 0; this.draw = 0; this.next = 0; }
+  frame(ms, cpu, draw) { this.t[this.i] = ms; this.i = (this.i + 1) % this.t.length; this.n = Math.min(this.n + 1, this.t.length); this.cpu += (cpu - this.cpu) * 0.05; this.draw += (draw - this.draw) * 0.05; }
+  due(now) { if (now < this.next) return false; this.next = now + 400; return true; }
+  stats() { const a = [...this.t.subarray(0, this.n)].sort((x, y) => x - y), avg = a.reduce((x, y) => x + y, 0) / (a.length || 1); return { fps: 1000 / avg, ms: avg, p95: a[Math.floor(a.length * 0.95)] ?? 0, p99: a[Math.floor(a.length * 0.99)] ?? 0 }; }
+  snapshot(g) { const s = this.stats(), r = g.renderer, i = r.stats(), S = g.session, heap = performance.memory?.usedJSHeapSize; return { FPS: s.fps.toFixed(0), 'Frame (avg / p95)': `${s.ms.toFixed(1)} / ${s.p95.toFixed(1)} ms`, 'CPU game / draw': `${this.cpu.toFixed(1)} / ${this.draw.toFixed(1)} ms`, 'Draw calls': i.calls, Triangles: i.triangles.toLocaleString('en'), Textures: i.textures, Geometries: i.geometries, 'GPU memory': `${(i.bytes / 1e6).toFixed(0)} MB`, 'JS heap': heap ? `${(heap / 1e6).toFixed(0)} MB` : 'n/a', Backend: r.backend, Internal: `${r.internal?.join(' x ')} (${Math.round(r.scale * 100)}%)`, 'Plant cells': g.world.vegetation.loadedCells, Colliders: S?.physics.info.size ?? 0, Latency: S ? `${Math.round(g.net.rtt)} ms` : 'n/a', Corrections: S ? `${S.predictor.stats.corrections} (last ${S.predictor.stats.lastError.toFixed(3)} m)` : 'n/a' }; }
+}

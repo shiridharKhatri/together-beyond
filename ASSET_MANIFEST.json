@@ -1,0 +1,2293 @@
+{
+  "generatedBy": "scripts/generate-asset-manifest.mjs",
+  "assets": [
+    {
+      "id": "animations-animations",
+      "name": "Character animations",
+      "author": "Quaternius",
+      "sourceUrl": [
+        "https://quaternius.itch.io/universal-animation-library",
+        "https://quaternius.itch.io/universal-animation-library-2"
+      ],
+      "downloadUrl": [
+        "https://quaternius.itch.io/universal-animation-library (upload 17958403: Universal Animation Library[Standard].zip)",
+        "https://quaternius.itch.io/universal-animation-library-2 (upload 17958478: Universal Animation Library 2[Standard].zip)"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/animations/animations.glb",
+      "format": "glb",
+      "size": 1381572,
+      "sha256": "905992a522076af2bb600b080238c3a14261dbbc13df03857309cd2ab0bad86a",
+      "triangles": 0,
+      "textures": [],
+      "animations": [
+        "crouch",
+        "dance",
+        "kneel",
+        "idle",
+        "talk",
+        "interact",
+        "run",
+        "land",
+        "jumpLoop",
+        "jumpStart",
+        "pickup",
+        "push",
+        "sitEnter",
+        "sit",
+        "channel",
+        "cast",
+        "sprint",
+        "swim",
+        "swimIdle",
+        "walk",
+        "climbUp",
+        "plant",
+        "call",
+        "wake",
+        "fall",
+        "throw",
+        "carry",
+        "yes"
+      ],
+      "optimization": "Meshopt geometry, KTX2/Basis textures, deduplicated materials, generated LODs"
+    },
+    {
+      "id": "audio-ambience-cave",
+      "name": "cave",
+      "author": "JaggedStone",
+      "sourceUrl": [
+        "https://opengameart.org/content/loopable-dungeon-ambience"
+      ],
+      "downloadUrl": [
+        "https://opengameart.org/sites/default/files/dungeon_ambient_1_0.ogg"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/audio/ambience/cave.mp3",
+      "format": "mp3",
+      "size": 1510129,
+      "sha256": "77e4a82f674457351b795a37ff77620843ef5bc2d400caf2c8b3d257633ce5dc",
+      "triangles": null,
+      "textures": [],
+      "animations": [],
+      "optimization": "trimmed, loudness-normalised, MP3"
+    },
+    {
+      "id": "audio-ambience-forest",
+      "name": "forest",
+      "author": "TinyWorlds",
+      "sourceUrl": [
+        "https://opengameart.org/content/forest-ambience"
+      ],
+      "downloadUrl": [
+        "https://opengameart.org/sites/default/files/Forest_Ambience.mp3"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/audio/ambience/forest.mp3",
+      "format": "mp3",
+      "size": 641192,
+      "sha256": "553e55fd8d6b8c42256c30763bc5505eeb5d439b9e06dc5c5bd18c5c7facfde9",
+      "triangles": null,
+      "textures": [],
+      "animations": [],
+      "optimization": "trimmed, loudness-normalised, MP3"
+    },
+    {
+      "id": "audio-ambience-river",
+      "name": "river",
+      "author": "Thimras",
+      "sourceUrl": [
+        "https://opengameart.org/content/park-ambiences"
+      ],
+      "downloadUrl": [
+        "https://opengameart.org/sites/default/files/park_ambience_river.wav"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/audio/ambience/river.mp3",
+      "format": "mp3",
+      "size": 240788,
+      "sha256": "471253e55a6097fd90949d1b044d8d964b7c288b1d943785307ff789d4e9119a",
+      "triangles": null,
+      "textures": [],
+      "animations": [],
+      "optimization": "trimmed, loudness-normalised, MP3"
+    },
+    {
+      "id": "audio-ambience-waterfall",
+      "name": "waterfall",
+      "author": "Roars Games",
+      "sourceUrl": [
+        "https://opengameart.org/content/nhfea-sound"
+      ],
+      "downloadUrl": [
+        "https://opengameart.org/sites/default/files/sound.zip"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/audio/ambience/waterfall.mp3",
+      "format": "mp3",
+      "size": 108817,
+      "sha256": "0391c4e43e777315ba376ca90e95ba90d2031d7db013f55ccf0acdddd8b39d87",
+      "triangles": null,
+      "textures": [],
+      "animations": [],
+      "optimization": "trimmed, loudness-normalised, MP3"
+    },
+    {
+      "id": "audio-ambience-wind",
+      "name": "wind",
+      "author": "Bashar3A",
+      "sourceUrl": [
+        "https://opengameart.org/content/mild-wind-background-noise"
+      ],
+      "downloadUrl": [
+        "https://opengameart.org/sites/default/files/wind%20background%20noise%202.wav"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/audio/ambience/wind.mp3",
+      "format": "mp3",
+      "size": 624892,
+      "sha256": "675feda0d156294cd10516c8fb454823cbd77f0a690dec7afdb3e9c142d03fac",
+      "triangles": null,
+      "textures": [],
+      "animations": [],
+      "optimization": "trimmed, loudness-normalised, MP3"
+    },
+    {
+      "id": "audio-effects-bounce",
+      "name": "bounce",
+      "author": "Kenney",
+      "sourceUrl": [
+        "https://opengameart.org/content/interface-sounds"
+      ],
+      "downloadUrl": [
+        "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/audio/effects/bounce.mp3",
+      "format": "mp3",
+      "size": 2865,
+      "sha256": "2a4dfe250ebd8ef5b9bb45bcff6cee13d5973b440c07a241e67622aaf26d4373",
+      "triangles": null,
+      "textures": [],
+      "animations": [],
+      "optimization": "trimmed, loudness-normalised, MP3"
+    },
+    {
+      "id": "audio-effects-chapter",
+      "name": "chapter",
+      "author": "Kenney",
+      "sourceUrl": [
+        "https://opengameart.org/content/85-short-music-jingles"
+      ],
+      "downloadUrl": [
+        "https://opengameart.org/sites/default/files/jingleSounds_Kenney.zip"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/audio/effects/chapter.mp3",
+      "format": "mp3",
+      "size": 22194,
+      "sha256": "8af9771f13fe692d378c58a942e8a882e8c95036a8d7cda2528b08e9a7050b84",
+      "triangles": null,
+      "textures": [],
+      "animations": [],
+      "optimization": "trimmed, loudness-normalised, MP3"
+    },
+    {
+      "id": "audio-effects-checkpoint",
+      "name": "checkpoint",
+      "author": "Kenney",
+      "sourceUrl": [
+        "https://opengameart.org/content/85-short-music-jingles"
+      ],
+      "downloadUrl": [
+        "https://opengameart.org/sites/default/files/jingleSounds_Kenney.zip"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/audio/effects/checkpoint.mp3",
+      "format": "mp3",
+      "size": 15507,
+      "sha256": "4fc58ab739d71c519a1eed2df195c91daca3d920c45ae055966b7bc66e3ac86f",
+      "triangles": null,
+      "textures": [],
+      "animations": [],
+      "optimization": "trimmed, loudness-normalised, MP3"
+    },
+    {
+      "id": "audio-effects-collect",
+      "name": "collect",
+      "author": "rubberduck",
+      "sourceUrl": [
+        "https://opengameart.org/content/80-cc0-rpg-sfx"
+      ],
+      "downloadUrl": [
+        "https://opengameart.org/sites/default/files/80-CC0-RPG-SFX_0.zip"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/audio/effects/collect.mp3",
+      "format": "mp3",
+      "size": 7880,
+      "sha256": "d20db0399241438c119d0a4f7797703215a6439dfc7f237d013bc4c7a42f6e38",
+      "triangles": null,
+      "textures": [],
+      "animations": [],
+      "optimization": "trimmed, loudness-normalised, MP3"
+    },
+    {
+      "id": "audio-effects-crystal",
+      "name": "crystal",
+      "author": "rubberduck",
+      "sourceUrl": [
+        "https://opengameart.org/content/80-cc0-rpg-sfx"
+      ],
+      "downloadUrl": [
+        "https://opengameart.org/sites/default/files/80-CC0-RPG-SFX_0.zip"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/audio/effects/crystal.mp3",
+      "format": "mp3",
+      "size": 7253,
+      "sha256": "9c793ae62cb88d4930ca5521149aac6b657b0147d3d9b8f6e45c6ca93f33a6a2",
+      "triangles": null,
+      "textures": [],
+      "animations": [],
+      "optimization": "trimmed, loudness-normalised, MP3"
+    },
+    {
+      "id": "audio-effects-emote",
+      "name": "emote",
+      "author": "Kenney",
+      "sourceUrl": [
+        "https://opengameart.org/content/interface-sounds"
+      ],
+      "downloadUrl": [
+        "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/audio/effects/emote.mp3",
+      "format": "mp3",
+      "size": 1924,
+      "sha256": "2fce213ade828fadf81e04dc21afeab81569ddd7f280fce65232fe762bc8fc4f",
+      "triangles": null,
+      "textures": [],
+      "animations": [],
+      "optimization": "trimmed, loudness-normalised, MP3"
+    },
+    {
+      "id": "audio-effects-fizzle",
+      "name": "fizzle",
+      "author": "Kenney",
+      "sourceUrl": [
+        "https://opengameart.org/content/interface-sounds"
+      ],
+      "downloadUrl": [
+        "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/audio/effects/fizzle.mp3",
+      "format": "mp3",
+      "size": 1924,
+      "sha256": "72b37a3ac19b040c3fb46e12a5c0debcb946a6f67d0539dfae3a2371e3180009",
+      "triangles": null,
+      "textures": [],
+      "animations": [],
+      "optimization": "trimmed, loudness-normalised, MP3"
+    },
+    {
+      "id": "audio-effects-freeze",
+      "name": "freeze",
+      "author": "artisticdude",
+      "sourceUrl": [
+        "https://opengameart.org/content/freeze-spell-0"
+      ],
+      "downloadUrl": [
+        "https://opengameart.org/sites/default/files/freeze.wav"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/audio/effects/freeze.mp3",
+      "format": "mp3",
+      "size": 26425,
+      "sha256": "afb525eed2370a3149ced17bfd78cd426ed02cb0cdfce95672a71fb886323a0e",
+      "triangles": null,
+      "textures": [],
+      "animations": [],
+      "optimization": "trimmed, loudness-normalised, MP3"
+    },
+    {
+      "id": "audio-effects-gate",
+      "name": "gate",
+      "author": "bonebrah",
+      "sourceUrl": [
+        "https://opengameart.org/content/stone-door"
+      ],
+      "downloadUrl": [
+        "https://opengameart.org/sites/default/files/stone_door.ogg"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/audio/effects/gate.mp3",
+      "format": "mp3",
+      "size": 20419,
+      "sha256": "768c386801a0e8332b8c709f3d5c8b3ae7423fbb283d4bed63244b26a11284c7",
+      "triangles": null,
+      "textures": [],
+      "animations": [],
+      "optimization": "trimmed, loudness-normalised, MP3"
+    },
+    {
+      "id": "audio-effects-grow",
+      "name": "grow",
+      "author": "rubberduck",
+      "sourceUrl": [
+        "https://opengameart.org/content/80-cc0-rpg-sfx"
+      ],
+      "downloadUrl": [
+        "https://opengameart.org/sites/default/files/80-CC0-RPG-SFX_0.zip"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/audio/effects/grow.mp3",
+      "format": "mp3",
+      "size": 8507,
+      "sha256": "fec4913871bf9932d833611067636804eee25b82a5fa82b7c61539a74dec2be5",
+      "triangles": null,
+      "textures": [],
+      "animations": [],
+      "optimization": "trimmed, loudness-normalised, MP3"
+    },
+    {
+      "id": "audio-effects-jump",
+      "name": "jump",
+      "author": "rubberduck",
+      "sourceUrl": [
+        "https://opengameart.org/content/100-cc0-sfx-2"
+      ],
+      "downloadUrl": [
+        "https://opengameart.org/sites/default/files/sfx_100_v2.zip"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/audio/effects/jump.mp3",
+      "format": "mp3",
+      "size": 7880,
+      "sha256": "c306bc941270e8afab299e4684a4fcaf374e9dee49fac942071b7ef06022db9c",
+      "triangles": null,
+      "textures": [],
+      "animations": [],
+      "optimization": "trimmed, loudness-normalised, MP3"
+    },
+    {
+      "id": "audio-effects-land",
+      "name": "land",
+      "author": "Kenney",
+      "sourceUrl": [
+        "https://opengameart.org/content/50-rpg-sound-effects"
+      ],
+      "downloadUrl": [
+        "https://opengameart.org/sites/default/files/RPGsounds_Kenney.zip"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/audio/effects/land.mp3",
+      "format": "mp3",
+      "size": 8821,
+      "sha256": "0f949136bc6f72c79fe91fc5ba1b5c6014a88180cc253855a608cd75134b9425",
+      "triangles": null,
+      "textures": [],
+      "animations": [],
+      "optimization": "trimmed, loudness-normalised, MP3"
+    },
+    {
+      "id": "audio-effects-lever",
+      "name": "lever",
+      "author": "rubberduck",
+      "sourceUrl": [
+        "https://opengameart.org/content/100-cc0-sfx-2"
+      ],
+      "downloadUrl": [
+        "https://opengameart.org/sites/default/files/sfx_100_v2.zip"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/audio/effects/lever.mp3",
+      "format": "mp3",
+      "size": 3492,
+      "sha256": "ae8a3d9d0328d71c81768a3fcfdb4e3b0cd382b373e1d43e5781b9e5444f60ac",
+      "triangles": null,
+      "textures": [],
+      "animations": [],
+      "optimization": "trimmed, loudness-normalised, MP3"
+    },
+    {
+      "id": "audio-effects-machine",
+      "name": "machine",
+      "author": "rubberduck",
+      "sourceUrl": [
+        "https://opengameart.org/content/100-cc0-sfx-2"
+      ],
+      "downloadUrl": [
+        "https://opengameart.org/sites/default/files/sfx_100_v2.zip"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/audio/effects/machine.mp3",
+      "format": "mp3",
+      "size": 77470,
+      "sha256": "e0e085a93aa682eb92185add12f12c417c0744a0d3631f714bd06c920563c666",
+      "triangles": null,
+      "textures": [],
+      "animations": [],
+      "optimization": "trimmed, loudness-normalised, MP3"
+    },
+    {
+      "id": "audio-effects-pickup",
+      "name": "pickup",
+      "author": "Kenney",
+      "sourceUrl": [
+        "https://opengameart.org/content/50-rpg-sound-effects"
+      ],
+      "downloadUrl": [
+        "https://opengameart.org/sites/default/files/RPGsounds_Kenney.zip"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/audio/effects/pickup.mp3",
+      "format": "mp3",
+      "size": 6626,
+      "sha256": "44d53e4918cdc794d54974783f4206734d68286c92019880bec88987acaeea9e",
+      "triangles": null,
+      "textures": [],
+      "animations": [],
+      "optimization": "trimmed, loudness-normalised, MP3"
+    },
+    {
+      "id": "audio-effects-ping",
+      "name": "ping",
+      "author": "Kenney",
+      "sourceUrl": [
+        "https://opengameart.org/content/interface-sounds"
+      ],
+      "downloadUrl": [
+        "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/audio/effects/ping.mp3",
+      "format": "mp3",
+      "size": 6626,
+      "sha256": "ea4ec851a086f6bb9473405d44534ddb4d3cbd7537d7fa32b77ac091f9812177",
+      "triangles": null,
+      "textures": [],
+      "animations": [],
+      "optimization": "trimmed, loudness-normalised, MP3"
+    },
+    {
+      "id": "audio-effects-plateDown",
+      "name": "plateDown",
+      "author": "rubberduck",
+      "sourceUrl": [
+        "https://opengameart.org/content/100-cc0-sfx-2"
+      ],
+      "downloadUrl": [
+        "https://opengameart.org/sites/default/files/sfx_100_v2.zip"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/audio/effects/plateDown.mp3",
+      "format": "mp3",
+      "size": 6626,
+      "sha256": "a9a2e5916fa69fd843ca55aaa63c336a667fb6b0e96fba7fadd0d53dbbc9dce6",
+      "triangles": null,
+      "textures": [],
+      "animations": [],
+      "optimization": "trimmed, loudness-normalised, MP3"
+    },
+    {
+      "id": "audio-effects-plateUp",
+      "name": "plateUp",
+      "author": "rubberduck",
+      "sourceUrl": [
+        "https://opengameart.org/content/100-cc0-sfx-2"
+      ],
+      "downloadUrl": [
+        "https://opengameart.org/sites/default/files/sfx_100_v2.zip"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/audio/effects/plateUp.mp3",
+      "format": "mp3",
+      "size": 7253,
+      "sha256": "5e56a61a3adc77284e835fa20e3b15af203e5153ce13c73254eec4f26ecaae99",
+      "triangles": null,
+      "textures": [],
+      "animations": [],
+      "optimization": "trimmed, loudness-normalised, MP3"
+    },
+    {
+      "id": "audio-effects-power",
+      "name": "power",
+      "author": "rubberduck",
+      "sourceUrl": [
+        "https://opengameart.org/content/100-cc0-sfx-2"
+      ],
+      "downloadUrl": [
+        "https://opengameart.org/sites/default/files/sfx_100_v2.zip"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/audio/effects/power.mp3",
+      "format": "mp3",
+      "size": 3492,
+      "sha256": "a13b52def55aa60857e5ea748260616154331a1f89b2b08b6394ae6745013556",
+      "triangles": null,
+      "textures": [],
+      "animations": [],
+      "optimization": "trimmed, loudness-normalised, MP3"
+    },
+    {
+      "id": "audio-effects-respawn",
+      "name": "respawn",
+      "author": "Roars Games",
+      "sourceUrl": [
+        "https://opengameart.org/content/nhfea-sound"
+      ],
+      "downloadUrl": [
+        "https://opengameart.org/sites/default/files/sound.zip"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/audio/effects/respawn.mp3",
+      "format": "mp3",
+      "size": 22927,
+      "sha256": "bc7ae1d406977596053aee8d8dc87819f25a4d9382060fbde0b796792818fd01",
+      "triangles": null,
+      "textures": [],
+      "animations": [],
+      "optimization": "trimmed, loudness-normalised, MP3"
+    },
+    {
+      "id": "audio-effects-reveal",
+      "name": "reveal",
+      "author": "Roars Games",
+      "sourceUrl": [
+        "https://opengameart.org/content/nhfea-sound"
+      ],
+      "downloadUrl": [
+        "https://opengameart.org/sites/default/files/sound.zip"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/audio/effects/reveal.mp3",
+      "format": "mp3",
+      "size": 22927,
+      "sha256": "bc7ae1d406977596053aee8d8dc87819f25a4d9382060fbde0b796792818fd01",
+      "triangles": null,
+      "textures": [],
+      "animations": [],
+      "optimization": "trimmed, loudness-normalised, MP3"
+    },
+    {
+      "id": "audio-effects-rumble",
+      "name": "rumble",
+      "author": "Roars Games",
+      "sourceUrl": [
+        "https://opengameart.org/content/nhfea-sound"
+      ],
+      "downloadUrl": [
+        "https://opengameart.org/sites/default/files/sound.zip"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/audio/effects/rumble.mp3",
+      "format": "mp3",
+      "size": 29196,
+      "sha256": "ff825233fbbc2268c230d3ae884bc3a710ef87651d1dd3b898b12abfe92e345f",
+      "triangles": null,
+      "textures": [],
+      "animations": [],
+      "optimization": "trimmed, loudness-normalised, MP3"
+    },
+    {
+      "id": "audio-effects-rune",
+      "name": "rune",
+      "author": "Kenney",
+      "sourceUrl": [
+        "https://opengameart.org/content/interface-sounds"
+      ],
+      "downloadUrl": [
+        "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/audio/effects/rune.mp3",
+      "format": "mp3",
+      "size": 2238,
+      "sha256": "0f239d0504b82c285a0dd03f63eb514c74827728d0d18009b20a483c849900b0",
+      "triangles": null,
+      "textures": [],
+      "animations": [],
+      "optimization": "trimmed, loudness-normalised, MP3"
+    },
+    {
+      "id": "audio-effects-solved",
+      "name": "solved",
+      "author": "Kenney",
+      "sourceUrl": [
+        "https://opengameart.org/content/85-short-music-jingles"
+      ],
+      "downloadUrl": [
+        "https://opengameart.org/sites/default/files/jingleSounds_Kenney.zip"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/audio/effects/solved.mp3",
+      "format": "mp3",
+      "size": 25956,
+      "sha256": "ebf2219eb01de5992faed81675c91b0f96f7a34929170b52ac2b9513acd4071a",
+      "triangles": null,
+      "textures": [],
+      "animations": [],
+      "optimization": "trimmed, loudness-normalised, MP3"
+    },
+    {
+      "id": "audio-effects-splash",
+      "name": "splash",
+      "author": "Peludo",
+      "sourceUrl": [
+        "https://opengameart.org/content/water-splash-and-sand-footsteps"
+      ],
+      "downloadUrl": [
+        "https://opengameart.org/sites/default/files/splash1_0.wav"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/audio/effects/splash.mp3",
+      "format": "mp3",
+      "size": 20106,
+      "sha256": "7223921903ac98dbe6108e92a7dddf5eb6a5969c363dff987ca4594aebea999a",
+      "triangles": null,
+      "textures": [],
+      "animations": [],
+      "optimization": "trimmed, loudness-normalised, MP3"
+    },
+    {
+      "id": "audio-effects-thaw",
+      "name": "thaw",
+      "author": "rubberduck",
+      "sourceUrl": [
+        "https://opengameart.org/content/100-cc0-sfx-2"
+      ],
+      "downloadUrl": [
+        "https://opengameart.org/sites/default/files/sfx_100_v2.zip"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/audio/effects/thaw.mp3",
+      "format": "mp3",
+      "size": 5059,
+      "sha256": "e0874e9917b1bea89a190148c4be1d0e2a1700bb2d136656dbafe11fcdeab15e",
+      "triangles": null,
+      "textures": [],
+      "animations": [],
+      "optimization": "trimmed, loudness-normalised, MP3"
+    },
+    {
+      "id": "audio-effects-wither",
+      "name": "wither",
+      "author": "rubberduck",
+      "sourceUrl": [
+        "https://opengameart.org/content/100-cc0-sfx-2"
+      ],
+      "downloadUrl": [
+        "https://opengameart.org/sites/default/files/sfx_100_v2.zip"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/audio/effects/wither.mp3",
+      "format": "mp3",
+      "size": 6313,
+      "sha256": "4858883c755cd9887ed39325954f4f93411c1dee369437d21b7d5f1623a45086",
+      "triangles": null,
+      "textures": [],
+      "animations": [],
+      "optimization": "trimmed, loudness-normalised, MP3"
+    },
+    {
+      "id": "audio-effects-wrong",
+      "name": "wrong",
+      "author": "Kenney",
+      "sourceUrl": [
+        "https://opengameart.org/content/interface-sounds"
+      ],
+      "downloadUrl": [
+        "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/audio/effects/wrong.mp3",
+      "format": "mp3",
+      "size": 6940,
+      "sha256": "f1ea1486c8facaefecea0d69a3ac9893bb7aae416eda9cd4ef345a6cf85a1ec5",
+      "triangles": null,
+      "textures": [],
+      "animations": [],
+      "optimization": "trimmed, loudness-normalised, MP3"
+    },
+    {
+      "id": "audio-footsteps-grass0",
+      "name": "grass0",
+      "author": "Kenney",
+      "sourceUrl": [
+        "https://opengameart.org/content/50-rpg-sound-effects"
+      ],
+      "downloadUrl": [
+        "https://opengameart.org/sites/default/files/RPGsounds_Kenney.zip"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/audio/footsteps/grass0.mp3",
+      "format": "mp3",
+      "size": 3805,
+      "sha256": "916a268da76e1198520b62b4f60303bbc6ebb8dcd966ddd4f87483268e7c29a9",
+      "triangles": null,
+      "textures": [],
+      "animations": [],
+      "optimization": "trimmed, loudness-normalised, MP3"
+    },
+    {
+      "id": "audio-footsteps-grass1",
+      "name": "grass1",
+      "author": "Kenney",
+      "sourceUrl": [
+        "https://opengameart.org/content/50-rpg-sound-effects"
+      ],
+      "downloadUrl": [
+        "https://opengameart.org/sites/default/files/RPGsounds_Kenney.zip"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/audio/footsteps/grass1.mp3",
+      "format": "mp3",
+      "size": 4119,
+      "sha256": "6542c043b77a5b24dabb2e8114d86b1d1f9cd202cb36fc8ab6b003c06aa91378",
+      "triangles": null,
+      "textures": [],
+      "animations": [],
+      "optimization": "trimmed, loudness-normalised, MP3"
+    },
+    {
+      "id": "audio-footsteps-grass2",
+      "name": "grass2",
+      "author": "Kenney",
+      "sourceUrl": [
+        "https://opengameart.org/content/50-rpg-sound-effects"
+      ],
+      "downloadUrl": [
+        "https://opengameart.org/sites/default/files/RPGsounds_Kenney.zip"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/audio/footsteps/grass2.mp3",
+      "format": "mp3",
+      "size": 3805,
+      "sha256": "81871ce1aa17d367d749fefe8504dbb239d91e526705c28c46bf73bcd252f0da",
+      "triangles": null,
+      "textures": [],
+      "animations": [],
+      "optimization": "trimmed, loudness-normalised, MP3"
+    },
+    {
+      "id": "audio-footsteps-grass3",
+      "name": "grass3",
+      "author": "Kenney",
+      "sourceUrl": [
+        "https://opengameart.org/content/50-rpg-sound-effects"
+      ],
+      "downloadUrl": [
+        "https://opengameart.org/sites/default/files/RPGsounds_Kenney.zip"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/audio/footsteps/grass3.mp3",
+      "format": "mp3",
+      "size": 4119,
+      "sha256": "fdcb0e6df45e7263fcd38530942e735f28bdea2c03b39b86d330427948d9fd95",
+      "triangles": null,
+      "textures": [],
+      "animations": [],
+      "optimization": "trimmed, loudness-normalised, MP3"
+    },
+    {
+      "id": "audio-footsteps-stone0",
+      "name": "stone0",
+      "author": "rubberduck",
+      "sourceUrl": [
+        "https://opengameart.org/content/100-cc0-sfx-2"
+      ],
+      "downloadUrl": [
+        "https://opengameart.org/sites/default/files/sfx_100_v2.zip"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/audio/footsteps/stone0.mp3",
+      "format": "mp3",
+      "size": 5686,
+      "sha256": "ddbdd0136de378122d7b60a28a11a8ae5ada6057ead5a291c9e5eff63bcb5868",
+      "triangles": null,
+      "textures": [],
+      "animations": [],
+      "optimization": "trimmed, loudness-normalised, MP3"
+    },
+    {
+      "id": "audio-footsteps-stone1",
+      "name": "stone1",
+      "author": "rubberduck",
+      "sourceUrl": [
+        "https://opengameart.org/content/100-cc0-sfx-2"
+      ],
+      "downloadUrl": [
+        "https://opengameart.org/sites/default/files/sfx_100_v2.zip"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/audio/footsteps/stone1.mp3",
+      "format": "mp3",
+      "size": 5059,
+      "sha256": "f56a538a7d1333f95634c60ae502521d478af83b73f97c73b204b48f63d8bb86",
+      "triangles": null,
+      "textures": [],
+      "animations": [],
+      "optimization": "trimmed, loudness-normalised, MP3"
+    },
+    {
+      "id": "audio-footsteps-stone2",
+      "name": "stone2",
+      "author": "Kenney",
+      "sourceUrl": [
+        "https://opengameart.org/content/50-rpg-sound-effects"
+      ],
+      "downloadUrl": [
+        "https://opengameart.org/sites/default/files/RPGsounds_Kenney.zip"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/audio/footsteps/stone2.mp3",
+      "format": "mp3",
+      "size": 4119,
+      "sha256": "ddc779e0b2551fd5889580d8a1f3a7e3270d2342ff17b6e6ef96fc5483fb93da",
+      "triangles": null,
+      "textures": [],
+      "animations": [],
+      "optimization": "trimmed, loudness-normalised, MP3"
+    },
+    {
+      "id": "audio-footsteps-stone3",
+      "name": "stone3",
+      "author": "Kenney",
+      "sourceUrl": [
+        "https://opengameart.org/content/50-rpg-sound-effects"
+      ],
+      "downloadUrl": [
+        "https://opengameart.org/sites/default/files/RPGsounds_Kenney.zip"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/audio/footsteps/stone3.mp3",
+      "format": "mp3",
+      "size": 3805,
+      "sha256": "51676036bef95f79da7de6e2b8451906995d116eaae5eeb92a5993afbf74b79b",
+      "triangles": null,
+      "textures": [],
+      "animations": [],
+      "optimization": "trimmed, loudness-normalised, MP3"
+    },
+    {
+      "id": "audio-footsteps-water0",
+      "name": "water0",
+      "author": "rubberduck",
+      "sourceUrl": [
+        "https://opengameart.org/content/100-cc0-sfx-2"
+      ],
+      "downloadUrl": [
+        "https://opengameart.org/sites/default/files/sfx_100_v2.zip"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/audio/footsteps/water0.mp3",
+      "format": "mp3",
+      "size": 4119,
+      "sha256": "7bae7f05042adf5292c8074c1f03c748111eda44bd505687a8b7325099965bd9",
+      "triangles": null,
+      "textures": [],
+      "animations": [],
+      "optimization": "trimmed, loudness-normalised, MP3"
+    },
+    {
+      "id": "audio-footsteps-water1",
+      "name": "water1",
+      "author": "rubberduck",
+      "sourceUrl": [
+        "https://opengameart.org/content/100-cc0-sfx-2"
+      ],
+      "downloadUrl": [
+        "https://opengameart.org/sites/default/files/sfx_100_v2.zip"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/audio/footsteps/water1.mp3",
+      "format": "mp3",
+      "size": 5686,
+      "sha256": "a5ef34d2cab3e1adacfe852e25535e71993fdb701e1cf807c672ea9e24db41ac",
+      "triangles": null,
+      "textures": [],
+      "animations": [],
+      "optimization": "trimmed, loudness-normalised, MP3"
+    },
+    {
+      "id": "audio-footsteps-water2",
+      "name": "water2",
+      "author": "rubberduck",
+      "sourceUrl": [
+        "https://opengameart.org/content/100-cc0-sfx-2"
+      ],
+      "downloadUrl": [
+        "https://opengameart.org/sites/default/files/sfx_100_v2.zip"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/audio/footsteps/water2.mp3",
+      "format": "mp3",
+      "size": 5373,
+      "sha256": "8ddce59a15988752c5ff40928b6150df9ecf3a3b435d98875c64a56231f98c83",
+      "triangles": null,
+      "textures": [],
+      "animations": [],
+      "optimization": "trimmed, loudness-normalised, MP3"
+    },
+    {
+      "id": "audio-footsteps-wood0",
+      "name": "wood0",
+      "author": "rubberduck",
+      "sourceUrl": [
+        "https://opengameart.org/content/100-cc0-sfx-2"
+      ],
+      "downloadUrl": [
+        "https://opengameart.org/sites/default/files/sfx_100_v2.zip"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/audio/footsteps/wood0.mp3",
+      "format": "mp3",
+      "size": 4119,
+      "sha256": "f063e6e7a599ee066b88e24d56cb248d2ad489c1e81c2c8343faa34bb941a505",
+      "triangles": null,
+      "textures": [],
+      "animations": [],
+      "optimization": "trimmed, loudness-normalised, MP3"
+    },
+    {
+      "id": "audio-footsteps-wood1",
+      "name": "wood1",
+      "author": "rubberduck",
+      "sourceUrl": [
+        "https://opengameart.org/content/100-cc0-sfx-2"
+      ],
+      "downloadUrl": [
+        "https://opengameart.org/sites/default/files/sfx_100_v2.zip"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/audio/footsteps/wood1.mp3",
+      "format": "mp3",
+      "size": 3805,
+      "sha256": "09251272f2baa1ff7d85f7eae8835c89e1537f8e704d84a67bb307857aeb46f9",
+      "triangles": null,
+      "textures": [],
+      "animations": [],
+      "optimization": "trimmed, loudness-normalised, MP3"
+    },
+    {
+      "id": "audio-footsteps-wood2",
+      "name": "wood2",
+      "author": "rubberduck",
+      "sourceUrl": [
+        "https://opengameart.org/content/100-cc0-sfx-2"
+      ],
+      "downloadUrl": [
+        "https://opengameart.org/sites/default/files/sfx_100_v2.zip"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/audio/footsteps/wood2.mp3",
+      "format": "mp3",
+      "size": 3805,
+      "sha256": "fcc5b4e72794ea520e351860ab5e88d2f4a8391c0efc60548b792a467ffe812d",
+      "triangles": null,
+      "textures": [],
+      "animations": [],
+      "optimization": "trimmed, loudness-normalised, MP3"
+    },
+    {
+      "id": "audio-footsteps-wood3",
+      "name": "wood3",
+      "author": "rubberduck",
+      "sourceUrl": [
+        "https://opengameart.org/content/100-cc0-sfx-2"
+      ],
+      "downloadUrl": [
+        "https://opengameart.org/sites/default/files/sfx_100_v2.zip"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/audio/footsteps/wood3.mp3",
+      "format": "mp3",
+      "size": 5373,
+      "sha256": "3b184b3ff0c127a221dbfbb21ce2b7281cbd73fa3bd8a43b2d2a881c255613a6",
+      "triangles": null,
+      "textures": [],
+      "animations": [],
+      "optimization": "trimmed, loudness-normalised, MP3"
+    },
+    {
+      "id": "audio-music-cinematic",
+      "name": "cinematic",
+      "author": "Wolfgang_",
+      "sourceUrl": [
+        "https://opengameart.org/content/at-home-orchestral"
+      ],
+      "downloadUrl": [
+        "https://opengameart.org/sites/default/files/cinematic-calm.wav"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/audio/music/cinematic.mp3",
+      "format": "mp3",
+      "size": 1189972,
+      "sha256": "616959f4a303bacbdf26667299a2e8c07fb2894b5b71a88ccbeb1f3c3541cb21",
+      "triangles": null,
+      "textures": [],
+      "animations": [],
+      "optimization": "trimmed, loudness-normalised, MP3"
+    },
+    {
+      "id": "audio-music-explore",
+      "name": "explore",
+      "author": "nene",
+      "sourceUrl": [
+        "https://opengameart.org/content/beautiful-forest-orchestra"
+      ],
+      "downloadUrl": [
+        "https://opengameart.org/sites/default/files/beautiful_forest_16bit_44.1khz_1.ogg"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/audio/music/explore.mp3",
+      "format": "mp3",
+      "size": 1121009,
+      "sha256": "e56c5bd95d651c01ba5c22ff68293cbece50632de567de47e060bc5641820f72",
+      "triangles": null,
+      "textures": [],
+      "animations": [],
+      "optimization": "trimmed, loudness-normalised, MP3"
+    },
+    {
+      "id": "audio-music-menu",
+      "name": "menu",
+      "author": "pauliuw",
+      "sourceUrl": [
+        "https://opengameart.org/content/the-field-of-dreams"
+      ],
+      "downloadUrl": [
+        "https://opengameart.org/sites/default/files/the_field_of_dreams.mp3"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/audio/music/menu.mp3",
+      "format": "mp3",
+      "size": 1355066,
+      "sha256": "b53932600061b867d4201652854543b53a9261515d9f6f46c6979dfde6209423",
+      "triangles": null,
+      "textures": [],
+      "animations": [],
+      "optimization": "trimmed, loudness-normalised, MP3"
+    },
+    {
+      "id": "audio-music-puzzle",
+      "name": "puzzle",
+      "author": "Joth",
+      "sourceUrl": [
+        "https://opengameart.org/content/contemplation-0"
+      ],
+      "downloadUrl": [
+        "https://opengameart.org/sites/default/files/Contemplation.mp3"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/audio/music/puzzle.mp3",
+      "format": "mp3",
+      "size": 1921819,
+      "sha256": "e061bc47a975dfceef0190ba7550925c7411406fa421a100eaf03924fe02fe1e",
+      "triangles": null,
+      "textures": [],
+      "animations": [],
+      "optimization": "trimmed, loudness-normalised, MP3"
+    },
+    {
+      "id": "audio-ui-back",
+      "name": "back",
+      "author": "Kenney",
+      "sourceUrl": [
+        "https://opengameart.org/content/interface-sounds"
+      ],
+      "downloadUrl": [
+        "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/audio/ui/back.mp3",
+      "format": "mp3",
+      "size": 1924,
+      "sha256": "3b0fa801573d776694dc6e094a85421173aa3e5dcb1ea0c565fa54f050eee88a",
+      "triangles": null,
+      "textures": [],
+      "animations": [],
+      "optimization": "trimmed, loudness-normalised, MP3"
+    },
+    {
+      "id": "audio-ui-click",
+      "name": "click",
+      "author": "Kenney",
+      "sourceUrl": [
+        "https://opengameart.org/content/interface-sounds"
+      ],
+      "downloadUrl": [
+        "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/audio/ui/click.mp3",
+      "format": "mp3",
+      "size": 1297,
+      "sha256": "6ea2a973759f095f0ec80c86a39099766c86ab255fba203ffe74e13f551af2bb",
+      "triangles": null,
+      "textures": [],
+      "animations": [],
+      "optimization": "trimmed, loudness-normalised, MP3"
+    },
+    {
+      "id": "audio-ui-confirm",
+      "name": "confirm",
+      "author": "Kenney",
+      "sourceUrl": [
+        "https://opengameart.org/content/interface-sounds"
+      ],
+      "downloadUrl": [
+        "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/audio/ui/confirm.mp3",
+      "format": "mp3",
+      "size": 7253,
+      "sha256": "48924841389544eb08d0c2f099aaf1acfc926ae0054188d600a5cc5b8b9847a7",
+      "triangles": null,
+      "textures": [],
+      "animations": [],
+      "optimization": "trimmed, loudness-normalised, MP3"
+    },
+    {
+      "id": "audio-ui-hover",
+      "name": "hover",
+      "author": "Kenney",
+      "sourceUrl": [
+        "https://opengameart.org/content/interface-sounds"
+      ],
+      "downloadUrl": [
+        "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/audio/ui/hover.mp3",
+      "format": "mp3",
+      "size": 984,
+      "sha256": "0f5193ec20c0b2a0411454d3214c6aa9eb17e45159381533e32c7584d66474ae",
+      "triangles": null,
+      "textures": [],
+      "animations": [],
+      "optimization": "trimmed, loudness-normalised, MP3"
+    },
+    {
+      "id": "audio-ui-ready",
+      "name": "ready",
+      "author": "Kenney",
+      "sourceUrl": [
+        "https://opengameart.org/content/interface-sounds"
+      ],
+      "downloadUrl": [
+        "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/audio/ui/ready.mp3",
+      "format": "mp3",
+      "size": 4432,
+      "sha256": "5267c3b64afc6275d5fb832e87eb70ec40ecb0dca3f5a92cc148df75842ac0b3",
+      "triangles": null,
+      "textures": [],
+      "animations": [],
+      "optimization": "trimmed, loudness-normalised, MP3"
+    },
+    {
+      "id": "characters-luna-luna",
+      "name": "Luna",
+      "author": "Quaternius",
+      "sourceUrl": [
+        "https://quaternius.itch.io/modular-character-outfits-fantasy",
+        "https://quaternius.itch.io/universal-base-characters"
+      ],
+      "downloadUrl": [
+        "https://quaternius.itch.io/modular-character-outfits-fantasy (upload 16289385: Modular Character Outfits - Fantasy[Standard].zip)",
+        "https://quaternius.itch.io/universal-base-characters (upload 15861669: Universal Base Characters[Standard].zip)"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/characters/luna/luna.glb",
+      "format": "glb",
+      "size": 8316900,
+      "sha256": "3130e3311355f98f609c3685efd8d19878c0559b8cdbfc1c4f3f236cc786bce6",
+      "triangles": 17176,
+      "textures": [
+        {
+          "name": "T_Ranger_Normal",
+          "size": [
+            2048,
+            2048
+          ]
+        },
+        {
+          "name": "T_Ranger_BaseColor",
+          "size": [
+            2048,
+            2048
+          ]
+        },
+        {
+          "name": "T_Ranger_ORM",
+          "size": [
+            512,
+            512
+          ]
+        },
+        {
+          "name": "T_Regular_Female_Normal",
+          "size": [
+            512,
+            512
+          ]
+        },
+        {
+          "name": "T_Regular_Female_Dark_BaseColor",
+          "size": [
+            512,
+            512
+          ]
+        },
+        {
+          "name": "T_Regular_Female_Roughness",
+          "size": [
+            512,
+            512
+          ]
+        },
+        {
+          "name": "T_Hair_2_BaseColor",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "T_Hair_2_Normal",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "T_Eye_Brown",
+          "size": [
+            256,
+            256
+          ]
+        },
+        {
+          "name": "T_Eye_Normal.png",
+          "size": [
+            256,
+            256
+          ]
+        },
+        {
+          "name": "T_Superhero_Female_Dark_BaseColor",
+          "size": [
+            2048,
+            2048
+          ]
+        },
+        {
+          "name": "T_Superhero_Female_Normal",
+          "size": [
+            2048,
+            2048
+          ]
+        }
+      ],
+      "animations": [],
+      "optimization": "Meshopt geometry, KTX2/Basis textures, deduplicated materials, generated LODs"
+    },
+    {
+      "id": "characters-sol-sol",
+      "name": "Sol",
+      "author": "Quaternius",
+      "sourceUrl": [
+        "https://quaternius.itch.io/modular-character-outfits-fantasy",
+        "https://quaternius.itch.io/universal-base-characters"
+      ],
+      "downloadUrl": [
+        "https://quaternius.itch.io/modular-character-outfits-fantasy (upload 16289385: Modular Character Outfits - Fantasy[Standard].zip)",
+        "https://quaternius.itch.io/universal-base-characters (upload 15861669: Universal Base Characters[Standard].zip)"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/characters/sol/sol.glb",
+      "format": "glb",
+      "size": 8487380,
+      "sha256": "2abf3faf50f9d62a5a2ef2e939d1b84a0fc63e4ba65dfd3317612b85200c7f29",
+      "triangles": 12002,
+      "textures": [
+        {
+          "name": "T_Peasant_Normal",
+          "size": [
+            2048,
+            2048
+          ]
+        },
+        {
+          "name": "T_Peasant_BaseColor",
+          "size": [
+            2048,
+            2048
+          ]
+        },
+        {
+          "name": "T_Peasant_ORM",
+          "size": [
+            512,
+            512
+          ]
+        },
+        {
+          "name": "T_Regular_Male_Normal",
+          "size": [
+            512,
+            512
+          ]
+        },
+        {
+          "name": "T_Regular_Male_Dark_BaseColor",
+          "size": [
+            512,
+            512
+          ]
+        },
+        {
+          "name": "T_Regular_Male_Roughness",
+          "size": [
+            512,
+            512
+          ]
+        },
+        {
+          "name": "T_Hair_1_BaseColor",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "T_Hair_1_Normal.png",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "T_Eye_Brown",
+          "size": [
+            256,
+            256
+          ]
+        },
+        {
+          "name": "T_Eye_Normal.png",
+          "size": [
+            256,
+            256
+          ]
+        },
+        {
+          "name": "T_Superhero_Male_Dark",
+          "size": [
+            2048,
+            2048
+          ]
+        },
+        {
+          "name": "T_Superhero_Male_Normal",
+          "size": [
+            2048,
+            2048
+          ]
+        },
+        {
+          "name": "T_Ranger_BaseColor",
+          "size": [
+            512,
+            512
+          ]
+        },
+        {
+          "name": "T_Ranger_Normal",
+          "size": [
+            512,
+            512
+          ]
+        },
+        {
+          "name": "T_Ranger_ORM",
+          "size": [
+            512,
+            512
+          ]
+        }
+      ],
+      "animations": [],
+      "optimization": "Meshopt geometry, KTX2/Basis textures, deduplicated materials, generated LODs"
+    },
+    {
+      "id": "decoders-basis-basis_transcoder-js",
+      "name": "Basis Universal transcoder",
+      "author": "Binomial LLC, shipped with three.js",
+      "sourceUrl": "https://github.com/BinomialLLC/basis_universal",
+      "downloadUrl": null,
+      "license": "Apache-2.0",
+      "attribution": "Licence notice required",
+      "localPath": "client/public/assets/decoders/basis/basis_transcoder.js",
+      "format": "js",
+      "size": 57529,
+      "sha256": "8478b5b6d6b74e7d3082b89f6417321d8d1dc0307f2b30d4484bb11b441696a1",
+      "optimization": "copied unmodified"
+    },
+    {
+      "id": "decoders-basis-basis_transcoder-wasm",
+      "name": "Basis Universal transcoder",
+      "author": "Binomial LLC, shipped with three.js",
+      "sourceUrl": "https://github.com/BinomialLLC/basis_universal",
+      "downloadUrl": null,
+      "license": "Apache-2.0",
+      "attribution": "Licence notice required",
+      "localPath": "client/public/assets/decoders/basis/basis_transcoder.wasm",
+      "format": "wasm",
+      "size": 527333,
+      "sha256": "6cf17dc889352c42e9acf8897107978d127005fe3386c36a0e3845e27967630a",
+      "optimization": "copied unmodified"
+    },
+    {
+      "id": "environments-ruins",
+      "name": "Ruins kit",
+      "author": "Quaternius",
+      "sourceUrl": [
+        "https://quaternius.itch.io/medieval-village-megakit"
+      ],
+      "downloadUrl": [
+        "https://quaternius.itch.io/medieval-village-megakit (upload 12563480: Medieval Village MegaKit[Standard].zip)"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/environments/ruins.glb",
+      "format": "glb",
+      "size": 5867660,
+      "sha256": "a88e9277ec752a149d045a7f478d648ca09c73b9dbdaf275613efc3a3a1b2f74",
+      "triangles": 9817,
+      "textures": [
+        {
+          "name": "T_WoodTrim_BaseColor",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "T_WoodTrim_Normal",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "T_WoodTrim_Roughness",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "T_Plaster_BaseColor",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "T_Plaster_Normal",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "T_Plaster_ORM",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "T_UnevenBrick_BaseColor",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "T_UnevenBrick_Normal",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "T_UnevenBrick_Roughness",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "T_RockTrim_BaseColor",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "T_RockTrim_Normal",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "T_RockTrim_ORM",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "T_VineLeaf.png",
+          "size": [
+            512,
+            512
+          ]
+        },
+        {
+          "name": "T_Brick_BaseColor",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "T_Brick_Normal",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "T_Brick_Roughness",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "T_MetalOrnaments_BaseColor",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "T_MetalOrnaments_Roughness",
+          "size": [
+            512,
+            512
+          ]
+        }
+      ],
+      "animations": [],
+      "optimization": "Meshopt geometry, KTX2/Basis textures, deduplicated materials, generated LODs"
+    },
+    {
+      "id": "hdri-morning",
+      "name": "Morning sky",
+      "author": "Poly Haven",
+      "sourceUrl": [
+        "https://polyhaven.com/a/qwantani_morning_puresky"
+      ],
+      "downloadUrl": [
+        "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/qwantani_morning_puresky_1k.hdr"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/hdri/morning.hdr",
+      "format": "hdr",
+      "size": 1118343,
+      "sha256": "13bb5d5bfbccf8fbda8b67c5e2fc878391a316ab357ed00ae3254d76bc916e2c",
+      "triangles": null,
+      "textures": [],
+      "animations": [],
+      "optimization": "original"
+    },
+    {
+      "id": "props-props",
+      "name": "Props kit",
+      "author": "Quaternius",
+      "sourceUrl": [
+        "https://quaternius.itch.io/fantasy-props-megakit"
+      ],
+      "downloadUrl": [
+        "https://quaternius.itch.io/fantasy-props-megakit (upload 13887750: Fantasy Props MegaKit[Standard].zip)"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/props/props.glb",
+      "format": "glb",
+      "size": 4764736,
+      "sha256": "2b871a0af32d5cfc182351f0e30053a66f47f6be764ec2db49e657d08e415f71",
+      "triangles": 24312,
+      "textures": [
+        {
+          "name": "T_Trim_Furniture_BaseColor",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "T_Trim_Furniture_Normal",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "T_Trim_Furniture_ORM",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "T_Trim_Metal_BaseColor",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "T_Trim_Metal_Normal",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "T_Trim_Metal_ORM",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "T_Trim_Cloth_BaseColor",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "T_Trim_Cloth_Normal",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "T_Trim_Cloth_ORM",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "T_Trim_Props_BaseColor",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "T_Trim_Props_Normal",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "T_Trim_Props_ORM",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "T_Page_Noise",
+          "size": [
+            1024,
+            1024
+          ]
+        }
+      ],
+      "animations": [],
+      "optimization": "Meshopt geometry, KTX2/Basis textures, deduplicated materials, generated LODs"
+    },
+    {
+      "id": "textures-ground-dirt_d",
+      "name": "Forest ground",
+      "author": "Poly Haven",
+      "sourceUrl": [
+        "https://polyhaven.com/a/forest_ground_04"
+      ],
+      "downloadUrl": [
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forest_ground_04/forest_ground_04_diff_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forest_ground_04/forest_ground_04_nor_gl_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forest_ground_04/forest_ground_04_arm_1k.jpg"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/textures/ground/dirt_d.ktx2",
+      "format": "ktx2",
+      "size": 1178119,
+      "sha256": "73c44565ad6a92963195e5daaaebcde2f25094bbdb4268ce226d35e773503688",
+      "triangles": null,
+      "textures": [
+        {
+          "name": "dirt_d.ktx2",
+          "size": [
+            1024,
+            1024
+          ]
+        }
+      ],
+      "animations": [],
+      "optimization": "KTX2 UASTC with mipmaps"
+    },
+    {
+      "id": "textures-ground-dirt_n",
+      "name": "Forest ground",
+      "author": "Poly Haven",
+      "sourceUrl": [
+        "https://polyhaven.com/a/forest_ground_04"
+      ],
+      "downloadUrl": [
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forest_ground_04/forest_ground_04_diff_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forest_ground_04/forest_ground_04_nor_gl_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forest_ground_04/forest_ground_04_arm_1k.jpg"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/textures/ground/dirt_n.ktx2",
+      "format": "ktx2",
+      "size": 1370186,
+      "sha256": "5f87c14d68512ae998e4a5bc5d40369df2d2065f9995563610fed2603043668e",
+      "triangles": null,
+      "textures": [
+        {
+          "name": "dirt_n.ktx2",
+          "size": [
+            1024,
+            1024
+          ]
+        }
+      ],
+      "animations": [],
+      "optimization": "KTX2 UASTC with mipmaps"
+    },
+    {
+      "id": "textures-ground-grass_d",
+      "name": "Leafy grass",
+      "author": "Poly Haven",
+      "sourceUrl": [
+        "https://polyhaven.com/a/leafy_grass"
+      ],
+      "downloadUrl": [
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/leafy_grass/leafy_grass_diff_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/leafy_grass/leafy_grass_nor_gl_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/leafy_grass/leafy_grass_arm_1k.jpg"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/textures/ground/grass_d.ktx2",
+      "format": "ktx2",
+      "size": 1143098,
+      "sha256": "d12dd55751c366fa4c8dcf256ecf09453c825542a3fd58688219d33d0a045447",
+      "triangles": null,
+      "textures": [
+        {
+          "name": "grass_d.ktx2",
+          "size": [
+            1024,
+            1024
+          ]
+        }
+      ],
+      "animations": [],
+      "optimization": "KTX2 UASTC with mipmaps"
+    },
+    {
+      "id": "textures-ground-grass_n",
+      "name": "Leafy grass",
+      "author": "Poly Haven",
+      "sourceUrl": [
+        "https://polyhaven.com/a/leafy_grass"
+      ],
+      "downloadUrl": [
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/leafy_grass/leafy_grass_diff_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/leafy_grass/leafy_grass_nor_gl_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/leafy_grass/leafy_grass_arm_1k.jpg"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/textures/ground/grass_n.ktx2",
+      "format": "ktx2",
+      "size": 1371095,
+      "sha256": "a6606e0eb53fbdc8dee4aede3e75c6fa2f3b9b0d1859f5b1063da24ee4eaa4dd",
+      "triangles": null,
+      "textures": [
+        {
+          "name": "grass_n.ktx2",
+          "size": [
+            1024,
+            1024
+          ]
+        }
+      ],
+      "animations": [],
+      "optimization": "KTX2 UASTC with mipmaps"
+    },
+    {
+      "id": "textures-ground-path_d",
+      "name": "Grass path",
+      "author": "Poly Haven",
+      "sourceUrl": [
+        "https://polyhaven.com/a/grass_path_3"
+      ],
+      "downloadUrl": [
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grass_path_3/grass_path_3_diff_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grass_path_3/grass_path_3_nor_gl_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grass_path_3/grass_path_3_arm_1k.jpg"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/textures/ground/path_d.ktx2",
+      "format": "ktx2",
+      "size": 1150788,
+      "sha256": "187ade4819b14b99332684539ed62c66282cce8954eca99a079f1bb6d121a589",
+      "triangles": null,
+      "textures": [
+        {
+          "name": "path_d.ktx2",
+          "size": [
+            1024,
+            1024
+          ]
+        }
+      ],
+      "animations": [],
+      "optimization": "KTX2 UASTC with mipmaps"
+    },
+    {
+      "id": "textures-rocks-blocks_d",
+      "name": "Sandstone blocks",
+      "author": "Poly Haven",
+      "sourceUrl": [
+        "https://polyhaven.com/a/large_sandstone_blocks_01"
+      ],
+      "downloadUrl": [
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/large_sandstone_blocks_01/large_sandstone_blocks_01_diff_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/large_sandstone_blocks_01/large_sandstone_blocks_01_nor_gl_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/large_sandstone_blocks_01/large_sandstone_blocks_01_arm_1k.jpg"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/textures/rocks/blocks_d.ktx2",
+      "format": "ktx2",
+      "size": 1151187,
+      "sha256": "d00e603175eddb730aab269691e32a835fb62e58c1814ae1c10e3741632839e4",
+      "triangles": null,
+      "textures": [
+        {
+          "name": "blocks_d.ktx2",
+          "size": [
+            1024,
+            1024
+          ]
+        }
+      ],
+      "animations": [],
+      "optimization": "KTX2 UASTC with mipmaps"
+    },
+    {
+      "id": "textures-rocks-blocks_n",
+      "name": "Sandstone blocks",
+      "author": "Poly Haven",
+      "sourceUrl": [
+        "https://polyhaven.com/a/large_sandstone_blocks_01"
+      ],
+      "downloadUrl": [
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/large_sandstone_blocks_01/large_sandstone_blocks_01_diff_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/large_sandstone_blocks_01/large_sandstone_blocks_01_nor_gl_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/large_sandstone_blocks_01/large_sandstone_blocks_01_arm_1k.jpg"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/textures/rocks/blocks_n.ktx2",
+      "format": "ktx2",
+      "size": 1349129,
+      "sha256": "0fce1715ea2750edf37dce1ebeef1eccc04e5b0a792204cf28aea4d63ca79e90",
+      "triangles": null,
+      "textures": [
+        {
+          "name": "blocks_n.ktx2",
+          "size": [
+            1024,
+            1024
+          ]
+        }
+      ],
+      "animations": [],
+      "optimization": "KTX2 UASTC with mipmaps"
+    },
+    {
+      "id": "textures-rocks-cliff_d",
+      "name": "Rock face",
+      "author": "Poly Haven",
+      "sourceUrl": [
+        "https://polyhaven.com/a/rock_face_03"
+      ],
+      "downloadUrl": [
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_face_03/rock_face_03_diff_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_face_03/rock_face_03_nor_gl_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_face_03/rock_face_03_arm_1k.jpg"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/textures/rocks/cliff_d.ktx2",
+      "format": "ktx2",
+      "size": 1160915,
+      "sha256": "790dafe0f6b5a03bd30897593e68e3a76ba6dbe9562aec9a7b5836ee96d52187",
+      "triangles": null,
+      "textures": [
+        {
+          "name": "cliff_d.ktx2",
+          "size": [
+            1024,
+            1024
+          ]
+        }
+      ],
+      "animations": [],
+      "optimization": "KTX2 UASTC with mipmaps"
+    },
+    {
+      "id": "textures-rocks-cliff_n",
+      "name": "Rock face",
+      "author": "Poly Haven",
+      "sourceUrl": [
+        "https://polyhaven.com/a/rock_face_03"
+      ],
+      "downloadUrl": [
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_face_03/rock_face_03_diff_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_face_03/rock_face_03_nor_gl_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_face_03/rock_face_03_arm_1k.jpg"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/textures/rocks/cliff_n.ktx2",
+      "format": "ktx2",
+      "size": 1362803,
+      "sha256": "e734cf8f86c5d28dfb254c6c9a1bdb1f75b295516769bb4a04a98c8fe940756b",
+      "triangles": null,
+      "textures": [
+        {
+          "name": "cliff_n.ktx2",
+          "size": [
+            1024,
+            1024
+          ]
+        }
+      ],
+      "animations": [],
+      "optimization": "KTX2 UASTC with mipmaps"
+    },
+    {
+      "id": "textures-rocks-masonry_d",
+      "name": "Mossy stone wall",
+      "author": "Poly Haven",
+      "sourceUrl": [
+        "https://polyhaven.com/a/mossy_stone_wall"
+      ],
+      "downloadUrl": [
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mossy_stone_wall/mossy_stone_wall_diff_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mossy_stone_wall/mossy_stone_wall_nor_gl_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mossy_stone_wall/mossy_stone_wall_arm_1k.jpg"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/textures/rocks/masonry_d.ktx2",
+      "format": "ktx2",
+      "size": 1247339,
+      "sha256": "cba171cb204b4f667ad1b779b7f31f9b072d1a55af1519be6ab9271a6390ff5f",
+      "triangles": null,
+      "textures": [
+        {
+          "name": "masonry_d.ktx2",
+          "size": [
+            1024,
+            1024
+          ]
+        }
+      ],
+      "animations": [],
+      "optimization": "KTX2 UASTC with mipmaps"
+    },
+    {
+      "id": "textures-rocks-masonry_n",
+      "name": "Mossy stone wall",
+      "author": "Poly Haven",
+      "sourceUrl": [
+        "https://polyhaven.com/a/mossy_stone_wall"
+      ],
+      "downloadUrl": [
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mossy_stone_wall/mossy_stone_wall_diff_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mossy_stone_wall/mossy_stone_wall_nor_gl_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mossy_stone_wall/mossy_stone_wall_arm_1k.jpg"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/textures/rocks/masonry_n.ktx2",
+      "format": "ktx2",
+      "size": 1367535,
+      "sha256": "8a11bd987ffcc47d10250ce6cee47452f824c4b0d6f8274e242accd62b48a43e",
+      "triangles": null,
+      "textures": [
+        {
+          "name": "masonry_n.ktx2",
+          "size": [
+            1024,
+            1024
+          ]
+        }
+      ],
+      "animations": [],
+      "optimization": "KTX2 UASTC with mipmaps"
+    },
+    {
+      "id": "textures-rocks-mossy_d",
+      "name": "Mossy rock",
+      "author": "Poly Haven",
+      "sourceUrl": [
+        "https://polyhaven.com/a/mossy_rock"
+      ],
+      "downloadUrl": [
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mossy_rock/mossy_rock_diff_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mossy_rock/mossy_rock_nor_gl_1k.jpg",
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mossy_rock/mossy_rock_arm_1k.jpg"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/textures/rocks/mossy_d.ktx2",
+      "format": "ktx2",
+      "size": 1208492,
+      "sha256": "73c1d71c7bc95ae22ec360e6e6edd2418a53101312a62c308f02454ad31513e0",
+      "triangles": null,
+      "textures": [
+        {
+          "name": "mossy_d.ktx2",
+          "size": [
+            1024,
+            1024
+          ]
+        }
+      ],
+      "animations": [],
+      "optimization": "KTX2 UASTC with mipmaps"
+    },
+    {
+      "id": "vegetation-nature",
+      "name": "Stylized nature kit",
+      "author": "Quaternius",
+      "sourceUrl": [
+        "https://quaternius.itch.io/stylized-nature-megakit"
+      ],
+      "downloadUrl": [
+        "https://quaternius.itch.io/stylized-nature-megakit (upload 11055123: Stylized Nature MegaKit[Standard].zip)"
+      ],
+      "license": "CC0-1.0",
+      "attribution": "Not required (credited anyway)",
+      "localPath": "client/public/assets/vegetation/nature.glb",
+      "format": "glb",
+      "size": 8648732,
+      "sha256": "46d779588f965ab3cf883d8e89db555d131ac63700c50f4ffe06b51ca786fb00",
+      "triangles": 266632,
+      "textures": [
+        {
+          "name": "Bark_NormalTree",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "Bark_NormalTree_Normal",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "Leaves_NormalTree_C",
+          "size": [
+            512,
+            512
+          ]
+        },
+        {
+          "name": "Leaf_Pine_C",
+          "size": [
+            512,
+            512
+          ]
+        },
+        {
+          "name": "Bark_TwistedTree",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "Bark_TwistedTree_Normal",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "Leaves_TwistedTree_C",
+          "size": [
+            512,
+            512
+          ]
+        },
+        {
+          "name": "Bark_DeadTree",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "Flowers",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "Rocks_Diffuse",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "Leaves",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "Grass",
+          "size": [
+            256,
+            256
+          ]
+        },
+        {
+          "name": "Mushrooms",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "PathRocks_Diffuse",
+          "size": [
+            1024,
+            1024
+          ]
+        }
+      ],
+      "animations": [],
+      "optimization": "Meshopt geometry, KTX2/Basis textures, deduplicated materials, generated LODs"
+    }
+  ]
+}

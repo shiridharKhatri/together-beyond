@@ -23,7 +23,7 @@ export function describe(doc) {
     clips: root.listAnimations().map((a) => a.getName()),
   };
 }
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const io = await makeIO(), brief = process.argv.includes('--brief');
   for (const f of process.argv.slice(2).filter((a) => !a.startsWith('--'))) {
     const d = describe(await io.read(f));

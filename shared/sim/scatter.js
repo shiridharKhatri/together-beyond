@@ -11,9 +11,9 @@ export function trailDistance(level, x, z) {
   return best;
 }
 /** True when decoration at (x,z) would collide with gameplay: trails, puzzle pieces, blocks, water, pits. */
-export function isReserved(level, x, z, pad = 0) {
+export function isReserved(level, x, z, pad = 0, clearings = true) {
   const near = (p, hx, hz) => Math.abs(x - p[0]) < hx + pad && Math.abs(z - p[2]) < hz + pad;
-  for (const c of level.json.clearings ?? []) if (Math.hypot(x - c[0], z - c[1]) < c[2] + pad) return true;
+  if (clearings) for (const c of level.json.clearings ?? []) if (Math.hypot(x - c[0], z - c[1]) < c[2] + pad) return true;
   for (const b of level.blocks) if (near(b.pos, Math.hypot(b.half[0], b.yaw ? b.half[2] : 0) + 0.3, (b.yaw ? Math.hypot(b.half[0], b.half[2]) : b.half[2]) + 0.3)) return true;
   for (const e of level.entities) {
     if (e.type === 'water') { if (near(e.pos, e.half[0] - 1, e.half[2] - 0.4) && level.terrain.height(x, z) < (e.levels ? e.levels[1] : e.pos[1]) + 0.25) return true; }
@@ -35,7 +35,7 @@ export function scatterTrees(level) {
     const density = edge < -4 ? 0.07 : edge < 1 ? 0.28 : edge < 5 ? 0 : edge < 30 ? 0.82 : 0.6;
     if (hash2(Math.round(px * 10), Math.round(pz * 10), t.seed) > density * (0.75 + 0.5 * noise2(px * 0.05, pz * 0.05, 91))) continue;
     if (t.normal(px, pz, n)[1] < 0.74) continue;
-    if (edge < 5 && isReserved(level, px, pz, 2.2)) continue;
+    if (edge < 5 && isReserved(level, px, pz, 3.4)) continue;
     if (isReserved(level, px, pz, 0.6)) continue;
     const grove = noise2(px * 0.022, pz * 0.022, 47), fam = FAMILY[edge > 14 && grove > -0.1 ? 1 : pick < 0.12 && edge > 5 ? 2 : grove > 0.35 ? 1 : 0];
     out.push({ model: fam[Math.floor(pick * 4.999)], pos: [px, t.height(px, pz) - 0.12, pz], yaw, scale: (fam === FAMILY[2] ? 0.8 : 1.15) + size * 0.75, edge });

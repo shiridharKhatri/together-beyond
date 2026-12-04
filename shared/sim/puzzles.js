@@ -14,7 +14,6 @@ export class PuzzleSystem {
     Object.assign(this, { level, seed, tick, groundY: groundY ?? ((x, z) => level.terrain.height(x, z)), events: [], floes: Array(FLOE.max).fill(null), checkpoint: 0, objective: 0 });
     this.states = new Map();
     this.logic = level.entities.filter((e) => e.type === 'logic' || e.type === 'waterFull');
-    this.of = (type) => (this._by ??= Map.groupBy(level.entities, (e) => e.type)).get(type) ?? [];
     for (const e of level.entities) this.states.set(e.id, this.initial(e));
     for (const e of this.of('sequence')) { // order differs per adventure, so it cannot be looked up
       const r = rng(seed * 31 + e.index), pool = [...e.obelisks], order = [];
@@ -32,6 +31,7 @@ export class PuzzleSystem {
     if (e.type === 'carryable') Object.assign(st, { x: e.pos[0], y: e.pos[1], z: e.pos[2], holder: '' });
     return st;
   }
+  of(type) { return (this._by ??= Map.groupBy(this.level.entities, (e) => e.type)).get(type) ?? []; }
   persistent(e) { return PERSISTENT.has(e.type) || e.latch || (e.type === 'target' && !e.duration); }
   save() {
     const solved = this.level.entities.filter((e) => this.persistent(e) && this.states.get(e.id).on).map((e) => e.id);

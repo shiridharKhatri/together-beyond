@@ -1,0 +1,1 @@
+{ "version": "0.0.1", "configurations": [ { "name": "game", "runtimeExecutable": "env", "runtimeArgs": ["SERVER_PORT=2570", "VITE_SERVER_PORT=2570", "CLIENT_PORT=5180", "TB_TEST_HOOKS=1", "MONGODB_URI=mongodb://127.0.0.1:27017/together_beyond_test", "npm", "run", "dev"], "port": 5180 } ] }

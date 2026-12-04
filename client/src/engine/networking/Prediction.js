@@ -1,0 +1,53 @@
+import { TICK_RATE } from '@tb/shared/constants/game.js';
+import { SIM_FIELDS, createCharacterState, stepCharacter } from '@tb/shared/sim/character.js';
+import { encodeInputs, quantize } from '@tb/shared/protocol/messages.js';
+
+const HISTORY = 180;
+const copy = (s, into = {}) => { for (const k of SIM_FIELDS) into[k] = s[k]; return into; };
+
+/** Keeps a local estimate of the tick the server will be on when our next input arrives. */
+export class TickClock {
+  constructor() { this.tick = 0; this.ready = false; this.correction = 0; this.offsets = []; }
+  /** @param serverTick tick stamped on a message  @param rttMs round trip */
+  sync(serverTick, rttMs, queued = 0) {
+    const target = serverTick + Math.ceil(rttMs / 1000 * TICK_RATE) + 1;
+    if (!this.ready || Math.abs(target - this.tick) > 30) { this.tick = target; this.ready = true; this.offsets.length = 0; this.correction = 0; return; }
+    this.offsets.push(target - this.tick + (queued > 4 ? -1 : 0)); if (this.offsets.length > 12) this.offsets.shift();
+    const avg = this.offsets.reduce((a, b) => a + b, 0) / this.offsets.length;
+    if (this.offsets.length >= 8 && Math.abs(avg) > 1.5) { this.correction = Math.sign(avg); this.offsets.length = 0; }
+  }
+  /** Advance one fixed step. Drift is absorbed a single tick at a time. */
+  next() { this.tick += 1 + this.correction; this.correction = 0; return this.tick; }
+}
+
+/** Client-side prediction for the local character with server reconciliation. */
+export class Predictor {
+  constructor(world, send) {
+    Object.assign(this, { world, send, seq: 0, history: [], outbox: [], sim: createCharacterState(), prev: createCharacterState(), offset: [0, 0, 0], generation: -1, stats: { corrections: 0, lastError: 0, replayed: 0 } }); this.collider = world.createCharacter(); this.prevPos = [0, 0, 0];
+  }
+  reset(values, generation) { SIM_FIELDS.forEach((k, i) => { this.sim[k] = values[i]; }); this.history.length = 0; this.generation = generation; this.offset = [0, 0, 0]; this.prevPos = [this.sim.x, this.sim.y, this.sim.z]; this.teleported = true; }
+  step(raw, tick) {
+    const input = quantize({ ...raw, seq: ++this.seq, tick }); this.prevPos = [this.sim.x, this.sim.y, this.sim.z]; stepCharacter(this.world, this.collider, this.sim, input, tick);
+    this.history.push({ input, after: copy(this.sim) }); if (this.history.length > HISTORY) this.history.shift(); this.outbox.push(input); if (this.outbox.length >= 2) this.flush(); return this.sim;
+  }
+  flush() { if (this.outbox.length) { this.send(encodeInputs(this.outbox)); this.outbox.length = 0; } }
+  /** ack = [seq, serverTick, generation, queued, ...SIM_FIELDS] */
+  reconcile(ack) {
+    const [seq, , generation] = ack, values = ack.slice(4);
+    if (generation !== this.generation) return this.reset(values, generation); // respawned or first snapshot: accept outright
+    const last = this.lastAck; this.lastAck = [seq, values[0], values[1], values[2], values[8]];
+    if (last && last[0] === seq && last.every((v, i) => v === this.lastAck[i])) return; // nothing of ours was processed since the previous message
+    while (this.history.length && this.history[0].input.seq < seq) this.history.shift();
+    const h = this.history[0], S = {}; SIM_FIELDS.forEach((k, i) => { S[k] = values[i]; });
+    if (h?.input.seq === seq) {
+      const a = h.after, e = Math.hypot(a.x - S.x, a.y - S.y, a.z - S.z); this.stats.lastError = e;
+      if (e < 0.0015 && a.mode === S.mode && a.frozen === S.frozen && a.carrying === S.carrying && a.ground === S.ground) { this.history.shift(); return; }
+      this.history.shift();
+    } else if (seq > this.seq || this.history.length) { /* server is ahead of what we remember: replay what is left */ }
+    this.stats.corrections++; this.stats.cause = h?.input.seq === seq ? SIM_FIELDS.filter((k) => h.after[k] !== S[k]).join() : `seq ${seq} vs ${h?.input.seq}`; const bx = this.sim.x, by = this.sim.y, bz = this.sim.z; Object.assign(this.sim, S);
+    for (const e of this.history) { stepCharacter(this.world, this.collider, this.sim, e.input, Math.max(this.sim.tick, e.input.tick)); copy(this.sim, e.after); this.stats.replayed++; }
+    const d = [bx - this.sim.x, by - this.sim.y, bz - this.sim.z]; if (Math.hypot(...d) < 4) this.offset = this.offset.map((v, i) => v + d[i]); else this.offset = [0, 0, 0]; this.prevPos = [this.prevPos[0] - d[0], this.prevPos[1] - d[1], this.prevPos[2] - d[2]];
+  }
+  /** Visual state: interpolated between fixed steps, with corrections eased out rather than snapped. */
+  view(alpha, dt, out) { const k = Math.exp(-dt * 11); this.offset = this.offset.map((v) => v * k); Object.assign(out, this.sim); ['x', 'y', 'z'].forEach((c, i) => { out[c] = this.prevPos[i] + (this.sim[c] - this.prevPos[i]) * alpha + this.offset[i]; }); return out; }
+}
