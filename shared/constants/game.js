@@ -17,18 +17,19 @@ export const MOVE = {
   maxSlope: 48, stepHeight: 0.38, snap: 0.32,
 };
 
+// You have to walk up to a thing to use a power on it. Level data widens the range only where the target is out over water or a gorge.
 // Which ability each character casts on each button. Neither set overlaps the other.
 export const ABILITIES = {
   luna: {
-    primary: { verbs: ['freeze', 'crystal'], name: 'Frostlight', cooldown: 0.8, range: 15 },
-    secondary: { verbs: ['reveal', 'slow'], name: 'Stillness', cooldown: 1.5, range: 15 },
+    primary: { verbs: ['freeze', 'crystal'], name: 'Frostlight', cooldown: 0.8, range: 4.5 },
+    secondary: { verbs: ['reveal', 'slow'], name: 'Stillness', cooldown: 1.5, range: 4.5 },
   },
   sol: {
-    primary: { verbs: ['grow'], name: 'Greenheart', cooldown: 0.8, range: 15 },
-    secondary: { verbs: ['power', 'move'], name: 'Kindle', cooldown: 1.0, range: 15 },
+    primary: { verbs: ['grow'], name: 'Greenheart', cooldown: 0.8, range: 4.5 },
+    secondary: { verbs: ['power', 'move'], name: 'Kindle', cooldown: 1.0, range: 4.5 },
   },
 };
 export const FLOE = { max: 3, life: 10, half: [1.3, 0.16, 1.3], reach: 5.5 };
-export const INTERACT_RANGE = 2.4;
+export const INTERACT_RANGE = 1.9;
 export const EMOTES = ['wave', 'dance', 'sit', 'cheer'];
 export const QUICK_MESSAGES = ['Over here!', 'Wait for me', 'Ready?', 'Now!', 'Your turn', 'Nice one!', 'Look at this', 'Try again'];

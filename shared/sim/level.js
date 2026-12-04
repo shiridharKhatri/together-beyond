@@ -1,3 +1,4 @@
+import hulls from '../level-data/model-hulls.json' with { type: 'json' };
 import { Terrain } from './terrain.js';
 
 /** Expand a level JSON: resolve zone-relative coordinates and ground-snapped heights, and index entities. */
@@ -32,11 +33,12 @@ export function loadLevel(json) {
   };
 }
 
-// Conservative collision shapes for kit models, in unscaled model space: [type, ...dims, centreY]
+// Rocks and props collide with hulls taken from their own meshes (scripts/generate-colliders.mjs).
+export const modelHulls = (model) => hulls[model];
+// What remains is simple: [type, ...dims, centreY] in unscaled model space
 export const MODEL_COLLIDERS = {
-  Rock_Medium_1: ['hull', 1.25, 1.05, 1.15, 0.85], Rock_Medium_2: ['hull', 1.2, 0.9, 0.95, 0.85], Rock_Medium_3: ['hull', 1.35, 1.05, 1.3, 0.85],
   CommonTree: ['cyl', 0.36, 2.5, 2.2], Pine: ['cyl', 0.34, 2.5, 2.2], TwistedTree: ['cyl', 0.62, 3, 2.6], DeadTree: ['cyl', 0.4, 2.5, 2.2],
-  Corner_Exterior_Brick: ['cyl', 0.36, 1.5, 1.5], Chest_Wood: ['box', 0.55, 0.4, 0.4, 0.4], Crate_Wooden: ['box', 0.45, 0.45, 0.45, 0.45], Barrel: ['cyl', 0.42, 0.55, 0.55],
+  Corner_Exterior_Brick: ['cyl', 0.36, 1.5, 1.5],
   Wall_UnevenBrick_Straight: ['box', 1, 1.55, 0.2, 1.55],
 };
 export const modelCollider = (m) => MODEL_COLLIDERS[m] ?? MODEL_COLLIDERS[m.replace(/_\d+$/, '')];

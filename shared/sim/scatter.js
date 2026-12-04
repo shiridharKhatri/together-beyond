@@ -42,3 +42,16 @@ export function scatterTrees(level) {
   }
   return (level._trees = out);
 }
+
+/** Loose boulders along the valley sides. Shared, like the trees, because players can reach and stand on them. */
+export function scatterRocks(level) {
+  if (level._rocks) return level._rocks;
+  const t = level.terrain, out = [], r = rng(t.seed * 13 + 5), step = 9, n = [0, 1, 0];
+  for (let z = t.minZ + 4; z < t.minZ + (t.nz - 1) * t.cell - 4; z += step) for (let x = t.minX + 4; x < -t.minX - 4; x += step) {
+    const px = x + (r() - 0.5) * step, pz = z + (r() - 0.5) * step, keep = r(), size = r(), pick = r(), yaw = r() * 360, v = t.valley(pz), edge = Math.abs(px - v.x) - v.w;
+    if (keep > 0.42 || edge < -3.2 || t.normal(px, pz, n)[1] < 0.7 || isReserved(level, px, pz, 1.6)) continue;
+    const scale = 0.25 + size * 0.7, h = t.height(px, pz), q = scale * 1.8; if ([[q, 0], [-q, 0], [0, q], [0, -q]].some(([a, b]) => Math.abs(t.height(px + a, pz + b) - h) > scale * 0.6)) continue; // never perched on an edge
+    out.push({ model: pick < 0.5 ? 'Rock_Medium_1' : 'Rock_Medium_3', pos: [px, t.height(px, pz) - 0.12 - scale * 0.15, pz], yaw, scale });
+  }
+  return (level._rocks = out);
+}

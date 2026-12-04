@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { createRoom, drive, player, playSteps, poll, ready, skipCinematic, startAdventure, state } from './helpers.js';
 
 const opts = (info) => ({ baseURL: info.project.use.baseURL, launchOptions: { ...info.project.use.launchOptions, channel: 'chromium' } }), shot = (p, n) => p.screenshot({ path: `test-results/shots/${n}.png` });
-async function pair(info, via = 'link') { const a = await player(null, { name: 'Ana', ...opts(info) }), code = await createRoom(a.page); let b; if (via === 'link') { b = await player(null, { name: 'Ben', path: `/play/${code}`, ...opts(info) }); await expect(b.page.getByRole('heading', { name: 'You have been invited' })).toBeVisible(); } else { b = await player(null, { name: 'Ben', ...opts(info) }); await b.page.getByRole('button', { name: 'Play Together' }).click(); await b.page.getByRole('button', { name: 'I have a code' }).click(); await b.page.getByLabel('Room code').fill(code.toLowerCase()); } await b.page.getByRole('button', { name: 'Join', exact: true }).click(); await poll(a.page, () => window.__tb.app.get().room.players.length === 2); return { a, b, code, close: () => Promise.all([a.close(), b.close()]) }; }
+async function pair(info, via = 'link') { const a = await player(null, { name: 'Ana', ...opts(info), ...(process.env.TB_PROFILE_PLAY && info.title.startsWith('Chapter 1') ? { preset: 'ultra', viewport: { width: 1920, height: 1080 } } : {}) }), code = await createRoom(a.page); let b; if (via === 'link') { b = await player(null, { name: 'Ben', path: `/play/${code}`, ...opts(info) }); await expect(b.page.getByRole('heading', { name: 'You have been invited' })).toBeVisible(); } else { b = await player(null, { name: 'Ben', ...opts(info) }); await b.page.getByRole('button', { name: 'Play Together' }).click(); await b.page.getByRole('button', { name: 'I have a code' }).click(); await b.page.getByLabel('Room code').fill(code.toLowerCase()); } await b.page.getByRole('button', { name: 'Join', exact: true }).click(); await poll(a.page, () => window.__tb.app.get().room.players.length === 2); return { a, b, code, close: () => Promise.all([a.close(), b.close()]) }; }
 
 test('private room: join by code, capacity, character choice and ready rules', async ({}, info) => {
   const g = await pair(info, 'code'), A = g.a.page, B = g.b.page; let c; try {
@@ -33,7 +33,31 @@ test('solves the first puzzles together, recovers at a checkpoint, saves, and co
 
 test('Chapter 1 can be played from the first step to the ending', async ({}, info) => {
   test.setTimeout(600_000); const g = await pair(info), A = g.a.page, B = g.b.page, names = { 'gorge approach': 'waterfall', river: 'river-crossing', 'rune wall': 'ancient-ruins', waterfall: 'cave', glade: 'glade' }; try {
-    await startAdventure(A, B); await skipCinematic(A, B); await drive(A, 'luna'); await drive(B, 'sol'); await playSteps(A, B, { onStep: async (n) => { if (names[n]) await shot(A, names[n]); } });
-    await poll(A, () => window.__tb.app.get().modal === 'complete', null, 60_000); await expect(A.getByRole('heading', { name: 'The Forest Remembers', exact: true })).toBeVisible(); await expect(B.getByRole('heading', { name: 'The Forest Remembers', exact: true })).toBeVisible(); await shot(A, 'chapter-ending'); expect((await state(A)).room.completed).toBe(true); const st = (await state(A)).stats; info.annotations.push({ type: 'prediction', description: JSON.stringify(st) }); await A.getByRole('button', { name: 'Return to lobby' }).click(); for (const p of [A, B]) await poll(p, () => window.__tb.app.get().screen === 'lobby'); expect([...g.a.errors, ...g.b.errors]).toEqual([]);
+    await startAdventure(A, B); await skipCinematic(A, B); await drive(A, 'luna'); await drive(B, 'sol');
+    if (process.env.TB_PROFILE_PLAY) await A.evaluate(() => {
+      const game = window.__tb.game;
+      const frames = [], frame = game.perf.frame.bind(game.perf);
+      const report = window.__routeProfile = { frames, maxQueue: 0, maxHistory: 0 };
+      game.perf.frame = (ms, cpu, draw) => { frames.push(ms); frame(ms, cpu, draw); };
+      const ack = game.onAck.bind(game);
+      game.onAck = a => {
+        report.maxQueue = Math.max(report.maxQueue, a[3]);
+        report.maxHistory = Math.max(report.maxHistory, game.session.predictor.history.length);
+        ack(a);
+      };
+    });
+    await playSteps(A, B, { onStep: async (n) => { if (names[n]) await shot(A, names[n]); } });
+    await poll(A, () => window.__tb.app.get().modal === 'complete', null, 60_000); await expect(A.getByRole('heading', { name: 'The Forest Remembers', exact: true })).toBeVisible(); await expect(B.getByRole('heading', { name: 'The Forest Remembers', exact: true })).toBeVisible(); await shot(A, 'chapter-ending');
+    if (process.env.TB_PROFILE_PLAY) {
+      const profile = await A.evaluate(() => {
+        const {frames, maxQueue, maxHistory} = window.__routeProfile;
+        frames.sort((a,b) => a-b);
+        return { internal: window.__tb.game.renderer.internal, frames: frames.length,
+          fps: 1000 * frames.length / frames.reduce((a,b) => a+b, 0),
+          p95: frames[Math.floor(frames.length*.95)], p99: frames[Math.floor(frames.length*.99)],
+          overBudgetPercent: 100 * frames.filter(ms => ms > 17).length / frames.length, maxQueue, maxHistory };
+      });
+      console.log('Full chapter profile', JSON.stringify(profile));
+    } expect((await state(A)).room.completed).toBe(true); const st = (await state(A)).stats; info.annotations.push({ type: 'prediction', description: JSON.stringify(st) }); await A.getByRole('button', { name: 'Return to lobby' }).click(); for (const p of [A, B]) await poll(p, () => window.__tb.app.get().screen === 'lobby'); expect([...g.a.errors, ...g.b.errors]).toEqual([]);
   } finally { await g.close(); }
 });

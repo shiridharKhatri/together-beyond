@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu';
-import { attribute, cameraPosition, clamp, cos, float, fract, instanceIndex, length, mix, mod, oneMinus, positionGeometry, sin, texture, time, uniform, uv, vec2, vec3, vec4 } from 'three/tsl';
+import { attribute, cameraPosition, clamp, cos, float, fract, instanceIndex, length, mix, mod, oneMinus, positionGeometry, positionWorld, sin, texture, time, uniform, uv, vec2, vec3, vec4 } from 'three/tsl';
 import { rng } from '@tb/shared/sim/noise.js';
 import { env, noiseTex, rgb, smoothstep } from '../rendering/shared-nodes.js';
 
@@ -35,7 +35,9 @@ export function emitter({ count = 60, size = 1.2, life = 3, area = [2, 0.2, 1], 
   const m = new THREE.SpriteNodeMaterial({ transparent: true, depthWrite: false, fog: false, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending }), g = quad.clone(), r = rng(seed * 97), s4 = new Float32Array(count * 4), on = uniform(1); for (let i = 0; i < s4.length; i++) s4[i] = r(); g.setAttribute('seed', new THREE.InstancedBufferAttribute(s4, 4));
   const a = attribute('seed', 'vec4'), age = fract(time.mul(rate / life).add(a.w)), t = age.mul(life), p0 = a.xyz.sub(0.5).mul(2).mul(vec3(...area)), v = vec3(...velocity).add(a.yzx.sub(0.5).mul(2 * spread)); m.positionNode = p0.add(v.mul(t)).add(vec3(0, t.mul(t).mul(-0.5 * gravity), 0)); m.scaleNode = vec2(size).mul(noise ? age.mul(0.9).add(0.45) : oneMinus(age.mul(0.6)));
   const n = noise ? texture(noiseTex, uv().mul(0.22).add(a.xy)).g.mul(1.5) : float(1); m.colorNode = vec4(rgb(color).mul(additive ? 1 : oneMinus(env.cave.mul(0.5))), clamp(soft().mul(n).mul(smoothstep(0, 0.15, age)).mul(smoothstep(1, 0.55, age)).mul(opacity), 0, 1).mul(on));
-  const mesh = identity(new THREE.InstancedMesh(g, m, count)); mesh.frustumCulled = false; mesh.renderOrder = 5; mesh.userData.on = on; return mesh;
+  const mesh = identity(new THREE.InstancedMesh(g, m, count)); // Include the full shader-driven trajectory and billboard radius in the CPU culling bound.
+  mesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(), Math.hypot(...area) + (Math.hypot(...velocity) + spread * 1.74) * life + Math.abs(gravity) * life * life / 2 + size * 1.5);
+  mesh.renderOrder = 5; mesh.userData.on = on; return mesh;
 }
 
 /** Pool of short bursts for ability casts, landings and pickups. Fixed size, so it can never grow. */
@@ -51,9 +53,12 @@ export class Bursts {
   update(dt) { for (const m of this.pool) if (m.visible) { const u = m.userData.u; u.age.value += dt; if (u.age.value > u.life.value) m.visible = false; } }
 }
 
-/** Sun shafts as soft additive sheets leaning along the sun direction, placed where the canopy opens. */
+/** Slim sunbeams through gaps in the canopy. Each turns about its own axis to face the camera and fades out up close, so it never veils the view or cuts the ground. */
 export function lightShafts(points, dir) {
-  const g = new THREE.PlaneGeometry(1, 1), m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, fog: false }), u = uv(), n = texture(noiseTex, vec2(u.x.mul(0.16).add(instanceIndex.toFloat().mul(0.137)).add(time.mul(0.004)), 0.4)).g;
-  m.colorNode = vec4(vec3(env.sunColor), smoothstep(0, 0.3, u.x).mul(smoothstep(1, 0.7, u.x)).mul(smoothstep(0, 0.35, u.y)).mul(smoothstep(1, 0.6, u.y)).mul(smoothstep(0.4, 0.72, n)).mul(0.07).mul(oneMinus(env.cave)));
-  const mesh = new THREE.InstancedMesh(g, m, points.length * 2), o = new THREE.Object3D(), up = new THREE.Vector3(...dir).normalize(); points.forEach((p, i) => { for (let k = 0; k < 2; k++) { o.position.set(p[0] + up.x * 8, p[1] + up.y * 8, p[2] + up.z * 8); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), up).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), k * 1.5 + i)); o.scale.set(p[3] ?? 5, 21, 1); o.updateMatrix(); mesh.setMatrixAt(i * 2 + k, o.matrix); } }); mesh.frustumCulled = false; mesh.renderOrder = 4; return mesh;
+  const axis = new THREE.Vector3(...dir).normalize(), r = rng(61), beams = points.flatMap((p) => [0, 1, 2].map(() => [p[0] + (r() - 0.5) * (p[3] ?? 5), p[1], p[2] + (r() - 0.5) * (p[3] ?? 5), 0.55 + r() * 0.95])), g = new THREE.PlaneGeometry(1, 1, 4, 10); g.setAttribute('beam', new THREE.InstancedBufferAttribute(new Float32Array(beams.flat()), 4));
+  const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, fog: false }), b = attribute('beam', 'vec4'), a = vec3(axis.x, axis.y, axis.z), L = 15, along = positionGeometry.y.add(0.5).mul(L), spine = b.xyz.add(a.mul(along)), side = a.cross(cameraPosition.sub(spine)).normalize();
+  m.positionNode = spine.add(side.mul(positionGeometry.x).mul(b.w).mul(positionGeometry.y.add(1.2)));
+  const u = uv(), d = positionWorld.sub(cameraPosition).length(), drift = texture(noiseTex, vec2(instanceIndex.toFloat().mul(0.173).add(time.mul(0.006)), 0.4)).g;
+  m.colorNode = vec4(vec3(env.sunColor), sin(u.x.mul(Math.PI)).pow(2).mul(smoothstep(0, 0.4, u.y)).mul(smoothstep(1, 0.55, u.y)).mul(smoothstep(0.35, 0.65, drift)).mul(smoothstep(7, 18, d)).mul(smoothstep(95, 55, d)).mul(0.085).mul(oneMinus(env.cave)));
+  const mesh = identity(new THREE.InstancedMesh(g, m, beams.length)); mesh.name = 'light-shafts'; mesh.frustumCulled = false; mesh.renderOrder = 4; return mesh;
 }

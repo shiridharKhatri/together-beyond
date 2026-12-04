@@ -1,7 +1,7 @@
 import * as THREE from 'three/webgpu';
 import { attribute, cameraPosition, cameraViewMatrix, dot, float, max, mix, modelWorldMatrix, normalLocal, normalWorldGeometry as normalWorld, normalize, positionGeometry, positionLocal, positionWorld, pow, texture, uv, vec3, vec4 } from 'three/tsl';
 import { noise2, rng } from '@tb/shared/sim/noise.js';
-import { isReserved, scatterTrees, trailDistance } from '@tb/shared/sim/scatter.js';
+import { isReserved, scatterRocks, scatterTrees, trailDistance } from '@tb/shared/sim/scatter.js';
 import { env, groundTint, noiseTex, rgb, windOffset, smoothstep } from '../rendering/shared-nodes.js';
 
 const CELL = 12, SHADOW_LAYER = 2, M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), S = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), C = new THREE.Color(), N = new THREE.Vector3(), E = new THREE.Vector3();
@@ -32,28 +32,37 @@ function foliageMaterial(src, { wind = 0.2, height = 6, leaf = true, name, tint 
 class Layer {
   constructor(group, node, { max, distance, shadow = false, materials, near = 0 }) {
     Object.assign(this, { max, distance, near, meshes: [] });
-    this.colors = new Float32Array(max * 3); this.matrices = new THREE.InstancedBufferAttribute(new Float32Array(max * 16), 16); this.matrices.setUsage(THREE.DynamicDrawUsage);
-    this.colorAttr = new THREE.InstancedBufferAttribute(this.colors, 3); this.colorAttr.setUsage(THREE.DynamicDrawUsage);
+    this.colors = new Float32Array(max * 3); this.matrices = new THREE.InstancedBufferAttribute(new Float32Array(max * 16), 16); // deliberately not DynamicDrawUsage: three re-uploads dynamic attributes in every pass of every frame, changed or not
+    this.colorAttr = new THREE.InstancedBufferAttribute(this.colors, 3);
     node.traverse((o) => {
       if (!o.isMesh) return;
       const g = new THREE.BufferGeometry(); for (const k of ['position', 'normal', 'uv']) if (o.geometry.attributes[k]) g.setAttribute(k, o.geometry.attributes[k]); g.setIndex(o.geometry.index); g.setAttribute('iColor', this.colorAttr);
       const m = new THREE.InstancedMesh(g, materials(o), max); m.instanceMatrix = this.matrices; m.count = 0; m.frustumCulled = false; m.castShadow = shadow; m.receiveShadow = true; m.matrixAutoUpdate = false; this.meshes.push(m); group.add(m);
+      if (m.material.alphaTest > 0) m.renderOrder = 1; // cut-outs last: tile-based GPUs can only reject hidden pixels behind geometry that does not discard
     });
     this.count = 0;
   }
   begin() { this.count = 0; }
   push(mat, off, col, coff) { if (this.count >= this.max) return false; this.matrices.array.set(mat.subarray(off, off + 16), this.count * 16); this.colors.set(col.subarray(coff, coff + 3), this.count * 3); this.count++; return true; }
+  append(cell, wanted = cell.n) {
+    const count = Math.min(wanted, this.max - this.count);
+    if (!count) return;
+    this.matrices.array.set(cell.m.subarray(0, count * 16), this.count * 16);
+    this.colors.set(cell.c.subarray(0, count * 3), this.count * 3);
+    this.count += count;
+  }
   end() { for (const m of this.meshes) { m.count = this.count; m.visible = this.count > 0; } this.matrices.clearUpdateRanges(); this.colorAttr.clearUpdateRanges(); if (this.count) { this.matrices.addUpdateRange(0, this.count * 16); this.colorAttr.addUpdateRange(0, this.count * 3); this.matrices.needsUpdate = this.colorAttr.needsUpdate = true; } }
 }
 
 /** Grass blades: a light custom clump, coloured from the same ground tint as the terrain beneath it. */
-function bladeClump() {
+function bladeClump(distant = false) {
   const pos = [], nor = [], uvs = [], idx = [], r = rng(99);
   for (let b = 0; b < 7; b++) {
     const a = b / 7 * 6.28 + r(), d = 0.05 + r() * 0.2, x = Math.cos(a) * d, z = Math.sin(a) * d, h = 0.34 + r() * 0.36, w = 0.026 + r() * 0.016, lean = 0.1 + r() * 0.2, ya = r() * 6.28, cx = Math.cos(ya), cz = Math.sin(ya), base = pos.length / 3;
-    for (const [t, k] of [[0, 1], [0.55, 0.72]]) for (const s of [-1, 1]) { pos.push(x + cx * w * k * s + Math.cos(a) * lean * t * t, h * t, z + cz * w * k * s + Math.sin(a) * lean * t * t); nor.push(Math.cos(a) * 0.4, 1, Math.sin(a) * 0.4); uvs.push(s * 0.5 + 0.5, t); }
+    for (const [t, k] of (distant ? [[0, 1]] : [[0, 1], [0.55, 0.72]] )) for (const s of [-1, 1]) { pos.push(x + cx * w * k * s + Math.cos(a) * lean * t * t, h * t, z + cz * w * k * s + Math.sin(a) * lean * t * t); nor.push(Math.cos(a) * 0.4, 1, Math.sin(a) * 0.4); uvs.push(s * 0.5 + 0.5, t); }
     pos.push(x + Math.cos(a) * lean, h, z + Math.sin(a) * lean); nor.push(Math.cos(a) * 0.4, 1, Math.sin(a) * 0.4); uvs.push(0.5, 1);
-    idx.push(base, base + 1, base + 2, base + 1, base + 3, base + 2, base + 2, base + 3, base + 4);
+    if (distant) idx.push(base, base + 1, base + 2);
+    else idx.push(base, base + 1, base + 2, base + 1, base + 3, base + 2, base + 2, base + 3, base + 4);
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); g.setIndex(idx); return g;
 }
@@ -74,7 +83,7 @@ const ACCENTS = { // name: [per-cell attempts, wanted noise patch, distance, sca
   Mushroom_Common: [1.3, (x, z) => noise2(x * 0.12, z * 0.12, 28) > 0.15, 40, [0.5, 0.8], 0, 0.5], Pebble_Round_1: [4, (x, z) => trail(x, z) < 2.2, 34, [0.4, 0.5], 0, 0.1], Pebble_Square_1: [3, (x, z) => trail(x, z) < 2, 34, [0.4, 0.5], 0, 0.1],
   RockPath_Round_Thin: [1.6, (x, z) => trail(x, z) < -0.1, 40, [0.7, 0.5], 0, 0.2], RockPath_Square_Wide: [0.9, (x, z) => trail(x, z) < -0.4, 40, [0.6, 0.5], 0, 0.2],
   Bush_Common: [0.9, (x, z) => noise2(x * 0.06, z * 0.06, 29) > 0.02, 110, [0.6, 0.6], 0.06, 1.5], Bush_Common_Flowers: [0.5, (x, z) => noise2(x * 0.06, z * 0.06, 30) > 0.12, 110, [0.6, 0.5], 0.06, 1.5],
-  Rock_Medium_1: [0.34, () => true, 150, [0.25, 0.7], 0, 2], Rock_Medium_3: [0.3, () => true, 150, [0.25, 0.7], 0, 2],
+  Rock_Medium_1: [0, () => false, 150, [0, 0], 0, 2], Rock_Medium_3: [0, () => false, 150, [0, 0], 0, 2], // placed by scatterRocks, which physics shares
 };
 let trail = () => 99;
 const WIDE = /Bush|Rock/;
@@ -95,6 +104,7 @@ export class Vegetation {
     for (const [model, list] of this.trees.byModel) {
       const height = /Twisted/.test(model) ? 16 : /Pine/.test(model) ? 8 : 7.5, opt = { wind: /Twisted/.test(model) ? 0.35 : 0.3, height };
       list.lods = ['', '__L1', '__L2'].map((s, i) => this.add(new Layer(this.group, kit.get(model + s), { max: Math.min(list.length, [90, 220, 1200][i]), shadow: true, distance: 0, materials: mats(opt) })));
+      list.lods.forEach((l, i) => l.meshes.forEach((m) => { if (m.renderOrder) m.renderOrder = 1 + i * 0.1; }));
       for (const m of [...list.lods[0].meshes, ...list.lods[2].meshes]) m.castShadow = false; // shadows come from a dedicated light proxy
       list.shadow = this.add(new Layer(this.group, kit.get(model + '__L2'), { max: 120, distance: 0, shadow: true, materials: mats(opt) })); for (const m of list.lods[1].meshes) m.castShadow = false; for (const m of list.shadow.meshes) m.layers.set(SHADOW_LAYER);
     }
@@ -102,6 +112,9 @@ export class Vegetation {
     this.accents = Object.entries(ACCENTS).map(([name, a], i) => ({ name, a, i, layer: this.add(new Layer(this.group, kit.get(name), { max: 1400, distance: a[2] * vd, shadow: WIDE.test(name) || /Plant_1_Big|Fern/.test(name), materials: mats({ wind: a[4], height: a[5], ground: /Grass/.test(name), flat: name === 'Bush_Common' ? '#4b7f30' : null }) })) }));
     for (const a of this.accents) if (kit.has(`${a.name}__L1`)) a.far = this.add(new Layer(this.group, kit.get(`${a.name}__L1`), { max: 900, distance: a.layer.distance, shadow: false, materials: mats({ wind: a.a[4], height: a.a[5], ground: false, flat: a.name === 'Bush_Common' ? '#4b7f30' : null }) }));
     const blades = new THREE.Mesh(bladeClump()); this.bladeLayer = this.add(new Layer(this.group, blades, { max: Math.round(26000 * q), distance: 42 * Math.min(1.2, vd + 0.1), materials: () => (this.bladeMat = bladeMaterial()) }));
+    this.distantBlades = this.add(new Layer(this.group, new THREE.Mesh(bladeClump(true)), {
+      max: this.bladeLayer.max, distance: this.bladeLayer.distance, materials: () => this.bladeMat
+    }));
     this.bladeDensity = 8.4 * q;
   }
   add(l) { this.layers.push(l); return l; }
@@ -113,23 +126,24 @@ export class Vegetation {
   farTrees() {
     const out = [], r = rng(501), t = this.level.terrain; for (let i = 0; i < 1500; i++) { const a = r() * 6.28, d = 95 + r() * 130, x = Math.cos(a) * d, z = -2 + Math.sin(a) * (d + 150); const inside = Math.abs(x) < 92 && z > -233 && z < 229; if (inside) continue; out.push({ model: r() < 0.7 ? `Pine_${1 + Math.floor(r() * 5)}` : `CommonTree_${1 + Math.floor(r() * 5)}`, pos: [x, this.farHeight(x, z) - 0.6, z], yaw: r() * 360, scale: 1.5 + r() * 1.3 }); } return out; }
   /** Deterministic contents of a cell, generated the first time it is seen. */
-  cell(cx, cz) {
-    const key = cx * 4096 + cz; let c = this.cells.get(key); if (c) return c;
+  cell(cx, cz, grass = false) {
+    const key = (cx * 4096 + cz) * 2 + Number(grass); let c = this.cells.get(key); if (c) return c;
     const t = this.level.terrain, r = rng((cx + 500) * 7919 + (cz + 500) * 104729), n = [0, 1, 0], x0 = cx * CELL, z0 = cz * CELL, lists = new Map();
-    const put = (id, x, z, y, s, yaw, tilt, color) => { if (!lists.has(id)) lists.set(id, { m: [], c: [] }); const l = lists.get(id); Q.setFromAxisAngle(UP, yaw); if (tilt) Q.premultiply(new THREE.Quaternion().setFromUnitVectors(UP, N.set(n[0], n[1], n[2]).lerp(UP, 1 - tilt).normalize())); M.compose(P.set(x, y, z), Q, Array.isArray(s) ? S.set(s[0], s[1], s[0]) : S.setScalar(s)); l.m.push(...M.elements); l.c.push(...color); };
+    const put = (id, x, z, y, s, yaw, tilt, color) => { if (!lists.has(id)) lists.set(id, { m: [], c: [] }); const l = lists.get(id); Q.setFromAxisAngle(UP, yaw); if (tilt) Q.premultiply((this.tiltQ ??= new THREE.Quaternion()).setFromUnitVectors(UP, N.set(n[0], n[1], n[2]).lerp(UP, 1 - tilt).normalize())); M.compose(P.set(x, y, z), Q, Array.isArray(s) ? S.set(s[0], s[1], s[0]) : S.setScalar(s)); l.m.push(...M.elements); l.c.push(...color); };
     const inside = (x, z) => x > t.minX + 1 && x < -t.minX - 1 && z > t.minZ + 1 && z < t.minZ + (t.nz - 1) - 1;
     const sample = () => { const x = x0 + r() * CELL, z = z0 + r() * CELL; if (!inside(x, z)) return null; t.normal(x, z, n); return [x, z, t.height(x, z)]; };
-    for (const { name, a, i } of this.accents) {
+    if (!grass) for (const { name, a, i } of this.accents) {
       const want = a[0] * (name.startsWith('Rock') ? 1 : 1.3), k = Math.floor(want) + (r() < want % 1 ? 1 : 0);
       for (let j = 0; j < k; j++) {
         const s = sample(), z1 = r(), z2 = r(); if (!s || n[1] < (WIDE.test(name) ? 0.7 : 0.78) || !a[1](s[0], s[1])) continue;
-        const wide = WIDE.test(name), v = t.valley(s[1]), edge = Math.abs(s[0] - v.x) - v.w; if (wide && edge < -3.2 && name.startsWith('Rock')) continue;
+        const wide = WIDE.test(name);
         if (isReserved(this.level, s[0], s[1], /Pebble|RockPath/.test(name) ? 0 : wide ? 1.4 : 0.5) && !(/Pebble|RockPath/.test(name) && trail(s[0], s[1]) < 0.4 && !isReserved(this.level, s[0], s[1], -5))) continue;
         const g = 0.85 + z2 * 0.35; put(i, s[0], s[1], s[2] - (name.startsWith('RockPath') ? 0.02 : 0.03), a[3][0] + z1 * a[3][1], z2 * 6.28, wide ? 0.4 : name.startsWith('RockPath') ? 1 : 0.7, [g, g, g * (0.92 + z1 * 0.1)]);
       }
     }
+    if (!grass) for (const k of scatterRocks(this.level)) if (Math.floor(k.pos[0] / CELL) === cx && Math.floor(k.pos[2] / CELL) === cz) { const i = this.accents.find((a) => a.name === k.model).i, g = 0.92 + (k.yaw % 1) * 0.2; put(i, k.pos[0], k.pos[2], k.pos[1], k.scale, k.yaw * Math.PI / 180, 0, [g, g, g]); }
     const cave = this.level.json.cave, nBlades = Math.round(this.bladeDensity * CELL * CELL);
-    for (let j = 0; j < nBlades; j++) {
+    for (let j = 0; grass && j < nBlades; j++) {
       const s = sample(), z1 = r(), z2 = r(); if (!s || n[1] < 0.8) continue;
       if (cave && s[1] > cave[0] - 2 && s[1] < cave[1] + 2) continue; const d = trail(s[0], s[1]) + noise2(s[0] * 0.45, s[1] * 0.45, 3) * 0.7; if (d < 0.25 + z1 * 0.9 || isReserved(this.level, s[0], s[1], -0.2, false)) continue;
       const patch = noise2(s[0] * 0.13, s[1] * 0.13, 12); if (z2 > 0.82 + patch * 0.5) continue;
@@ -144,8 +158,9 @@ export class Vegetation {
     this.frustum.setFromProjectionMatrix(M.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); const sphere = this.sphere ??= new THREE.Sphere();
     for (const l of this.layers) l.begin();
     const T = this.trees;
+    for (const list of T.byModel.values()) { for (const t of list) t.d = Math.hypot(t.pos.x - p.x, t.pos.z - p.z); list.sort((a, b) => a.d - b.d); } // near leaves first, so the depth test can skip shading the ones behind them
     for (const list of T.byModel.values()) for (const t of list) {
-      const d = Math.hypot(t.pos.x - p.x, t.pos.z - p.z); if (d > T.far) continue; if (d < this.graphics.shadowRadius + 14) list.shadow.push(t.m, 0, t.c, 0); sphere.center.copy(t.pos); sphere.center.y += t.r * 0.8; sphere.radius = t.r * 1.5 + 2;
+      const d = t.d; if (d > T.far) continue; if (d < this.graphics.shadowRadius + 14) list.shadow.push(t.m, 0, t.c, 0); sphere.center.copy(t.pos); sphere.center.y += t.r * 0.8; sphere.radius = t.r * 1.5 + 2;
       if (!this.frustum.intersectsSphere(sphere)) continue; const i = d < T.near ? 0 : d < T.mid ? 1 : 2; if (!list.lods[i].push(t.m, 0, t.c, 0) && i < 2) list.lods[i + 1].push(t.m, 0, t.c, 0);
     }
     const R = Math.ceil(112 * this.graphics.viewDistance / CELL), cx = Math.floor(p.x / CELL), cz = Math.floor(p.z / CELL), order = [];
@@ -153,15 +168,21 @@ export class Vegetation {
     order.sort((a, b) => a[0] - b[0]); let made = 0;
     for (const [d, i, j, x, z] of order) {
       sphere.center.set(x, this.level.terrain.height(x, z) + 1, z); sphere.radius = CELL * 0.8 + 6; if (d > CELL * 1.5 && !this.frustum.intersectsSphere(sphere)) continue;
-      const known = this.cells.has(i * 4096 + j); if (!known && made >= budget) { this.pending = true; continue; } if (!known) made++;
+      const known = this.cells.has((i * 4096 + j) * 2); if (!known && made >= budget) { this.pending = true; continue; } if (!known) made++;
       const c = this.cell(i, j);
-      for (const a of this.accents) if (d < a.layer.distance + CELL * 0.6) { const l = c.get(a.i), to = a.far && d > 20 ? a.far : a.layer; if (l) for (let k = 0; k < l.n; k++) if (!to.push(l.m, k * 16, l.c, k * 3)) break; }
-      if (d < this.bladeLayer.distance + CELL * 0.5) { const l = c.get('b'); if (l) { const keep = d < 20 ? 1 : d < 32 ? 0.65 : 0.4, n = Math.floor(l.n * keep); for (let k = 0; k < n; k++) if (!this.bladeLayer.push(l.m, k * 16, l.c, k * 3)) break; } }
+      for (const a of this.accents) if (d < a.layer.distance + CELL * 0.6) { const l = c.get(a.i), to = a.far && d > 20 ? a.far : a.layer; if (l) to.append(l); }
+      if (d < this.bladeLayer.distance + CELL * 0.5) { const key = (i * 4096 + j) * 2 + 1;
+        if (!this.cells.has(key)) {
+          if (made >= budget) { this.pending = true; continue; }
+          made++;
+        }
+        const l = this.cell(i, j, true).get('b'); if (l) { const keep = d < 20 ? 1 : d < 32 ? 0.65 : 0.4, n = Math.floor(l.n * keep); const layer = d < 24 ? this.bladeLayer : this.distantBlades;
+          layer.append(l, Math.min(n, this.bladeLayer.max - this.bladeLayer.count - this.distantBlades.count)); } }
     }
     for (const l of this.layers) l.end();
   }
   prewarm(camera) { this.last.x = 1e9; this.update(camera, 1e9); }
   get loadedCells() { return this.cells.size; }
-  dispose() { for (const l of this.layers) for (const m of l.meshes) { m.geometry.dispose(); m.material.dispose(); } this.group.removeFromParent(); }
+  dispose() { for (const l of this.layers) for (const m of l.meshes) { m.dispose(); m.geometry.dispose(); m.material.dispose(); } this.group.removeFromParent(); }
 }
 const TINT = { Leaves_NormalTree: [2.5, 2.05, 1.6], Leaves_TwistedTree: [1.75, 3.2, 1.9], Leaves_Pine: [1.5, 1.75, 1.9], Leaves: '#ffffff', Grass: '#ffffff' };

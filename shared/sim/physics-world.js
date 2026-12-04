@@ -1,8 +1,8 @@
 import RAPIER from '@dimforge/rapier3d-compat';
 import { FLOE, MOVE } from '../constants/game.js';
-import { modelCollider } from './level.js';
+import { modelCollider, modelHulls } from './level.js';
 import { moverPos, waterLevel } from './movers.js';
-import { scatterTrees } from './scatter.js';
+import { scatterRocks, scatterTrees } from './scatter.js';
 
 let ready;
 export const initPhysics = () => (ready ??= RAPIER.init());
@@ -23,6 +23,8 @@ export class PhysicsWorld {
     for (const b of level.barriers) this.box(b.pos, b.half, 0, { surface: 'stone' }).setCollisionGroups((BARRIER << 16) | PLAYER);
     for (const s of level.statics) if (s.collide !== false) this.model(s);
     for (const t of scatterTrees(level)) this.model({ model: t.model, pos: t.pos, yaw: 0, scale: t.scale });
+    for (const r of scatterRocks(level)) this.model(r);
+    this.fixtures(level);
     for (const e of level.entities) {
       if (e.type === 'mover') {
         const c = this.box(e.a, e.half, e.yaw, { surface: e.surface ?? 'stone', mover: this.movers.length, entity: e.id, bounce: e.bounce });
@@ -50,19 +52,26 @@ export class PhysicsWorld {
     const t = this.level.terrain, nr = t.nz - 1, nc = t.nx - 1, h = new Float32Array(t.nx * t.nz);
     for (let i = 0; i < t.nx; i++) for (let j = 0; j < t.nz; j++) h[i * t.nz + j] = t.heights[j * t.nx + i]; // Rapier is column-major, rows along z
     const sx = nc * t.cell, sz = nr * t.cell;
-    this.add(RAPIER.ColliderDesc.heightfield(nr, nc, h, { x: sx, y: 1, z: sz }).setTranslation(t.minX + sx / 2, 0, t.minZ + sz / 2), { surface: 'terrain' });
+    this.add(RAPIER.ColliderDesc.heightfield(nr, nc, h, { x: sx, y: 1, z: sz }, RAPIER.HeightFieldFlags.FIX_INTERNAL_EDGES).setTranslation(t.minX + sx / 2, 0, t.minZ + sz / 2), { surface: 'terrain' });
   }
   add(desc, info) { const c = this.world.createCollider(desc.setCollisionGroups(ENV_GROUPS)); this.info.set(c.handle, info); return c; }
   box(p, h, yaw, info) { return this.add(RAPIER.ColliderDesc.cuboid(...h).setTranslation(...p).setRotation(yawQuat(yaw)), info); }
   model(s) {
+    const k = s.scale ?? 1, surface = /Rock|Brick|Vase|Cauldron/.test(s.model) ? 'stone' : 'wood', hulls = modelHulls(s.model);
+    if (hulls) { for (const h of hulls) { const d = RAPIER.ColliderDesc.convexHull(new Float32Array(h.map((v) => v * k))); if (d) this.add(d.setTranslation(...s.pos).setRotation(yawQuat(s.yaw)), { surface, model: s.model }); } return; }
     const d = modelCollider(s.model); if (!d) return;
-    const k = s.scale ?? 1, surface = /Rock|Brick/.test(s.model) ? 'stone' : 'wood';
     if (d[0] === 'cyl') return this.add(RAPIER.ColliderDesc.cylinder(d[2] * k, d[1] * k).setTranslation(s.pos[0], s.pos[1] + d[3] * k, s.pos[2]), { surface });
-    const [, hx, hy, hz, cy] = d, pos = [s.pos[0], s.pos[1] + cy * k, s.pos[2]];
-    if (d[0] === 'box') return this.box(pos, [hx * k, hy * k, hz * k], s.yaw, { surface });
-    const pts = []; // octagonal prism narrowing upward – close enough to a boulder, with no snagging corners
-    for (const [y, r] of [[-1, 1], [0.35, 0.95], [1, 0.55]]) for (let i = 0; i < 8; i++) pts.push(Math.cos(i * Math.PI / 4) * hx * r * k, y * hy * k, Math.sin(i * Math.PI / 4) * hz * r * k);
-    this.add(RAPIER.ColliderDesc.convexHull(new Float32Array(pts)).setTranslation(...pos).setRotation(yawQuat(s.yaw)), { surface });
+    const [, hx, hy, hz, cy] = d; return this.box([s.pos[0], s.pos[1] + cy * k, s.pos[2]], [hx * k, hy * k, hz * k], s.yaw, { surface });
+  }
+  /** Solid bodies for the things players walk up to: engines, standing stones, crystals, levers and lanterns. */
+  fixtures(level) {
+    const post = (x, y, z, r, h) => this.add(RAPIER.ColliderDesc.cylinder(h / 2, r).setTranslation(x, y + h / 2, z), { surface: 'stone', fixture: true });
+    for (const e of level.entities) {
+      const [x, y, z] = e.pos ?? [];
+      if (e.type === 'obelisk') post(x, y - 0.2, z, 0.52, 3); else if (e.type === 'lever') post(x, y - 0.1, z, 0.42, 0.8);
+      else if (e.style === 'machine') post(x, y - 0.1, z, 0.72, 2); else if (e.style === 'crystal') post(x, y - 0.2, z, 0.42, 1.8); else if (e.style === 'sprout') post(x, y - 0.1, z, 0.3, 0.9);
+      else if (e.type === 'checkpoint' && e.order) { const lx = e.spawn[0][0] - 2.6, lz = e.spawn[0][2]; post(lx, level.terrain.height(lx, lz) - 0.1, lz, 0.34, 1.75); }
+    }
   }
 
   createCharacter() {
@@ -89,13 +98,19 @@ export class PhysicsWorld {
 
   groundBelow(x, y, z, max = 0.6) {
     this.ray.origin.x = x; this.ray.origin.y = y; this.ray.origin.z = z;
-    const hit = this.world.castRay(this.ray, max, true, undefined, PLAYER_GROUPS);
-    return hit ? { info: this.info.get(hit.collider.handle), distance: hit.timeOfImpact } : null;
+    const hit = this.world.castRayAndGetNormal(this.ray, max, true, undefined, PLAYER_GROUPS);
+    return hit ? { info: this.info.get(hit.collider.handle), distance: hit.timeOfImpact, up: hit.normal.y, nx: hit.normal.x, nz: hit.normal.z } : null;
   }
   /** Distance to the first obstacle along a ray, or max. Used by the camera and ability line checks. */
   probe(from, dir, max, radius = 0.2) {
     const hit = this.world.castShape({ x: from[0], y: from[1], z: from[2] }, { x: 0, y: 0, z: 0, w: 1 }, { x: dir[0], y: dir[1], z: dir[2] }, this.ball ??= new RAPIER.Ball(radius), 0, max, true, undefined, VIEW_GROUPS);
     return hit ? hit.time_of_impact ?? hit.timeOfImpact : max;
+  }
+  /** Is there a clear line from a character's chest to a target? Walls and cliffs block powers; the target's own body does not. */
+  canSee(s, p, moving = false) {
+    const x = s.x, y = s.y + 1.2, z = s.z, dx = p[0] - x, dy = p[1] + 0.9 - y, dz = p[2] - z, d = Math.hypot(dx, dy, dz); if (d < 1.2) return true;
+    const o = this.ray.origin, v = this.ray.dir; o.x = x; o.y = y; o.z = z; v.x = dx / d; v.y = dy / d; v.z = dz / d;
+    const hit = this.world.castRay(this.ray, d, true, undefined, VIEW_GROUPS); v.x = 0; v.y = -1; v.z = 0; return !hit || hit.timeOfImpact > d - (moving ? 3.4 : 1.7);
   }
   waterAt(x, y, z, tick) {
     for (const w of this.waters) if (Math.abs(x - w.pos[0]) <= w.half[0] && Math.abs(z - w.pos[2]) <= w.half[2]) {

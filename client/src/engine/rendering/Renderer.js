@@ -1,6 +1,6 @@
 import * as THREE from 'three/webgpu';
-import { Fn, dot, float, mix, pass, smoothstep, uniform, vec3, vec4, screenUV, length, mrt, output, normalView, renderOutput } from 'three/tsl';
-import { bloom } from 'three/addons/tsl/display/BloomNode.js';
+import { abs, exp, perspectiveDepthToViewZ, vec2, sample, Fn, dot, float, mix, pass, smoothstep, uniform, vec3, vec4, screenUV, length, mrt, output, normalView, renderOutput } from 'three/tsl';
+import { SoftBloom } from './SoftBloom.js';
 import { fxaa } from 'three/addons/tsl/display/FXAANode.js';
 import { ao } from 'three/addons/tsl/display/GTAONode.js';
 
@@ -33,20 +33,29 @@ export class Renderer {
   configure(scene, camera, g) {
     this.scene = scene; this.camera = camera; this.graphics = g; this.pipeline?.dispose(); for (const e of this.effects ?? []) e.dispose?.(); this.effects = []; // passes own render targets and must be released by hand
     const sp = (this.scenePass = pass(scene, camera, { samples: g.aa === 'msaa' ? 4 : 0 })); this.effects.push(sp);
-    if (g.ao) sp.setMRT(mrt({ output, normal: normalView }));
+    sp.renderTarget.storeMultisampledColorBuffer = false; // only the resolved image is read; writing the 4x samples back to memory is pure bandwidth
+    if (!g.ao) sp.renderTarget.storeMultisampledDepthBuffer = false;
+    if (g.ao) {
+      sp.setMRT(mrt({ output, normal: normalView.mul(0.5).add(0.5) }));
+      sp.getTexture('normal').type = THREE.UnsignedByteType;
+    }
     let color = sp.getTextureNode('output');
     if (g.ao) {
-      const n = ao(sp.getTextureNode('depth'), sp.getTextureNode('normal'), camera); n.resolutionScale = 0.5; n.radius.value = 0.7; n.thickness.value = 1; n.distanceExponent.value = 1.4;
-      this.effects.push(n); color = vec4(color.rgb.mul(mix(float(0.35), float(1), n.getTextureNode().r)), color.a);
+      const n = ao(sp.getTextureNode('depth'), sample(uv => sp.getTextureNode('normal').sample(uv).rgb.mul(2).sub(1)), camera); n.resolutionScale = 0.5; n.radius.value = 0.7; n.thickness.value = 1; n.distanceExponent.value = 1.4;
+      n.samples.value = 9; this.effects.push(n);
+      // Half-resolution AO is noisy by design. Average it over the noise tile, weighting by depth so it never bleeds across an edge.
+      const half = uniform(new THREE.Vector2(1, 1)), near = uniform(camera.near), far = uniform(camera.far); this.aoTexel = half; const depthTex = sp.getTextureNode('depth'), z = (uvN) => perspectiveDepthToViewZ(depthTex.sample(uvN).r, near, far).negate();
+      const smoothed = Fn(() => { const z0 = z(screenUV).toVar(), sum = n.getTextureNode().sample(screenUV).r.toVar(), w = float(1).toVar(); for (const [x, y] of [[-1.5, -0.5], [0.5, -1.5], [1.5, 0.5], [-0.5, 1.5], [-2.5, 1.5], [2.5, -1.5]]) { const q = screenUV.add(vec2(x, y).mul(half)), k = exp(abs(z(q).sub(z0)).div(z0.mul(0.012).add(0.02)).negate()); sum.addAssign(n.getTextureNode().sample(q).r.mul(k)); w.addAssign(k); } return mix(sum.div(w), float(1), smoothstep(9, 26, z0)); })(); // and let haze own the distance
+      color = vec4(color.rgb.mul(mix(float(0.35), float(1), smoothed)), color.a);
     }
-    if (g.bloom) { const b = bloom(sp.getTextureNode('output'), 0.22, 0.55, 1.05); this.effects.push(b); color = color.add(b); }
+    if (g.bloom) { const b = new SoftBloom(sp.getTextureNode('output'), { strength: 0.2, threshold: 1 }); this.effects.push(b); color = color.add(b); }
     const { vignette, fade, warmth } = this.grade;
     const graded = Fn(([c]) => {
       const l = dot(c.rgb, vec3(0.2126, 0.7152, 0.0722));
       // cool the shadows, warm the lights, lift saturation slightly after AgX's gentle desaturation
       const tint = mix(vec3(0.93, 1.0, 1.07), vec3(1.05, 1.0, 0.93), smoothstep(0.08, 0.75, l)), toned = mix(c.rgb, c.rgb.mul(tint), warmth);
       const sat = mix(vec3(l), toned, 1.3), con = sat.sub(0.5).mul(1.16).add(0.485), d = length(screenUV.sub(0.5)).mul(1.35);
-      return vec4(con.mul(smoothstep(1.25, 0.35, d).mul(vignette).add(float(1).sub(vignette))).mul(float(1).sub(fade)), 1);
+      return vec4(con.mul(float(1).sub(smoothstep(0.35, 1.25, d)).mul(vignette).add(float(1).sub(vignette))).mul(float(1).sub(fade)), 1);
     });
     const display = graded(renderOutput(color));
     this.pipeline = new THREE.RenderPipeline(this.three); this.pipeline.outputColorTransform = false;
@@ -57,7 +66,7 @@ export class Renderer {
     const w = innerWidth, h = innerHeight, g = this.graphics; if (!g || !w || !h) return;
     const ratio = Math.min(devicePixelRatio, Math.sqrt(g.pixels / (w * h))) * this.scale;
     this.three.setPixelRatio(ratio); this.three.setSize(w, h, false);
-    this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); this.internal = [Math.round(w * ratio), Math.round(h * ratio)];
+    this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); this.internal = [Math.round(w * ratio), Math.round(h * ratio)]; this.aoTexel?.value.set(2 / this.internal[0], 2 / this.internal[1]);
   }
   /** Lower internal resolution when the GPU cannot keep up; raise it again slowly. Changes are rare to avoid shimmer. */
   adapt(ms, { target, enabled }) {

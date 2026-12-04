@@ -36,3 +36,23 @@ describe('Chapter 1', () => {
     expect(stalls).toEqual([]);
   });
 });
+
+it('keeps an occupied plate down across small edge oscillations', () => {
+  const plate = level.byId.get('plateA'), p = P('sol', at('plateA', plate.radius - 0.01));
+  step([p]);
+  p.sim.x += 0.14;
+  step([p]);
+  expect(on('plateA')).toBe(true);
+  p.sim.x += 0.12;
+  step([p]);
+  expect(on('plateA')).toBe(false);
+});
+
+describe('powers need you to be there', () => {
+  it('nothing on land answers from more than seven metres, and nothing at all from twelve', () => {
+    const over = { riverIce: 1, swiftSlow: 1, basinIce: 1, ringSlow: 1 };
+    for (const e of level.entities.filter((x) => ['target', 'obelisk', 'reveal'].includes(x.type))) { const p = pz.posOf(e, tick), char = ['freeze', 'crystal', 'reveal', 'slow'].includes(e.verb) ? 'luna' : 'sol', slot = ['freeze', 'crystal', 'grow'].includes(e.verb) ? 'primary' : 'secondary', from = over[e.id] ? 12 : 7.2; for (let a = 0; a < 6.2; a += 0.8) { const dir = [Math.cos(a), Math.sin(a)], s = { x: p[0] - dir[0] * from, y: p[1], z: p[2] - dir[1] * from }; pz.canSee = null; expect(pz.findTarget(char, slot, s, dir)?.id, e.id).not.toBe(e.id); } }
+  });
+  it('says so when the target is too far, and does nothing', () => { const s = P('sol', at('gorgeMachine', 0, 9), { pressed: BTN.ABILITY2 }), e = step([s]); expect(on('gorgeMachine')).toBe(false); expect(e.find((x) => x.type === 'cast')).toMatchObject({ ok: false, far: 'gorgeMachine' }); });
+  it('cannot be used through a wall', async () => { const { sim } = await createSession(), p = level.byId.get('gateRoot').pos, wall = level.byId.get('solGate').pos[2]; expect(sim.world.canSee({ x: p[0], y: p[1], z: p[2] + 3 }, p)).toBe(true); expect(sim.world.canSee({ x: p[0], y: p[1], z: wall + 1.5 }, p), 'from the far side of the twin wall').toBe(false); });
+});

@@ -3,9 +3,9 @@ import { Fn, clamp, dot, fog, max, mix, normalize, oneMinus, positionWorld, came
 import { env, fogAmount, fogColor, noiseTex, smoothstep } from '../rendering/shared-nodes.js';
 
 export const TIMES = { // sun direction, sun colour, sun power, sky top, horizon, haze near, haze far, ambient, hdri
-  morning: { dir: [0.5, 0.5, 0.42], sun: '#ffe4bb', power: 5.2, top: '#1f6cc0', mid: '#93cdea', near: '#a9cbbd', far: '#a7cbe0', sky: '#c7e0ee', ground: '#6d7d44', ambient: 1.25, hdri: 0.5 },
-  afternoon: { dir: [0.35, 0.85, 0.3], sun: '#fff1d6', power: 5, top: '#2f78c4', mid: '#a6d2ea', near: '#b6cfd2', far: '#a9cbe0', sky: '#cfe6f6', ground: '#66753f', ambient: 1, hdri: 0.5 },
-  golden: { dir: [0.72, 0.3, 0.3], sun: '#ffc178', power: 5, top: '#4b79ab', mid: '#f0d0a4', near: '#d6c7a2', far: '#d9c3a9', sky: '#cfd6e6', ground: '#6b6236', ambient: 0.85, hdri: 0.38 },
+  morning: { dir: [0.5, 0.5, 0.42], sun: '#ffe4bb', power: 5.2, top: '#1f6cc0', mid: '#93cdea', near: '#a9cbbd', far: '#a7cbe0', sky: '#c7e0ee', ground: '#8a945c', ambient: 2.1, hdri: 0.62 },
+  afternoon: { dir: [0.35, 0.85, 0.3], sun: '#fff1d6', power: 5, top: '#2f78c4', mid: '#a6d2ea', near: '#b6cfd2', far: '#a9cbe0', sky: '#cfe6f6', ground: '#848d58', ambient: 1.9, hdri: 0.62 },
+  golden: { dir: [0.72, 0.3, 0.3], sun: '#ffc178', power: 5, top: '#4b79ab', mid: '#f0d0a4', near: '#d6c7a2', far: '#d9c3a9', sky: '#cfd6e6', ground: '#857a4a', ambient: 1.5, hdri: 0.48 },
   sunset: { dir: [0.85, 0.14, 0.2], sun: '#ff9257', power: 3.6, top: '#3a4b86', mid: '#f0a37b', near: '#b98f86', far: '#c59a93', sky: '#9aa2cf', ground: '#4f4636', ambient: 0.7, hdri: 0.28 },
   night: { dir: [-0.4, 0.6, 0.35], sun: '#9db9ff', power: 1.2, top: '#0a1330', mid: '#24345e', near: '#1a2947', far: '#1c2c50', sky: '#4a64a8', ground: '#17221d', ambient: 0.55, hdri: 0.12 },
 };
@@ -35,7 +35,7 @@ export class Atmosphere {
   async setEnvironment(hdr) { const pm = new THREE.PMREMGenerator(this.renderer.three); this.envRT = pm.fromEquirectangular(hdr); this.scene.environment = this.envRT.texture; pm.dispose(); }
   set(time, weather = this.weather, instant = false) {
     const t = TIMES[time], w = WEATHER[weather]; this.time = time; this.weather = weather;
-    this.goal = { dir: new THREE.Vector3(...t.dir).normalize(), sun: new THREE.Color(t.sun), power: t.power * w.sun, top: new THREE.Color(t.top).lerp(new THREE.Color('#8a979e'), (1 - w.sun) * 0.8), mid: new THREE.Color(t.mid).lerp(new THREE.Color('#aab4b6'), (1 - w.sun) * 0.8), near: new THREE.Color(t.near), far: new THREE.Color(t.far), sky: new THREE.Color(t.sky), ground: new THREE.Color(t.ground), ambient: t.ambient, hdri: t.hdri, clouds: w.clouds, fog: 0.0034 * w.fog, wind: w.wind, rain: w.rain };
+    this.goal = { dir: new THREE.Vector3(...t.dir).normalize(), sun: new THREE.Color(t.sun), power: t.power * w.sun, top: new THREE.Color(t.top).lerp(new THREE.Color('#8a979e'), (1 - w.sun) * 0.8), mid: new THREE.Color(t.mid).lerp(new THREE.Color('#aab4b6'), (1 - w.sun) * 0.8), near: new THREE.Color(t.near), far: new THREE.Color(t.far), sky: new THREE.Color(t.sky), ground: new THREE.Color(t.ground), ambient: t.ambient, hdri: t.hdri, clouds: w.clouds, fog: 0.0025 * w.fog, wind: w.wind, rain: w.rain };
     if (instant || !this.state) { this.state = { ...this.goal }; for (const k in this.state) if (this.state[k].clone) this.state[k] = this.state[k].clone(); }
   }
   update(dt, focus, caveGoal) {
@@ -44,7 +44,7 @@ export class Atmosphere {
     env.sunDir.value.copy(s.dir); env.sunColor.value.copy(s.sun); env.fogNear.value.copy(s.near); env.fogFar.value.copy(s.far); env.fogDensity.value = s.fog; env.cave.value = c; env.wind.value = s.wind; env.wet.value = s.rain; env.fogHeight.value += (focus.y + 2 - env.fogHeight.value) * k;
     this.u.top.value.copy(s.top); this.u.mid.value.copy(s.mid); this.u.clouds.value = s.clouds; this.sun.color.copy(s.sun); this.sun.intensity = s.power * (0.06 + 0.94 * open); this.hemi.color.copy(s.sky); this.hemi.groundColor.copy(s.ground); this.hemi.intensity = s.ambient * (0.25 + 0.75 * open); this.caveLight.intensity = c * 0.55; this.scene.environmentIntensity = s.hdri * (0.2 + 0.8 * open);
     // follow the player in whole shadow texels so edges do not crawl
-    const q = this.q ??= new THREE.Matrix4(), v = this.v ??= new THREE.Vector3(), texel = 2 * this.radius / this.graphics.shadow; q.lookAt(s.dir, new THREE.Vector3(), THREE.Object3D.DEFAULT_UP); v.copy(focus).applyMatrix4(q.clone().invert()); v.x = Math.round(v.x / texel) * texel; v.y = Math.round(v.y / texel) * texel; v.applyMatrix4(q); this.sun.target.position.copy(v); this.sun.position.copy(v).addScaledVector(s.dir, 95); this.sun.target.updateMatrixWorld();
+    const q = this.q ??= new THREE.Matrix4(), v = this.v ??= new THREE.Vector3(), texel = 2 * this.radius / this.graphics.shadow; q.lookAt(s.dir, this.origin ??= new THREE.Vector3(), THREE.Object3D.DEFAULT_UP); v.copy(focus).applyMatrix4((this.inverse ??= new THREE.Matrix4()).copy(q).invert()); v.x = Math.round(v.x / texel) * texel; v.y = Math.round(v.y / texel) * texel; v.applyMatrix4(q); this.sun.target.position.copy(v); this.sun.position.copy(v).addScaledVector(s.dir, 95); this.sun.target.updateMatrixWorld();
   }
   dispose() { this.sun.dispose(); this.envRT?.dispose(); }
 }

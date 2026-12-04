@@ -68,17 +68,17 @@ export class PuzzleSystem {
   posOf(e, tick = this.tick) { return e.mover ? (() => { const m = this.level.byId.get(e.mover), p = moverPos(m, this.states.get(m.id), tick); return [p[0] + (e.offset?.[0] ?? 0), p[1] + (e.offset?.[1] ?? 0), p[2] + (e.offset?.[2] ?? 0)]; })() : e.pos; }
 
   /** The thing `char` would affect by pressing this ability button, or null. Also used by the client for prompts. */
-  findTarget(char, slot, s, aim, tick = this.tick) {
+  findTarget(char, slot, s, aim, tick = this.tick, reach = 1) {
     const ab = ABILITIES[char][slot]; let best = null, bestScore = 1e9;
     for (const e of this.level.entities) {
       if (!(e.type === 'target' || e.type === 'obelisk' || e.type === 'reveal') || !ab.verbs.includes(e.verb)) continue;
       if (e.retireWhen && this.cond(e.retireWhen)) continue;
       const p = this.posOf(e, tick), dx = p[0] - s.x, dy = p[1] - s.y - 1, dz = p[2] - s.z, d = Math.hypot(dx, dz);
-      if (Math.hypot(d, dy * 0.6) > (e.range ?? ab.range)) continue;
+      if (Math.hypot(d, dy * 0.6) > (e.range ?? ab.range) * reach) continue;
       const dot = d < 1.5 ? 1 : (dx * aim[0] + dz * aim[1]) / d;
       if (dot < -0.1) continue;
       const score = d * (2.2 - 1.5 * dot);
-      if (score < bestScore) { bestScore = score; best = e; }
+      if (score < bestScore && (reach > 1 || !this.canSee || this.canSee(s, p, !!e.mover))) { bestScore = score; best = e; }
     }
     return best;
   }
@@ -97,7 +97,8 @@ export class PuzzleSystem {
     const e = this.findTarget(p.char, slot, p.sim, p.aim, tick);
     if (!e) {
       if (p.char === 'luna' && slot === 'primary' && this.makeFloe(p, tick)) return;
-      return this.emit('cast', { by: p.id, char: p.char, slot, ok: false }, tick);
+      const far = this.findTarget(p.char, slot, p.sim, p.aim, tick, 4);
+      return this.emit('cast', { by: p.id, char: p.char, slot, ok: false, far: far?.id }, tick);
     }
     const ok = this.cond(e.requires);
     this.emit('cast', { by: p.id, char: p.char, slot, id: e.id, ok }, tick);
@@ -167,7 +168,8 @@ export class PuzzleSystem {
       else if (st.y < e.pos[1] - 4 || Math.hypot(st.x - e.pos[0], st.z - e.pos[2]) > (e.leash ?? 40)) Object.assign(st, { x: e.pos[0], y: e.pos[1], z: e.pos[2] });
     }
     for (const e of this.of('plate')) {
-      const on = (p) => Math.hypot(p.x - e.pos[0], p.z - e.pos[2]) < e.radius && Math.abs(p.y - e.pos[1]) < 0.9;
+      const margin = S.get(e.id).on ? 0.18 : 0.08;
+      const on = (p) => Math.hypot(p.x - e.pos[0], p.z - e.pos[2]) <= e.radius + margin && Math.abs(p.y - e.pos[1]) < 0.35;
       this.set(e, live.some((p) => on(p.sim)) || this.of('carryable').some((c) => { const s = S.get(c.id); return !s.holder && on(s); }), tick);
     }
     for (const e of this.of('occupancy')) {

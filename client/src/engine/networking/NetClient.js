@@ -10,12 +10,12 @@ const explain = (e) => { const m = String(e?.message ?? e); if (/is locked/.test
 
 /** Owns the Colyseus room: lifecycle, clock measurement, and mirroring lobby state into the UI store. */
 export class NetClient {
-  constructor(bus) { this.bus = bus; this.client = new Client(endpoint()); this.rtt = 60; this.room = null; }
+  constructor(bus, prepare) { this.prepare = prepare; this.bus = bus; this.client = new Client(endpoint()); this.rtt = 60; this.room = null; }
   opts(extra) { return { protocol: PROTOCOL_VERSION, ...extra }; }
   async create({ name, char, resume }) { return this.enter(() => this.client.create(ROOM_NAME, this.opts({ name, char, resume }))); }
   async join(code, { name, char }) { const c = normalizeCode(code); if (!isCode(c)) throw new Error('Room codes are six letters and numbers.'); return this.enter(() => this.client.joinById(c, this.opts({ name, char }))); }
   async resumeSession() { const t = sessionStorage.getItem(TOKEN); if (!t) return false; try { await this.enter(() => this.client.reconnect(t)); return true; } catch { sessionStorage.removeItem(TOKEN); return false; } }
-  async enter(connect) { let room; try { room = await connect(); } catch (e) { throw new Error(explain(e)); } this.attach(room); return room; }
+  async enter(connect) { let room; try { await this.prepare?.(); room = await connect(); } catch (e) { throw new Error(explain(e)); } this.attach(room); return room; }
 
   attach(room) {
     this.room = room; this.leaving = false; room.reconnection.minUptime = 0; room.reconnection.maxRetries = 20; room.reconnection.maxDelay = 4000; const remember = () => { try { sessionStorage.setItem(TOKEN, room.reconnectionToken); } catch { /* private mode */ } }; remember();

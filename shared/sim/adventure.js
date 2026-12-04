@@ -11,6 +11,7 @@ export class AdventureSim {
     this.level = level; this.tick = 1; this.players = new Map(); this.events = []; this.cinematic = null; this.finished = false; this.paused = false;
     this.puzzles = new PuzzleSystem(level, { seed, saved, tick: 1 });
     this.world = new PhysicsWorld(level, this.puzzles.states);
+    this.puzzles.canSee = (s, p, moving) => this.world.canSee(s, p, moving);
     this.puzzles.groundY = (x, z, y) => { const g = this.world.groundBelow(x, y, z, 12); return g ? y - g.distance : level.terrain.height(x, z); };
     if (intro && this.puzzles.checkpoint === 0) this.startCinematic('intro');
   }
@@ -25,7 +26,12 @@ export class AdventureSim {
     p.active = active; p.queue.length = 0; p.held = 0; p.sim.buttons = 0; p.idle = 0;
     if (!active && p.sim.carrying) this.puzzles.drop(p, this.tick);
   }
-  queueInput(id, input) { const p = this.players.get(id); if (p && input.seq > (p.queue.at(-1)?.seq ?? p.lastSeq) && p.queue.length < MAX_QUEUE) p.queue.push(input); }
+  queueInput(id, input) {
+    const p = this.players.get(id);
+    if (!p || input.seq <= (p.queue.at(-1)?.seq ?? p.lastSeq)) return;
+    if (p.queue.length >= MAX_QUEUE) p.queue.splice(0, MAX_QUEUE - 3);
+    p.queue.push(input);
+  }
 
   step() {
     if (this.paused) return this.drain();

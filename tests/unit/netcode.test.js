@@ -33,3 +33,50 @@ describe('prediction and reconciliation', () => {
     expect(r.maxError).toBeLessThan(0.25); const p = r.sim.players.get('A').sim; expect(r.sim.world.movers[p.ground]?.def.id).toBe('ferry');
   });
 });
+
+it('accepts the first movement after a late reconnect', async () => {
+  const { sim, level } = await createSession();
+  const p = sim.players.get('A');
+  p.lastSeq = 270;
+  const world = new PhysicsWorld(level, sim.puzzles.states);
+  const predictor = new Predictor(world, bytes => {
+    for (const input of decodeInputs(bytes)) sim.queueInput('A', input);
+  });
+  try {
+    predictor.reconcile([270, sim.tick, p.generation, 0, ...SIM_FIELDS.map(k => p.sim[k])]);
+    predictor.step(wander(1), sim.tick + 1);
+    predictor.flush();
+    sim.step();
+    expect(p.lastSeq).toBe(271);
+  } finally { world.dispose(); sim.dispose(); }
+});
+
+it('consumes current input after a 270-frame burst', async () => {
+  const { sim } = await createSession();
+  try {
+    const p = sim.players.get('A');
+    for (let seq = 1; seq <= 270; seq++) sim.queueInput('A', { ...wander(seq), seq, tick: seq });
+    expect(p.queue.length).toBeLessThanOrEqual(30);
+    expect(p.queue.at(-1).seq).toBe(270);
+    for (let i = 0; i < 30; i++) sim.step();
+    expect(p.lastSeq).toBe(270);
+  } finally { sim.dispose(); }
+});
+
+it('bounds unacknowledged commands throughout a 4.5 second outage', async () => {
+  const {sim, level} = await createSession();
+  const world = new PhysicsWorld(level, sim.puzzles.states);
+  const client = new Predictor(world, () => {});
+  try {
+    const state = sim.players.get('A').sim;
+    const ack = seq => [seq, sim.tick, 0, 0, ...SIM_FIELDS.map(k => state[k])];
+    client.reconcile(ack(270));
+    for (let i = 0; i < 270; i++) client.step(wander(i), i + 1);
+    expect(client.seq - 270).toBeLessThanOrEqual(48);
+    expect(client.history.length).toBeLessThanOrEqual(48);
+    const last = client.seq;
+    client.reconcile(ack(last));
+    client.step(wander(0), 271);
+    expect(client.seq).toBe(last + 1);
+  } finally { world.dispose(); sim.dispose(); }
+});

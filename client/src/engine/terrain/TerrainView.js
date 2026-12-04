@@ -4,7 +4,7 @@ import { noise2, smoothstep as sstep } from '@tb/shared/sim/noise.js';
 import { trailDistance } from '@tb/shared/sim/scatter.js';
 import { COLORS, env, groundTint, noiseTex, rgb, smoothstep } from '../rendering/shared-nodes.js';
 
-const CHUNK = 30;
+const CHUNK = 44;
 
 /** Chunked terrain mesh over the exact physics heights, with five blended materials, plus a coarse backdrop beyond the edge. */
 export class TerrainView {
@@ -52,7 +52,7 @@ export class TerrainView {
     const slope = normalWorld.y, rock = max(smoothstep(0.83, 0.66, slope.add(n2.r.sub(0.5).mul(0.22))), smoothstep(0.3, 0.7, w.z.add(n2.g.sub(0.5).mul(0.5))));
     // detail textures also act as height so materials interlock instead of cross-fading
     const trail = float(1).sub(w.z).mul(smoothstep(0.35, 0.65, w.x.add(path.g.sub(0.5).mul(0.7)).add(n2.g.sub(0.5).mul(0.5)))), floor = smoothstep(0.45, 0.7, w.w.mul(0.62).add(n1.g.mul(0.55)).add(dirt.g.sub(0.5).mul(0.4)));
-    const strata = texture(noiseTex, vec2(positionWorld.y.mul(0.07).add(n1.r.mul(0.3)), 0.37)).g, mossy = smoothstep(0.2, 0.62, slope.add(n1.r.sub(0.5).mul(0.9))).mul(float(1).sub(w.z.mul(0.85)));
+    const strata = texture(noiseTex, vec2(positionWorld.y.mul(0.07).add(n1.r.mul(0.3)), 0.37)).g, mossy = smoothstep(0.46, 0.84, slope.add(n1.r.sub(0.5).mul(0.7)).add(cliff.g.sub(0.5).mul(0.35))).mul(float(1).sub(w.z.mul(0.85)));
     const cGrass = groundTint(xz).mul(grass.rgb.mul(1.5).add(0.25)), cFloor = mix(rgb(COLORS.dirt), rgb(COLORS.moss), n2.r.mul(0.9)).mul(dirt.rgb.mul(1.5)).mul(0.85), cPath = rgb(COLORS.path).mul(path.rgb.mul(1.9)).mul(n1.b.mul(0.4).add(0.75));
     const cRock = mix(rgb(COLORS.rock).mul(strata.mul(0.7).add(0.62)).mul(cliff.rgb.mul(1.9).add(0.02)).mul(cliffFine.g.mul(0.8).add(0.6)), rgb(COLORS.moss).mul(cliffFine.g.mul(1.2).add(0.35)), mossy.mul(0.78));
     let c = mix(cGrass, cFloor, floor.mul(0.8)); c = mix(c, cPath, trail); c = mix(c, cRock, rock);

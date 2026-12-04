@@ -12,33 +12,47 @@ Last updated 4 December 2026. Chapter 1 is playable from beginning to ending by 
 - WebGPU and WebGL 2 renderers, four presets, dynamic resolution, graphics, sound, key binding and comfort settings
 - Level editor (`/?editor`) and asset gallery (`/?gallery`) in development
 
+## Second pass: audit fixes (4 December 2026, GPT-6.2 Astra, then Claude)
+
+| Reported | Cause | Now |
+|---|---|---|
+| Players jump up cliffs and look over walls | Touching a steep face counted as standing, the new ledge-grab accepted slopes, and cliffs were smooth ramps | Standing needs walkable footing, ledge-grab needs a flat top, and cliffs rise sharply. A test tries it along the whole valley |
+| Characters inside rocks | Colliders were smaller than the models and off-centre; scattered rocks, engines, standing stones, crystals, levers and lanterns had none | Hulls come from the real meshes (`scripts/generate-colliders.mjs`) |
+| Powers work from far away | Ranges up to 24 m, through walls | 3.5 to 6.5 m and line of sight; 7 to 11 m only for targets out over water, the gorge or overhead. "Too far away" is shown otherwise |
+| Carried stone goes through the body | Pinned between the hands of a pose that did not hold it | Held in front of the chest with both arms reaching it |
+| Washed-out colour, heavy haze | Mostly the light-shaft sheets, not the fog | Slim beams that face the camera and fade up close |
+| Rectangular waterfalls (Astra) | Flat planes | Curved sheets that follow the cliff, with foam and mist |
+| Ripples, splashes, wading (Astra) | Missing | Added. Swimmers now also float with the head above water |
+| Bent posture (Astra) | Clips applied without matching bind poses | Retargeted, with foot placement. Falling no longer sits cross-legged |
+| 270-input backlog (Astra) | Server kept the oldest inputs; sequence restarted after reload | Newest kept, unacknowledged input capped at 48 frames |
+| Flickering pressure plates (Astra) | Hard edge | Hysteresis |
+
 ## Tests, as last executed
 
 | Suite | Result |
 |---|---|
-| `npm test` | 62 of 62 passed |
-| `npm run test:e2e` | 8 of 8 passed in 5.8 minutes, two separate browser processes |
+| `npm test` | 76 of 76 passed |
+| `npm run test:e2e` | 8 of 8 passed in 5.5 minutes, two separate browser processes, including the full chapter. Run before a final ambient-light adjustment, after which the unit and menu tests were repeated |
 | `npm run build` | Succeeds; assets validated first |
-| WebKit (Safari's engine) via Playwright | Loads and draws the menu on WebGPU. Not played through |
-
-The unit suite plays the whole chapter headlessly with two scripted players who can only press buttons, and checks that each major puzzle stalls when either partner does nothing. The browser suite repeats the full playthrough with two real clients.
 
 ## Performance measured
 
-Apple M4, 16 GB, headless Chromium with the frame limit removed, 1920 × 1080 window, one client, fixed viewpoints without characters. Other applications were running. Reproduce with `node scripts/benchmark.mjs`.
+Apple M4, 16 GB, headless Chromium, frame limit removed, 1920 × 1080 internal, WebGPU, seven fixed viewpoints, one client, no characters. All three builds measured back to back with the machine otherwise quiet.
 
-| Preset | Internal resolution | WebGPU FPS (worst to best view) | WebGL 2 FPS | Triangles | Draw calls | GPU memory |
-|---|---|---|---|---|---|---|
-| Low | 1300 × 731 | 355 to 406 | not measured | 0.5 to 0.8 M | 195 to 342 | 65 MB |
-| Medium | 1633 × 919 | 175 to 225 | 137 to 171 | 0.7 to 1.0 M | 237 to 409 | 134 MB |
-| High | 1920 × 1080 | 122 to 171 | 90 to 108 | 0.7 to 1.2 M | 251 to 438 | 135 MB |
-| Ultra | 1920 × 1080 | 62 to 108 | not measured | 0.9 to 1.5 M | 283 to 484 | 255 MB |
+| Build | High FPS | High p95 | Ultra FPS | Ultra p95 | Ultra mean frame |
+|---|---|---|---|---|---|
+| Original (743f2b6) | 140 to 177 | 9.9 to 14.6 ms | 87 to 106 | 10.3 to 25.7 ms | 10.6 ms |
+| Astra's handoff | 142 to 181 | 6.6 to 7.6 ms | 88 to 112 | 9.7 to 11.8 ms | 10.3 ms |
+| Now | 169 to 212 | 5.0 to 6.2 ms | 102 to 129 | 7.9 to 10.0 ms | 8.9 ms |
 
-- Ultra was limited by the window to 1080p here. On a Retina display it renders up to 3.7 megapixels and will be slower.
-- Download on first visit: about 54 MB before the menu, with sounds loaded as needed.
-- Server simulation: about 0.15 ms per tick for a two-player room.
-- Prediction error in play on one machine: zero apart from cutscene starts and stalls. With simulated 120 ms one-way latency and 40 ms jitter, still under 2 mm.
-- GPU memory is flat across repeated world rebuilds. The JavaScript heap grows about 14 MB each time graphics settings rebuild the world (see problems).
+- CPU time to record an Ultra frame fell by about 45% (`scripts/compare.mjs`, builds alternating). Vegetation buffers were being re-uploaded in every pass of every frame.
+- Bloom went from twelve render passes to four. Ambient occlusion uses 9 samples instead of 16 but is now filtered, which removed visible blocks.
+- Two live clients, one on Ultra at 1600 × 900: 60 FPS at the display limit, p95 16.7 ms, over the first three puzzles.
+- **Ultra's default resolution changed** from up to 3.7 megapixels to 2.1, the "approximately 1080p" in the brief. 3.7 is still available under Settings, Graphics, Render resolution. Browsers that already saved Ultra keep their old value until Ultra is chosen again.
+- JavaScript heap after garbage collection grows about 2.3 MB per graphics rebuild (it was about 14 MB, measured less strictly).
+- Low, Medium and WebGL 2 were not re-measured in this pass.
+
+Tools: `benchmark.mjs` (uncapped frame times), `profile.mjs --ablate --cpu` (what each feature costs), `compare.mjs` (two builds taking turns, for a busy machine).
 
 ## Assets
 
@@ -57,11 +71,12 @@ Differences from the brief:
 - Sound levels and mix were checked by file (all 57 decode and are audible), not by ear.
 - Controller support follows the standard mapping but was not tried on a physical controller.
 - Not played through in real Safari or Firefox, or between two networks.
-- Heap growth on graphics changes. A reload clears it.
 - Running the game in two tabs of one window pauses the hidden one. This is browser behaviour.
 - Rain, fog, snow, sunset and night exist in the atmosphere system but Chapter 1 uses only clear morning, afternoon and golden hour, and the others were not reviewed visually.
 - Not implemented from the wish list: screen-space reflections, depth of field, volumetric fog, cascaded shadows, boats, texture-quality scaling (the preset field has no effect), streaming of distant decoration, switching chapters in one session, local split screen.
 - `Dockerfile`, `docker-compose.yml` and `nginx.conf` were written but never run, because the Docker daemon was off. `scripts/convert-models.py` was never run, because Blender is not installed and no current asset needs it.
+- Ambient occlusion also darkens what lies under transparent water, because it only sees solid depth.
+- Facing direction uses trigonometry, so it can differ in the last digit between browser engines. Reconciliation absorbs it.
 - Level edits while a room is running need a server restart; rooms do not survive one, saves do.
 
 ## Manual actions

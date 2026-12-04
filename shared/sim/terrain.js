@@ -26,9 +26,10 @@ export class Terrain {
 
   evaluate(x, z) {
     const v = this.valley(z), s = this.seed;
-    const d = Math.abs(x - v.x) + noise2(x * 0.11, z * 0.11, s + 1) * 1.6 + noise2(x * 0.31, z * 0.31, s + 2) * 0.6;
+    const d = Math.abs(x - v.x) + noise2(x * 0.11, z * 0.11, s + 1) * 1.3 + noise2(x * 0.31, z * 0.31, s + 2) * 0.35;
     const floor = v.y + fbm2(x * 0.06, z * 0.06, s, 3) * 0.55 * smoothstep(2, 9, d);
-    const rim = smoothstep(v.w, v.w + 6.5, d), far = smoothstep(v.w + 5, v.w + 46, d);
+    // Walls stand up sharply from the floor and round off at the top, so nobody can scramble out of the valley.
+    const k = 1 - Math.max(0, Math.min(1, (d - v.w) / 6)), rim = 1 - k * k * k, far = smoothstep(v.w + 5, v.w + 46, d);
     let h = floor + rim * (11 + fbm2(x * 0.045, z * 0.045, s + 3, 4) * 7) + far * (16 + fbm2(x * 0.02, z * 0.02, s + 4, 4) * 20);
     const end = Math.max(smoothstep(this.spec.endMaxZ, this.spec.endMaxZ + 7, z), smoothstep(-this.spec.endMinZ, -this.spec.endMinZ + 7, -z));
     h += end * (13 + noise2(x * 0.08, z * 0.08, s + 6) * 4);
