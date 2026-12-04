@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu';
-import { Fn, dot, float, mix, pass, smoothstep, uniform, vec3, vec4, screenUV, length, mrt, output, normalView, renderOutput } from 'three/tsl';
+import { sample, Fn, dot, float, mix, pass, smoothstep, uniform, vec3, vec4, screenUV, length, mrt, output, normalView, renderOutput } from 'three/tsl';
 import { bloom } from 'three/addons/tsl/display/BloomNode.js';
 import { fxaa } from 'three/addons/tsl/display/FXAANode.js';
 import { ao } from 'three/addons/tsl/display/GTAONode.js';
@@ -33,10 +33,13 @@ export class Renderer {
   configure(scene, camera, g) {
     this.scene = scene; this.camera = camera; this.graphics = g; this.pipeline?.dispose(); for (const e of this.effects ?? []) e.dispose?.(); this.effects = []; // passes own render targets and must be released by hand
     const sp = (this.scenePass = pass(scene, camera, { samples: g.aa === 'msaa' ? 4 : 0 })); this.effects.push(sp);
-    if (g.ao) sp.setMRT(mrt({ output, normal: normalView }));
+    if (g.ao) {
+      sp.setMRT(mrt({ output, normal: normalView.mul(0.5).add(0.5) }));
+      sp.getTexture('normal').type = THREE.UnsignedByteType;
+    }
     let color = sp.getTextureNode('output');
     if (g.ao) {
-      const n = ao(sp.getTextureNode('depth'), sp.getTextureNode('normal'), camera); n.resolutionScale = 0.5; n.radius.value = 0.7; n.thickness.value = 1; n.distanceExponent.value = 1.4;
+      const n = ao(sp.getTextureNode('depth'), sample(uv => sp.getTextureNode('normal').sample(uv).rgb.mul(2).sub(1)), camera); n.resolutionScale = 0.5; n.radius.value = 0.7; n.thickness.value = 1; n.distanceExponent.value = 1.4;
       this.effects.push(n); color = vec4(color.rgb.mul(mix(float(0.35), float(1), n.getTextureNode().r)), color.a);
     }
     if (g.bloom) { const b = bloom(sp.getTextureNode('output'), 0.22, 0.55, 1.05); this.effects.push(b); color = color.add(b); }
@@ -46,7 +49,7 @@ export class Renderer {
       // cool the shadows, warm the lights, lift saturation slightly after AgX's gentle desaturation
       const tint = mix(vec3(0.93, 1.0, 1.07), vec3(1.05, 1.0, 0.93), smoothstep(0.08, 0.75, l)), toned = mix(c.rgb, c.rgb.mul(tint), warmth);
       const sat = mix(vec3(l), toned, 1.3), con = sat.sub(0.5).mul(1.16).add(0.485), d = length(screenUV.sub(0.5)).mul(1.35);
-      return vec4(con.mul(smoothstep(1.25, 0.35, d).mul(vignette).add(float(1).sub(vignette))).mul(float(1).sub(fade)), 1);
+      return vec4(con.mul(float(1).sub(smoothstep(0.35, 1.25, d)).mul(vignette).add(float(1).sub(vignette))).mul(float(1).sub(fade)), 1);
     });
     const display = graded(renderOutput(color));
     this.pipeline = new THREE.RenderPipeline(this.three); this.pipeline.outputColorTransform = false;

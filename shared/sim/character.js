@@ -55,7 +55,8 @@ export function stepCharacter(pw, collider, s, input, tick) {
     s.ground = -1;
   } else {
     const top = s.carrying ? MOVE.carry : input.buttons & BTN.SPRINT ? MOVE.sprint : amount < 0.55 ? MOVE.walk : MOVE.run;
-    const speed = amount < 0.05 ? 0 : amount < 0.55 ? MOVE.walk * (amount / 0.55) : top;
+    const gait = amount < 0.05 ? 0 : amount < 0.55 ? MOVE.walk * (amount / 0.55) : top;
+    const speed = gait * (1 - Math.min(0.28, depth * 0.23));
     const tx = amount ? mx / (mag > 1 ? 1 : mag || 1) * speed : 0, tz = amount ? mz / (mag > 1 ? 1 : mag || 1) * speed : 0;
     const faster = speed * speed >= s.vx * s.vx + s.vz * s.vz - 0.01;
     const rate = (s.grounded ? (faster ? MOVE.accelGround : MOVE.decelGround) : speed > 0.1 ? MOVE.accelAir : MOVE.decelAir) * (pw.slippery && s.grounded ? 0.3 : 1);
@@ -69,9 +70,10 @@ export function stepCharacter(pw, collider, s, input, tick) {
     }
   }
   if (s.mode !== MODE.CLIMB && amount > 0.1) { // turn towards travel, quickly but not instantly
-    const l = Math.hypot(mx, mz) || 1, k = 0.24; let fx = s.fx + (mx / l - s.fx) * k, fz = s.fz + (mz / l - s.fz) * k;
-    const f = Math.hypot(fx, fz); if (f < 0.2) { fx = -s.fz * 0.5 + mx / l; fz = s.fx * 0.5 + mz / l; }
-    const n = Math.hypot(fx, fz) || 1; s.fx = fx / n; s.fz = fz / n;
+    const yaw = Math.atan2(s.fx, s.fz), target = Math.atan2(mx, mz);
+    const delta = Math.atan2(Math.sin(target - yaw), Math.cos(target - yaw));
+    const next = yaw + Math.max(-0.3, Math.min(0.3, delta));
+    s.fx = Math.sin(next); s.fz = Math.cos(next);
   }
 
   // resolve against the world
@@ -80,7 +82,30 @@ export function stepCharacter(pw, collider, s, input, tick) {
   collider.setTranslation({ x: s.x, y: s.y + centreY, z: s.z });
   const want = { x: s.vx * DT, y: s.vy * DT, z: s.vz * DT };
   c.computeColliderMovement(collider, want, undefined, PLAYER_GROUPS);
-  const got = c.computedMovement();
+  let got = c.computedMovement();
+  // A held jump against a reachable lip can finish as a mantle. Sweep the capsule
+  // up and across separately so overhangs, gates and narrow shelves still block it.
+  const travel = Math.hypot(want.x, want.z);
+  const mantle = !was && !s.carrying && (input.buttons & BTN.JUMP) && s.vy > -2;
+  if ((was || mantle) && s.mode === MODE.WALK && travel > 0.003 &&
+      Math.hypot(got.x, got.z) < travel * 0.65) {
+    const reach = MOVE.radius + 0.14, maxRise = was ? MOVE.stepHeight : 0.8;
+    const dx = want.x / travel * reach, dz = want.z / travel * reach;
+    const startY = s.y + maxRise + 0.05;
+    const ground = pw.groundBelow(s.x + dx, startY, s.z + dz, maxRise + 0.02);
+    const rise = ground && startY - ground.distance - s.y + MOVE.offset;
+    if (rise > 0.04 && rise <= maxRise + MOVE.offset) {
+      c.computeColliderMovement(collider, { x: 0, y: rise, z: 0 }, undefined, PLAYER_GROUPS);
+      if (c.computedMovement().y >= rise - 0.015) {
+        collider.setTranslation({ x: s.x, y: s.y + centreY + rise, z: s.z });
+        c.computeColliderMovement(collider, { x: dx, y: 0, z: dz }, undefined, PLAYER_GROUPS);
+        const across = c.computedMovement();
+        if (across.x * dx + across.z * dz > reach * reach * 0.97) {
+          got = { x: across.x, y: rise + across.y, z: across.z }; s.vy = 0;
+        }
+      }
+    }
+  }
   s.x += got.x; s.y += got.y; s.z += got.z;
   s.grounded = s.mode !== MODE.SWIM && c.computedGrounded() && s.vy <= 0.01; // a swimmer touching the bottom must still float up
   // The valley's edge is a hard limit: its slopes are steep, but noise leaves a few climbable seams.

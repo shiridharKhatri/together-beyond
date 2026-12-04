@@ -1,13 +1,14 @@
+import { PRESETS } from '../../client/src/stores/presets.js';
 import { chromium, expect } from '@playwright/test';
 
 export const poll = (page, fn, arg, timeout = 30_000) => page.waitForFunction(fn, arg, { timeout, polling: 100 });
 export const state = (page) => page.evaluate(() => { const { app, hud, game } = window.__tb, s = game.session, p = s?.predictor.sim, r = s && [...s.remote.values()][0]?.out; return { screen: app.get().screen, room: app.get().room, net: app.get().net, hud: { objective: hud.get().objective, memories: hud.get().memories }, me: p && { x: p.x, y: p.y, z: p.z, frozen: p.frozen }, partner: r && r.x !== undefined && { x: r.x, y: r.y, z: r.z }, stats: s?.predictor.stats, checkpoint: s?.state.checkpoint }; });
 
 /** Open the game as one player in its own browser process, recording any page error. */
-export async function player(browserType, { name, preset = 'low', baseURL, launchOptions, path = '/', renderer = 'auto' }) {
-  const browser = await (browserType ?? chromium).launch(launchOptions), context = await browser.newContext({ viewport: { width: 1280, height: 720 }, baseURL }), page = await context.newPage(), errors = [];
+export async function player(browserType, { name, preset = 'low', baseURL, launchOptions, path = '/', renderer = 'auto', viewport = { width: 1280, height: 720 } }) {
+  const browser = await (browserType ?? chromium).launch(launchOptions), context = await browser.newContext({ viewport, baseURL }), page = await context.newPage(), errors = [];
   page.on('pageerror', (e) => errors.push(e.message)); page.on('console', (m) => { if (m.type() === 'error' && !/WebSocket|Failed to load resource|net::/.test(m.text())) errors.push(m.text()); });
-  await page.addInitScript(([n, p, r]) => { if (!localStorage.getItem('tb.settings')) localStorage.setItem('tb.settings', JSON.stringify({ version: 1, name: n, preset: p, graphics: { pixels: 6e5, shadow: 1024, vegetation: 0.35, viewDistance: 0.6, particles: 0.4, aa: 'none', bloom: false, water: 'simple', shafts: false, shadowRadius: 34, detail: 0 }, dynamicResolution: false, renderer: r })); }, [name, preset, renderer]);
+  await page.addInitScript(([n, p, r, graphics]) => { if (!localStorage.getItem('tb.settings')) localStorage.setItem('tb.settings', JSON.stringify({ version: 1, name: n, preset: p, graphics, dynamicResolution: false, renderer: r })); }, [name, preset, renderer, PRESETS[preset]]);
   await page.goto(path); await poll(page, () => ['menu', 'lobby', 'playing'].includes(window.__tb?.app.get().screen), null, 120_000); return { page, errors, browser, context, close: () => browser.close() };
 }
 export async function createRoom(page) { await page.getByRole('button', { name: 'Play Together' }).click(); await page.getByRole('button', { name: 'Create a room' }).click(); await poll(page, () => window.__tb.app.get().room); return page.evaluate(() => window.__tb.app.get().room.code); }

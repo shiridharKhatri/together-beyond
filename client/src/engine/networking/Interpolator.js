@@ -5,7 +5,14 @@ const FIELDS = ['x', 'y', 'z', 'vx', 'vy', 'vz', 'fx', 'fz'], A = [0, 0, 0];
 export class Interpolator {
   constructor(level, states) { Object.assign(this, { level, states, buf: [], delay: 110, movers: level.entities.filter((e) => e.type === 'mover') }); }
   push(p, tick, now) {
-    const s = { t: now, tick, mode: p.mode, grounded: p.grounded, ground: p.ground, carrying: p.carrying, gen: p.gen, surface: p.surface }; for (const k of FIELDS) s[k] = p[k];
+    const previous = this.buf.at(-1);
+    if (previous && previous.gen === p.gen && tick <= previous.tick) return;
+    // Derive spacing from simulation ticks. Network delivery can bunch several patches together.
+    const elapsed = previous ? (tick - previous.tick) * 1000 / 60 : 0;
+    const expected = previous ? previous.t + elapsed : now;
+    const t = previous?.gen === p.gen && elapsed < 300
+      ? expected + Math.max(-2, Math.min(2, now - expected)) : now;
+    const s = { t, tick, mode: p.mode, grounded: p.grounded, ground: p.ground, carrying: p.carrying, gen: p.gen, surface: p.surface }; for (const k of FIELDS) s[k] = p[k];
     if (p.ground >= 0) { const m = this.movers[p.ground]; moverPos(m, this.states.get(m.id), tick, A); s.rx = p.x - A[0]; s.ry = p.y - A[1]; s.rz = p.z - A[2]; }
     const last = this.buf.at(-1); if (last && last.gen !== s.gen) this.buf.length = 0; // respawn: do not slide across the map
     this.buf.push(s); if (this.buf.length > 30) this.buf.shift(); if (last) { const gap = now - last.t; this.delay += (Math.min(220, Math.max(90, gap * 1.9)) - this.delay) * 0.03; }

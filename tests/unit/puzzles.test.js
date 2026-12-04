@@ -36,3 +36,14 @@ describe('Chapter 1', () => {
     expect(stalls).toEqual([]);
   });
 });
+
+it('keeps an occupied plate down across small edge oscillations', () => {
+  const plate = level.byId.get('plateA'), p = P('sol', at('plateA', plate.radius - 0.01));
+  step([p]);
+  p.sim.x += 0.14;
+  step([p]);
+  expect(on('plateA')).toBe(true);
+  p.sim.x += 0.12;
+  step([p]);
+  expect(on('plateA')).toBe(false);
+});

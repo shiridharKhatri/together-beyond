@@ -24,6 +24,7 @@ export async function startEditor(game) {
 
 /** ?gallery : every kit model, both travellers and each animation clip on a plain floor, for checking imports. */
 export async function startGallery(game) {
+  await game.world.loadTravellers();
   const w = game.world, scene = new THREE.Scene(), items = new Map(); document.querySelector('.menu')?.remove(); scene.background = new THREE.Color('#8c9a96'); scene.environment = w.scene.environment; const sun = new THREE.DirectionalLight('#fff3e0', 3); sun.position.set(6, 10, 8); scene.add(sun, new THREE.HemisphereLight('#dcebf5', '#59604c', 1.4)); let x = 0, z = 0;
   for (const [kit, parts] of Object.entries(w.kits)) { for (const [name, node] of parts) { if (name.includes('__')) continue; const g = new THREE.Group(); node.children.forEach((c) => g.add(new THREE.Mesh(c.geometry, c.material))); const b = new THREE.Box3().setFromObject(g), s = b.getSize(new THREE.Vector3()); g.position.set(x + s.x / 2, -b.min.y, z); g.userData = { b }; scene.add(g); items.set(`${kit}/${name}`, g); x += s.x + 1.5; if (x > 70) { x = 0; z += 14; } } x = 0; z += 14; }
   const { CharacterView } = await import('../../gameplay/characters/CharacterView.js'), views = ['luna', 'sol'].map((c, i) => { const v = new CharacterView(c, w.characters[c], w.animations); scene.add(v.root); items.set(`characters/${c}`, v.root); v.st = { x: -4 - i * 1.6, y: 0, z: 0, fx: 0, fz: 1, vx: 0, vy: 0, vz: 0, mode: 0, grounded: true, carrying: false }; return v; });

@@ -25,7 +25,12 @@ export class AdventureSim {
     p.active = active; p.queue.length = 0; p.held = 0; p.sim.buttons = 0; p.idle = 0;
     if (!active && p.sim.carrying) this.puzzles.drop(p, this.tick);
   }
-  queueInput(id, input) { const p = this.players.get(id); if (p && input.seq > (p.queue.at(-1)?.seq ?? p.lastSeq) && p.queue.length < MAX_QUEUE) p.queue.push(input); }
+  queueInput(id, input) {
+    const p = this.players.get(id);
+    if (!p || input.seq <= (p.queue.at(-1)?.seq ?? p.lastSeq)) return;
+    if (p.queue.length >= MAX_QUEUE) p.queue.splice(0, MAX_QUEUE - 3);
+    p.queue.push(input);
+  }
 
   step() {
     if (this.paused) return this.drain();

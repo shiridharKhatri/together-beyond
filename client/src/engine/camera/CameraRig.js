@@ -19,8 +19,8 @@ export class CameraRig {
     if (this.focus.distanceToSquared(V.set(t.x, t.y + 1.5, t.z)) > 400) this.snap(t.x, t.y, t.z);
     if (frame && this.idle > 1.6 && !s.reducedMotion) { const want = Math.atan2(this.focus.x - frame[0], this.focus.z - frame[2]); let d = want - this.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); if (Math.abs(d) < 1.7) this.yaw += d * (1 - Math.exp(-dt * 0.7)) * Math.min(1, this.idle - 1.6); }
     const cp = Math.cos(this.pitch), dir = D.set(Math.sin(this.yaw) * cp, Math.sin(this.pitch), Math.cos(this.yaw) * cp), want = 5.4 * s.cameraDistance * this.zoom * (1 + moving * 0.07), side = 0.36;
-    const ox = this.focus.x + Math.cos(this.yaw) * side, oz = this.focus.z - Math.sin(this.yaw) * side, hit = probe ? Math.max(0.7, probe([ox, this.focus.y, oz], [dir.x, dir.y, dir.z], want) - 0.12) : want;
-    this.dist = hit < this.dist ? damp(this.dist, hit, 34, dt) : damp(this.dist, hit, 3.4, dt); V.set(ox, this.focus.y, oz).addScaledVector(dir, this.dist); this.shake = Math.max(0, this.shake - dt * 1.8);
+    const ox = this.focus.x + Math.cos(this.yaw) * side, oz = this.focus.z - Math.sin(this.yaw) * side, hit = probe ? Math.max(0.12, probe([ox, this.focus.y, oz], [dir.x, dir.y, dir.z], want) - 0.12) : want;
+    this.dist = hit < this.dist ? hit : damp(this.dist, hit, 3.4, dt); V.set(ox, this.focus.y, oz).addScaledVector(dir, this.dist); this.shake = Math.max(0, this.shake - dt * 1.8);
     if (this.shake) { const k = this.shake * this.shake * 0.16, n = performance.now() * 0.03; V.x += Math.sin(n * 1.7) * k; V.y += Math.sin(n * 2.3) * k; } c.position.copy(V); c.lookAt(ox, this.focus.y + 0.05, oz); this.setFov(dt, 55 + (s.reducedMotion ? 0 : moving * 4)); this.applyBlend(dt);
   }
   /** Drive the camera from a cinematic shot: k is 0..1 through the shot. */

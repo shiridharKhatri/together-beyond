@@ -21,3 +21,26 @@ describe('movement', () => {
   it('swims in deep water, floats at the surface and can climb back out', () => { const s = place(13, 132, 5.4); run(s, 160); expect(s.mode).toBe(MODE.SWIM); expect(s.y).toBeGreaterThan(3.4); expect(s.y).toBeLessThan(4.3); run(s, 60 * 6, (i) => ({ mx: -1, buttons: i % 60 < 8 ? BTN.JUMP : 0 })); expect(s.mode).toBe(MODE.WALK); expect(s.grounded || s.y > 4.8).toBe(true); });
   it('is independent of how steps are grouped (fixed timestep)', () => { const a = place(-14, 196), b = structuredClone(a), t0 = t; run(a, 60, { mx: 0.3, mz: -1 }); t = t0; for (let i = 0; i < 12; i++) run(b, 5, { mx: 0.3, mz: -1 }); expect([b.x, b.y, b.z]).toEqual([a.x, a.y, a.z]); });
 });
+
+it('turns through a direct reversal without sticking at the old heading', () => {
+  const s = place(-14, 196);
+  s.fx = 0; s.fz = -1;
+  run(s, 16, { mz: 1 });
+  expect(s.fz).toBeGreaterThan(0.99);
+});
+
+it.each([[0.24, false, true], [2.3, true, true], [3.2, true, false]])(
+  'traverses a %s metre ledge with jump held=%s only when reachable', async (height, jump, reachable) => {
+    const { sim, level } = await createSession();
+    try {
+      const world = sim.world, z = 194, x = -14, floor = level.terrain.height(x, z);
+      const capsule = world.createCharacter(), s = createCharacterState([x, floor + 0.04, z]);
+      world.box([x, floor + height/2, z-2], [1.5, height/2, 1], 0, {surface:'stone'});
+      world.dirty = true;
+      for (let tick = 1; tick <= 130; tick++) {
+        stepCharacter(world, capsule, s, {mx:0, mz:tick > 20 ? -1 : 0, buttons:jump && tick > 25 ? BTN.JUMP : 0}, tick);
+      }
+      expect(z - s.z > 3).toBe(reachable);
+    } finally { sim.dispose(); }
+  }
+);

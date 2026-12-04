@@ -15,14 +15,51 @@ export function locomotionState({ mode, grounded, speed, vy, carrying, airTime =
 }
 
 export class CharacterAnimator {
-  constructor(root, clips) {
+  constructor(root, library) {
     this.mixer = new THREE.AnimationMixer(root); this.actions = {}; this.bones = {}; root.traverse((o) => { if (o.isBone) this.bones[o.name] = o; });
-    const pelvis = this.bones.pelvis, rest = pelvis?.position.length() ?? 1;
-    for (const clip of clips) { // pelvis travel was authored for the mannequin; rescale it to this body's hip height
-      const c = clip.clone(); c.tracks = c.tracks.filter((t) => this.bones[t.name.split('.')[0]]); const t = c.tracks.find((x) => x.name === 'pelvis.position');
-      if (t) { const base = CharacterAnimator.hip ??= Math.hypot(...clips.find((x) => x.name === 'idle').tracks.find((x) => x.name === 'pelvis.position').values.slice(0, 3)); t.values = t.values.map((v) => v * rest / base); }
+    const q = new THREE.Quaternion();
+    const rest = new Map();
+    for (const [name, target] of Object.entries(this.bones)) {
+      const source = library.scene.getObjectByName(name);
+      if (!source) continue;
+      const world = (node) => node.getWorldQuaternion(new THREE.Quaternion());
+      rest.set(name, {
+        before: world(target.parent).invert().multiply(world(source.parent)),
+        after: world(source).invert().multiply(world(target)),
+        source, target
+      });
+    }
+    for (const clip of library.animations) {
+      const c = clip.clone();
+      c.tracks = c.tracks.filter(track => {
+        const [name, property] = track.name.split('.');
+        const bind = rest.get(name);
+        if (!bind || (name === 'root' && property === 'position')) return false;
+        const { source, target, before, after } = bind;
+        if (property === 'quaternion') {
+          for (let i = 0; i < track.values.length; i += 4) {
+            q.fromArray(track.values, i).premultiply(before).multiply(after).normalize().toArray(track.values, i);
+          }
+        } else if (name === 'pelvis' && property === 'position') {
+          const scale = target.position.length() / source.position.length();
+          const v = new THREE.Vector3();
+          for (let i = 0; i < track.values.length; i += 3) {
+            v.fromArray(track.values, i).sub(source.position).multiplyScalar(scale).applyQuaternion(before).add(target.position).toArray(track.values, i);
+          }
+        }
+        return true;
+      });
       this.actions[c.name] = this.mixer.clipAction(c);
     }
+    this.overlay = new Map();
+    this.legs = ['l', 'r'].map(side => ({
+      hip: this.bones[`thigh_${side}`], knee: this.bones[`calf_${side}`],
+      ankle: this.bones[`foot_${side}`], lift: 0
+    })).filter(leg => leg.hip && leg.knee && leg.ankle);
+    this.ik = Array.from({length: 8}, () => new THREE.Vector3());
+    this.rotation = new THREE.Quaternion();
+    this.parentRotation = new THREE.Quaternion();
+    for (const leg of this.legs) leg.sole = leg.ankle.getWorldPosition(this.ik[0]).y;
     for (const n of Object.keys(ONCE)) if (this.actions[n]) { this.actions[n].setLoop(THREE.LoopOnce); this.actions[n].clampWhenFinished = true; }
     this.actions.carryIdle = this.mixer.clipAction(this.actions.carry.getClip().clone()); this.actions.climb = this.mixer.clipAction(this.actions.swim.getClip().clone());
     this.current = null; this.oneShot = null; this.gesture = null; this.airTime = 0; this.pitch = 0; this.lean = 0; this.play('idle', 0); this.q = new THREE.Quaternion(); this.e = new THREE.Euler();
@@ -47,21 +84,65 @@ export class CharacterAnimator {
       this.play(st === 'climb' ? 'climb' : st, st === 'fall' ? 0.3 : st === 'idle' ? 0.22 : 0.15); const a = this.current;
       if (st === 'carryIdle') a.timeScale = 0; else if (st === 'climb') a.timeScale = Math.sign(s.vy || 0) * Math.min(1.2, Math.hypot(s.vy, s.speed) / 2.2); else if (NATURAL[st]) a.timeScale = THREE.MathUtils.clamp(s.speed / NATURAL[st], 0.6, 1.8); else a.timeScale = 1;
     }
+    // The mixer may skip an unchanged track. Always undo the previous additive pose first.
+    for (const [bone, pose] of this.overlay) bone.quaternion.copy(pose);
+    this.overlay.clear();
     this.mixer.update(dt);
     // stand the swim cycle upright to read as hand-over-hand climbing
-    this.pitch += ((st === 'climb' ? -1.32 : 0) - this.pitch) * Math.min(1, dt * 12); this.lean += (THREE.MathUtils.clamp(s.turn ?? 0, -1, 1) * Math.min(1, s.speed / 6) * 0.16 - this.lean) * Math.min(1, dt * 8);
+    this.pitch += ((st === 'climb' ? -1.32 : 0) - this.pitch) * Math.min(1, dt * 12); this.lean += (THREE.MathUtils.clamp(s.turn ?? 0, -1, 1) * Math.min(1, s.speed / 6) * 0.065 - this.lean) * Math.min(1, dt * 8);
     if (Math.abs(this.pitch) > 0.01) this.bend('pelvis', this.pitch, 0, 0, true);
     if (Math.abs(this.lean) > 0.003) this.bend('spine_01', 0, 0, this.lean);
     if (this.gesture) this.applyGesture(dt);
   }
-  bend(bone, x, y, z, pre = false) { const b = this.bones[bone]; if (!b) return; this.q.setFromEuler(this.e.set(x, y, z)); if (pre) { const w = b.parent.getWorldQuaternion(new THREE.Quaternion()), r = this.mixer.getRoot().getWorldQuaternion(new THREE.Quaternion()), k = r.clone().invert().multiply(w); this.q.premultiply(k.clone().invert()).multiply(k); b.quaternion.premultiply(this.q); } else b.quaternion.multiply(this.q); }
+  savePose(bone) {
+    if (!this.overlay.has(bone)) {
+      bone.userData.basePose ??= new THREE.Quaternion();
+      this.overlay.set(bone, bone.userData.basePose.copy(bone.quaternion));
+    }
+  }
+  // Fit the low foot of the authored gait to the collision triangles. The knee
+  // stays in its authored bend plane and both segment lengths remain constant.
+  placeFeet(dt, terrain, state) {
+    const [hip, knee, ankle, end, axis, bend, targetKnee, current] = this.ik;
+    for (const leg of this.legs) {
+      if (!terrain || !state.grounded || state.mode !== MODE.WALK || state.surface !== 'terrain') {
+        leg.lift = 0; continue;
+      }
+      leg.hip.getWorldPosition(hip); leg.knee.getWorldPosition(knee); leg.ankle.getWorldPosition(ankle);
+      const clearance = ankle.y - state.y - leg.sole;
+      const weight = THREE.MathUtils.clamp(1 - Math.max(0, clearance) / 0.15, 0, 1);
+      const floor = terrain.height(ankle.x, ankle.z);
+      const offset = THREE.MathUtils.clamp(floor - state.y, -0.12, 0.16) * weight;
+      leg.lift = THREE.MathUtils.damp(leg.lift, offset, 24, dt);
+      if (Math.abs(leg.lift) < 0.003) continue;
+      const upper = hip.distanceTo(knee), lower = knee.distanceTo(ankle);
+      end.copy(ankle); end.y += leg.lift;
+      axis.subVectors(end, hip);
+      const d = THREE.MathUtils.clamp(axis.length(), Math.abs(upper-lower)+0.001, upper+lower-0.001);
+      axis.normalize();
+      bend.subVectors(knee, hip); bend.addScaledVector(axis, -bend.dot(axis));
+      if (bend.lengthSq() < 0.000001) continue;
+      const along = (upper*upper - lower*lower + d*d) / (2*d);
+      targetKnee.copy(hip).addScaledVector(axis, along).addScaledVector(bend.normalize(), Math.sqrt(Math.max(0, upper*upper - along*along)));
+      this.rotateSegment(leg.hip, current.subVectors(knee, hip), targetKnee.sub(hip));
+      leg.knee.getWorldPosition(knee); leg.ankle.getWorldPosition(ankle);
+      this.rotateSegment(leg.knee, current.subVectors(ankle, knee), end.sub(knee));
+    }
+  }
+  rotateSegment(bone, from, to) {
+    this.savePose(bone);
+    const local = bone.parent.getWorldQuaternion(this.parentRotation);
+    this.rotation.setFromUnitVectors(from.normalize(), to.normalize()).multiply(local);
+    bone.quaternion.premultiply(this.rotation.premultiply(local.invert()));
+  }
+  bend(bone, x, y, z, pre = false) { const b = this.bones[bone]; if (!b) return; this.savePose(b); this.q.setFromEuler(this.e.set(x, y, z)); if (pre) { const w = b.parent.getWorldQuaternion(new THREE.Quaternion()), r = this.mixer.getRoot().getWorldQuaternion(new THREE.Quaternion()), k = r.clone().invert().multiply(w); this.q.premultiply(k.clone().invert()).multiply(k); b.quaternion.premultiply(this.q); } else b.quaternion.multiply(this.q); }
   applyGesture(dt) {
     const g = this.gesture; g.t += dt; const k = Math.min(1, g.t / 0.18) * Math.min(1, Math.max(0, (g.duration - g.t) / 0.25)); if (g.t >= g.duration) { this.gesture = null; return; }
     this.aim('upperarm_r', 'lowerarm_r', g.kind === 'channel' ? [0.15, 0.25, 1] : g.kind === 'highfive' ? [-0.25, 1, 0.75] : [-0.75, 0.9, 0.15], k); const wave = g.kind === 'wave' ? Math.sin(g.t * 11) * 0.5 : 0; this.aim('lowerarm_r', 'hand_r', g.kind === 'channel' ? [0.05, 0.3, 1] : g.kind === 'highfive' ? [-0.05, 1, 0.5] : [-0.25 + wave, 1, 0.1], k);
   }
   /** Rotate `bone` so that it points at `child` along a direction given in character space (x left, y up, z forward). */
   aim(bone, child, dir, k) {
-    const b = this.bones[bone], c = this.bones[child]; if (!b || !c) return; b.updateWorldMatrix(true, true); const p = new THREE.Vector3().setFromMatrixPosition(b.matrixWorld), q = new THREE.Vector3().setFromMatrixPosition(c.matrixWorld).sub(p).normalize(), root = this.mixer.getRoot().getWorldQuaternion(new THREE.Quaternion()), want = new THREE.Vector3(...dir).normalize().applyQuaternion(root), r = new THREE.Quaternion().setFromUnitVectors(q, want); r.slerp(new THREE.Quaternion(), 1 - k); const parent = b.parent.getWorldQuaternion(new THREE.Quaternion()), local = parent.clone().invert().multiply(r).multiply(parent); b.quaternion.premultiply(local);
+    const b = this.bones[bone], c = this.bones[child]; if (!b || !c) return; this.savePose(b); b.updateWorldMatrix(true, true); const p = new THREE.Vector3().setFromMatrixPosition(b.matrixWorld), q = new THREE.Vector3().setFromMatrixPosition(c.matrixWorld).sub(p).normalize(), root = this.mixer.getRoot().getWorldQuaternion(new THREE.Quaternion()), want = new THREE.Vector3(...dir).normalize().applyQuaternion(root), r = new THREE.Quaternion().setFromUnitVectors(q, want); r.slerp(new THREE.Quaternion(), 1 - k); const parent = b.parent.getWorldQuaternion(new THREE.Quaternion()), local = parent.clone().invert().multiply(r).multiply(parent); b.quaternion.premultiply(local);
   }
   dispose() { this.mixer.stopAllAction(); this.mixer.uncacheRoot(this.mixer.getRoot()); }
 }

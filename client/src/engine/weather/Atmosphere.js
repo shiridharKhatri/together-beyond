@@ -35,7 +35,7 @@ export class Atmosphere {
   async setEnvironment(hdr) { const pm = new THREE.PMREMGenerator(this.renderer.three); this.envRT = pm.fromEquirectangular(hdr); this.scene.environment = this.envRT.texture; pm.dispose(); }
   set(time, weather = this.weather, instant = false) {
     const t = TIMES[time], w = WEATHER[weather]; this.time = time; this.weather = weather;
-    this.goal = { dir: new THREE.Vector3(...t.dir).normalize(), sun: new THREE.Color(t.sun), power: t.power * w.sun, top: new THREE.Color(t.top).lerp(new THREE.Color('#8a979e'), (1 - w.sun) * 0.8), mid: new THREE.Color(t.mid).lerp(new THREE.Color('#aab4b6'), (1 - w.sun) * 0.8), near: new THREE.Color(t.near), far: new THREE.Color(t.far), sky: new THREE.Color(t.sky), ground: new THREE.Color(t.ground), ambient: t.ambient, hdri: t.hdri, clouds: w.clouds, fog: 0.0034 * w.fog, wind: w.wind, rain: w.rain };
+    this.goal = { dir: new THREE.Vector3(...t.dir).normalize(), sun: new THREE.Color(t.sun), power: t.power * w.sun, top: new THREE.Color(t.top).lerp(new THREE.Color('#8a979e'), (1 - w.sun) * 0.8), mid: new THREE.Color(t.mid).lerp(new THREE.Color('#aab4b6'), (1 - w.sun) * 0.8), near: new THREE.Color(t.near), far: new THREE.Color(t.far), sky: new THREE.Color(t.sky), ground: new THREE.Color(t.ground), ambient: t.ambient, hdri: t.hdri, clouds: w.clouds, fog: 0.0025 * w.fog, wind: w.wind, rain: w.rain };
     if (instant || !this.state) { this.state = { ...this.goal }; for (const k in this.state) if (this.state[k].clone) this.state[k] = this.state[k].clone(); }
   }
   update(dt, focus, caveGoal) {
@@ -44,7 +44,7 @@ export class Atmosphere {
     env.sunDir.value.copy(s.dir); env.sunColor.value.copy(s.sun); env.fogNear.value.copy(s.near); env.fogFar.value.copy(s.far); env.fogDensity.value = s.fog; env.cave.value = c; env.wind.value = s.wind; env.wet.value = s.rain; env.fogHeight.value += (focus.y + 2 - env.fogHeight.value) * k;
     this.u.top.value.copy(s.top); this.u.mid.value.copy(s.mid); this.u.clouds.value = s.clouds; this.sun.color.copy(s.sun); this.sun.intensity = s.power * (0.06 + 0.94 * open); this.hemi.color.copy(s.sky); this.hemi.groundColor.copy(s.ground); this.hemi.intensity = s.ambient * (0.25 + 0.75 * open); this.caveLight.intensity = c * 0.55; this.scene.environmentIntensity = s.hdri * (0.2 + 0.8 * open);
     // follow the player in whole shadow texels so edges do not crawl
-    const q = this.q ??= new THREE.Matrix4(), v = this.v ??= new THREE.Vector3(), texel = 2 * this.radius / this.graphics.shadow; q.lookAt(s.dir, new THREE.Vector3(), THREE.Object3D.DEFAULT_UP); v.copy(focus).applyMatrix4(q.clone().invert()); v.x = Math.round(v.x / texel) * texel; v.y = Math.round(v.y / texel) * texel; v.applyMatrix4(q); this.sun.target.position.copy(v); this.sun.position.copy(v).addScaledVector(s.dir, 95); this.sun.target.updateMatrixWorld();
+    const q = this.q ??= new THREE.Matrix4(), v = this.v ??= new THREE.Vector3(), texel = 2 * this.radius / this.graphics.shadow; q.lookAt(s.dir, this.origin ??= new THREE.Vector3(), THREE.Object3D.DEFAULT_UP); v.copy(focus).applyMatrix4((this.inverse ??= new THREE.Matrix4()).copy(q).invert()); v.x = Math.round(v.x / texel) * texel; v.y = Math.round(v.y / texel) * texel; v.applyMatrix4(q); this.sun.target.position.copy(v); this.sun.position.copy(v).addScaledVector(s.dir, 95); this.sun.target.updateMatrixWorld();
   }
   dispose() { this.sun.dispose(); this.envRT?.dispose(); }
 }

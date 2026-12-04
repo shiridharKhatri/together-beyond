@@ -50,7 +50,7 @@ export class PhysicsWorld {
     const t = this.level.terrain, nr = t.nz - 1, nc = t.nx - 1, h = new Float32Array(t.nx * t.nz);
     for (let i = 0; i < t.nx; i++) for (let j = 0; j < t.nz; j++) h[i * t.nz + j] = t.heights[j * t.nx + i]; // Rapier is column-major, rows along z
     const sx = nc * t.cell, sz = nr * t.cell;
-    this.add(RAPIER.ColliderDesc.heightfield(nr, nc, h, { x: sx, y: 1, z: sz }).setTranslation(t.minX + sx / 2, 0, t.minZ + sz / 2), { surface: 'terrain' });
+    this.add(RAPIER.ColliderDesc.heightfield(nr, nc, h, { x: sx, y: 1, z: sz }, RAPIER.HeightFieldFlags.FIX_INTERNAL_EDGES).setTranslation(t.minX + sx / 2, 0, t.minZ + sz / 2), { surface: 'terrain' });
   }
   add(desc, info) { const c = this.world.createCollider(desc.setCollisionGroups(ENV_GROUPS)); this.info.set(c.handle, info); return c; }
   box(p, h, yaw, info) { return this.add(RAPIER.ColliderDesc.cuboid(...h).setTranslation(...p).setRotation(yawQuat(yaw)), info); }

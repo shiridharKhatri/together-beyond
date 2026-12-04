@@ -4,7 +4,7 @@ import { noise2, smoothstep as sstep } from '@tb/shared/sim/noise.js';
 import { trailDistance } from '@tb/shared/sim/scatter.js';
 import { COLORS, env, groundTint, noiseTex, rgb, smoothstep } from '../rendering/shared-nodes.js';
 
-const CHUNK = 30;
+const CHUNK = 44;
 
 /** Chunked terrain mesh over the exact physics heights, with five blended materials, plus a coarse backdrop beyond the edge. */
 export class TerrainView {

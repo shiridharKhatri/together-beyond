@@ -26,8 +26,12 @@ export class AudioManager {
   ui(name) { this.unlock(); this.play(`ui/${name}`, { jitter: 0, volume: 0.6 }); }
   /** Named loop whose volume can be changed every frame without restarting it. */
   async loop(id, path, { pos = null, volume = 0, bus = 'ambience', ref = 6, max = 90, roll = 1.4 } = {}) {
-    if (!this.ctx) return; const l = this.loops.get(id); if (l) { if (Math.abs(l.volume - volume) > 0.01) { l.volume = volume; l.g?.gain.setTargetAtTime(volume, this.ctx.currentTime, 0.7); } return; } if (volume <= 0) return; const e = { volume }; this.loops.set(id, e); const b = await this.load(path); if (!b || this.loops.get(id) !== e) return;
-    const s = this.ctx.createBufferSource(); s.buffer = b; s.loop = true; e.g = this.ctx.createGain(); e.g.gain.value = 0; e.g.gain.setTargetAtTime(e.volume, this.ctx.currentTime, 0.9); e.s = s; let out = s.connect(e.g); if (pos) out = out.connect(this.panner(pos, { ref, max, roll })); out.connect(this.bus[bus]); s.start(0, Math.random() * b.duration);
+    if (!this.ctx) return; const l = this.loops.get(id); if (l) {
+      if (pos && l.pan?.positionX) {
+        l.pan.positionX.value = pos[0]; l.pan.positionY.value = pos[1]; l.pan.positionZ.value = pos[2];
+      }
+      if (Math.abs(l.volume - volume) > 0.01) { l.volume = volume; l.g?.gain.setTargetAtTime(volume, this.ctx.currentTime, 0.7); } return; } if (volume <= 0) return; const e = { volume }; this.loops.set(id, e); const b = await this.load(path); if (!b || this.loops.get(id) !== e) return;
+    const s = this.ctx.createBufferSource(); s.buffer = b; s.loop = true; e.g = this.ctx.createGain(); e.g.gain.value = 0; e.g.gain.setTargetAtTime(e.volume, this.ctx.currentTime, 0.9); e.s = s; let out = s.connect(e.g); if (pos) { e.pan = this.panner(pos, { ref, max, roll }); out = out.connect(e.pan); } out.connect(this.bus[bus]); s.start(0, Math.random() * b.duration);
   }
   stopLoops() { for (const l of this.loops.values()) { l.g?.gain.setTargetAtTime(0, this.ctx.currentTime, 0.3); l.s?.stop(this.ctx.currentTime + 1.5); } this.loops.clear(); }
   async playMusic(name, fade = 2.5) {

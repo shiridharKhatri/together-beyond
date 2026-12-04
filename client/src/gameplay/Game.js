@@ -25,7 +25,7 @@ const MAX_STEPS = 6;
 
 /** Top-level engine controller. React talks to it through stores and a handful of methods; it never renders through React. */
 export class Game {
-  constructor(canvas) { this.canvas = canvas; this.net = new NetClient(bus); this.off = []; this.time = 0; this.acc = 0; this.last = 0; this.session = null; this.perf = new PerfMonitor(); this.hudFeed = new HudFeed(this); }
+  constructor(canvas) { this.canvas = canvas; this.net = new NetClient(bus, () => this.world.loadTravellers()); this.off = []; this.time = 0; this.acc = 0; this.last = 0; this.session = null; this.perf = new PerfMonitor(); this.hudFeed = new HudFeed(this); }
 
   async boot() {
     app.set({ screen: 'boot', error: null, loading: { done: 0, total: 1, label: 'Waking the renderer' } });
@@ -92,7 +92,7 @@ export class Game {
   start() { if (this.running) return; this.running = true; this.last = performance.now(); const tick = (now) => { if (!this.running) return; this.raf = requestAnimationFrame(tick); try { this.frame(now); } catch (e) { console.error(e); if (++this.errors > 30) { this.stop(); app.set({ error: { title: 'Something broke while drawing the world', detail: e.message, retry: 'reload' } }); } } }; this.errors = 0; this.raf = requestAnimationFrame(tick); }
   stop() { this.running = false; cancelAnimationFrame(this.raf); }
   frame(now) {
-    const raw = Math.min(250, now - this.last), dt = Math.min(0.1, raw / 1000); this.last = now; this.time += dt; const t0 = performance.now(); if (this.session) this.play(dt, now); else this.menu(dt); const f = this.renderer.grade.fade; f.value += ((this.fadeTo ?? 0) - f.value) * (1 - Math.exp(-dt * 3.2)); const t1 = performance.now(); this.renderer.render(); const t2 = performance.now();
+    const raw = now - this.last, dt = Math.min(0.1, raw / 1000); this.last = now; this.time += dt; const t0 = performance.now(); if (this.session) this.play(dt, now); else this.menu(dt); const f = this.renderer.grade.fade; f.value += ((this.fadeTo ?? 0) - f.value) * (1 - Math.exp(-dt * 3.2)); const t1 = performance.now(); this.renderer.render(); const t2 = performance.now();
     if (!document.hidden) this.renderer.adapt(raw, { target: settings.get().fpsTarget, enabled: settings.get().dynamicResolution && !this.fixedResolution }); this.perf.frame(raw, t1 - t0, t2 - t1); if (settings.get().showPerf && this.perf.due(now)) hud.set({ perf: this.perf.snapshot(this) }); else if (!settings.get().showPerf && hud.get().perf) hud.set({ perf: null }); audio.listener(this.camera);
   }
   menuCamera(t) { const a = settings.get().reducedMotion ? 0.3 : t * 0.018, m = this.world.level.json.menuShot ?? { from: [14, 14, 104], look: [6, 9, 40], sway: 5 }; this.camera.position.set(m.from[0] + Math.sin(a) * m.sway, m.from[1] + Math.sin(a * 1.7) * 0.6, m.from[2] + Math.cos(a) * m.sway * 0.4); this.camera.lookAt(...m.look); this.camera.fov = 46; this.camera.updateProjectionMatrix(); this.camera.updateMatrixWorld(); }
@@ -108,15 +108,22 @@ export class Game {
     const tick = S.clock.tick + this.acc / DT - 1, loc = S.predictor.view(this.acc / DT, dt, S.local); loc.jumped = S.flags.jumped; loc.landed = S.flags.landed; S.flags.jumped = false; S.flags.landed = 0; const cave = w.atmosphere.cave;
     const sky = w.level.json.skies?.findLast((k) => s.objective >= k[0]); if (sky && S.sky !== sky) { w.atmosphere.set(sky[1], sky[2], !S.sky); S.sky = sky; } // derived from shared progress, so both players see the same light
     for (const [id, p] of s.players) { // characters
-      let v = S.views.get(id); if (v && v.char !== p.char) { v.dispose(); S.views.delete(id); v = null; } if (!v) { if (!p.char) continue; v = new CharacterView(p.char, w.characters[p.char], w.animations); w.scene.add(v.root); S.views.set(id, v); w.lights.collect(); } const st = id === S.me ? loc : S.remote.get(id)?.interp.sample(now, tick, S.remote.get(id).out); if (!st) continue; v.state = st; v.update(dt, st, { cave });
-      if (v.footstep) audio.footstep(st.mode === 2 ? 'water' : this.surface(st), [st.x, st.y, st.z], Math.hypot(st.vx, st.vz), id === S.me ? 0.8 : 0.6); if (st.jumped) audio.play('effects/jump', { pos: [st.x, st.y, st.z], volume: 0.3 }); if (st.landed > 5) { audio.play('effects/land', { pos: [st.x, st.y, st.z], volume: Math.min(0.8, st.landed * 0.05) }); if (id === S.me && st.landed > 13) this.rig.kick(0.35); } const wet = st.mode === 2; if (wet && !v.wet) audio.play('effects/splash', { pos: [st.x, st.y, st.z], volume: 0.6 }); v.wet = wet;
+      let v = S.views.get(id); if (v && v.char !== p.char) { v.dispose(); S.views.delete(id); v = null; } if (!v) { if (!p.char) continue; v = new CharacterView(p.char, w.characters[p.char], w.animations); w.scene.add(v.root); S.views.set(id, v); w.lights.collect(); } const st = id === S.me ? loc : S.remote.get(id)?.interp.sample(now, tick, S.remote.get(id).out); if (!st) continue; v.state = st; v.update(dt, st, { cave, terrain: w.level.terrain });
+      const water = S.physics.waterAt(st.x, st.y + 0.08, st.z, tick);
+      const entered = water && !v.wet;
+      if (water && (entered || v.footstep || st.landed > 4)) {
+        w.water.ripple(st.x, water.level, st.z, entered ? 0.85 : 0.52);
+        if (entered || st.landed > 4) {
+          w.bursts.fire((this.splashPoint ??= new THREE.Vector3()).set(st.x, water.level, st.z), { color: '#a1d9df', up: 1.5, speed: 2, gravity: 6, life: 0.5, size: 0.065 });
+        }
+      }
+      if (v.footstep) audio.footstep(water ? 'water' : st.surface === 'terrain' ? 'grass' : st.surface, [st.x, st.y, st.z], Math.hypot(st.vx, st.vz), id === S.me ? 0.8 : 0.6); if (st.jumped) audio.play('effects/jump', { pos: [st.x, st.y, st.z], volume: 0.3 }); if (st.landed > 5) { audio.play('effects/land', { pos: [st.x, st.y, st.z], volume: Math.min(0.8, st.landed * 0.05) }); if (id === S.me && st.landed > 13) this.rig.kick(0.35); } const wet = !!water; if (wet && !v.wet) audio.play('effects/splash', { pos: [st.x, st.y, st.z], volume: 0.6 }); v.wet = wet;
     }
     for (const [id, v] of S.views) if (!s.players.has(id)) { v.dispose(); S.views.delete(id); S.remote.delete(id); }
     // camera
     if (cine) this.cinematic(S, s, dt); else { if (S.cine) { S.cine = null; hud.set({ cinematic: null }); if (S.voted) S.voted = false; this.rig.startBlend(); audio.playMusic('explore'); } const speed = Math.hypot(loc.vx, loc.vz); this.rig.follow(dt, loc, (o, d, m) => S.physics.probe(o, d, m), { moving: THREE.MathUtils.clamp((speed - 5.6) / 2.2, 0, 1), frame: this.frameTarget(S, loc) }); } this.camera.updateMatrixWorld();
     w.update(dt, this.camera, S.views.get(S.me)?.root.position ?? this.camera.position, { states: s.entities, tick, time: this.time, mine: S.char, checkpoint: s.checkpoint, floes: s.floes, carrier: (id) => { const b = S.views.get(id)?.animator.bones; return b?.hand_r && b.hand_l ? b.hand_r.getWorldPosition(new THREE.Vector3()).add(b.hand_l.getWorldPosition(new THREE.Vector3())).multiplyScalar(0.5) : null; } }); this.sound.update(this.camera, s, tick, cave, loc); this.hudFeed.update(dt, now, S, loc, inp.device);
   }
-  surface(st) { if (st.surface !== 'terrain') return st.surface; const w = this.world.level; for (const e of w.entities) if (e.type === 'water' && Math.abs(st.x - e.pos[0]) < e.half[0] && Math.abs(st.z - e.pos[2]) < e.half[2] && st.y < e.pos[1] && !e.levels) return 'water'; return 'grass'; }
   frameTarget(S, p) { const o = this.world.level.objectives[S.state.objective], f = o?.focus?.[S.char], e = f && this.world.level.byId.get(f); if (!e) return null; const q = S.helper.posOf(e, S.clock.tick), d = Math.hypot(q[0] - p.x, q[2] - p.z); return d < 13 && d > 3.5 ? q : null; }
   cinematic(S, s, dt) {
     const c = this.world.level.cinematics[s.cinematic]; let t = Math.max(0, (S.clock.ready ? S.clock.tick : s.tick) - s.cinematicStart) / TICK_RATE, i = 0; while (i < c.shots.length - 1 && t > c.shots[i].duration) t -= c.shots[i++].duration; const shot = c.shots[i], key = `${s.cinematic}:${i}`, cut = S.cine !== key && (i > 0 || s.cinematic === 'intro' || s.cinematic === 'ending');

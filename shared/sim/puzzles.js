@@ -167,7 +167,8 @@ export class PuzzleSystem {
       else if (st.y < e.pos[1] - 4 || Math.hypot(st.x - e.pos[0], st.z - e.pos[2]) > (e.leash ?? 40)) Object.assign(st, { x: e.pos[0], y: e.pos[1], z: e.pos[2] });
     }
     for (const e of this.of('plate')) {
-      const on = (p) => Math.hypot(p.x - e.pos[0], p.z - e.pos[2]) < e.radius && Math.abs(p.y - e.pos[1]) < 0.9;
+      const margin = S.get(e.id).on ? 0.18 : 0.08;
+      const on = (p) => Math.hypot(p.x - e.pos[0], p.z - e.pos[2]) <= e.radius + margin && Math.abs(p.y - e.pos[1]) < 0.35;
       this.set(e, live.some((p) => on(p.sim)) || this.of('carryable').some((c) => { const s = S.get(c.id); return !s.holder && on(s); }), tick);
     }
     for (const e of this.of('occupancy')) {

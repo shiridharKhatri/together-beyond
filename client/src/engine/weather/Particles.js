@@ -35,7 +35,9 @@ export function emitter({ count = 60, size = 1.2, life = 3, area = [2, 0.2, 1], 
   const m = new THREE.SpriteNodeMaterial({ transparent: true, depthWrite: false, fog: false, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending }), g = quad.clone(), r = rng(seed * 97), s4 = new Float32Array(count * 4), on = uniform(1); for (let i = 0; i < s4.length; i++) s4[i] = r(); g.setAttribute('seed', new THREE.InstancedBufferAttribute(s4, 4));
   const a = attribute('seed', 'vec4'), age = fract(time.mul(rate / life).add(a.w)), t = age.mul(life), p0 = a.xyz.sub(0.5).mul(2).mul(vec3(...area)), v = vec3(...velocity).add(a.yzx.sub(0.5).mul(2 * spread)); m.positionNode = p0.add(v.mul(t)).add(vec3(0, t.mul(t).mul(-0.5 * gravity), 0)); m.scaleNode = vec2(size).mul(noise ? age.mul(0.9).add(0.45) : oneMinus(age.mul(0.6)));
   const n = noise ? texture(noiseTex, uv().mul(0.22).add(a.xy)).g.mul(1.5) : float(1); m.colorNode = vec4(rgb(color).mul(additive ? 1 : oneMinus(env.cave.mul(0.5))), clamp(soft().mul(n).mul(smoothstep(0, 0.15, age)).mul(smoothstep(1, 0.55, age)).mul(opacity), 0, 1).mul(on));
-  const mesh = identity(new THREE.InstancedMesh(g, m, count)); mesh.frustumCulled = false; mesh.renderOrder = 5; mesh.userData.on = on; return mesh;
+  const mesh = identity(new THREE.InstancedMesh(g, m, count)); // Include the full shader-driven trajectory and billboard radius in the CPU culling bound.
+  mesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(), Math.hypot(...area) + (Math.hypot(...velocity) + spread * 1.74) * life + Math.abs(gravity) * life * life / 2 + size * 1.5);
+  mesh.renderOrder = 5; mesh.userData.on = on; return mesh;
 }
 
 /** Pool of short bursts for ability casts, landings and pickups. Fixed size, so it can never grow. */

@@ -2,7 +2,8 @@ import { TICK_RATE } from '@tb/shared/constants/game.js';
 import { SIM_FIELDS, createCharacterState, stepCharacter } from '@tb/shared/sim/character.js';
 import { encodeInputs, quantize } from '@tb/shared/protocol/messages.js';
 
-const HISTORY = 180;
+// Outstanding frames include both unsent input and data already on the reliable socket.
+const MAX_OUTSTANDING = 48;
 const copy = (s, into = {}) => { for (const k of SIM_FIELDS) into[k] = s[k]; return into; };
 
 /** Keeps a local estimate of the tick the server will be on when our next input arrives. */
@@ -25,19 +26,31 @@ export class TickClock {
 /** Client-side prediction for the local character with server reconciliation. */
 export class Predictor {
   constructor(world, send) {
-    Object.assign(this, { world, send, seq: 0, history: [], outbox: [], sim: createCharacterState(), prev: createCharacterState(), offset: [0, 0, 0], generation: -1, stats: { corrections: 0, lastError: 0, replayed: 0 } }); this.collider = world.createCharacter(); this.prevPos = [0, 0, 0];
+    Object.assign(this, { world, send, seq: 0, ackSeq: 0, history: [], outbox: [], sim: createCharacterState(), prev: createCharacterState(), offset: [0, 0, 0], generation: -1, stats: { corrections: 0, lastError: 0, replayed: 0 } }); this.collider = world.createCharacter(); this.prevPos = [0, 0, 0];
   }
   reset(values, generation) { SIM_FIELDS.forEach((k, i) => { this.sim[k] = values[i]; }); this.history.length = 0; this.generation = generation; this.offset = [0, 0, 0]; this.prevPos = [this.sim.x, this.sim.y, this.sim.z]; this.teleported = true; }
   step(raw, tick) {
+    if (this.seq - this.ackSeq >= MAX_OUTSTANDING) {
+      this.flush();
+      this.prevPos[0] = this.sim.x; this.prevPos[1] = this.sim.y; this.prevPos[2] = this.sim.z;
+      this.sim.jumped = false; this.sim.landed = 0; this.sim.bounced = false;
+      return this.sim;
+    }
     const input = quantize({ ...raw, seq: ++this.seq, tick }); this.prevPos = [this.sim.x, this.sim.y, this.sim.z]; stepCharacter(this.world, this.collider, this.sim, input, tick);
-    this.history.push({ input, after: copy(this.sim) }); if (this.history.length > HISTORY) this.history.shift(); this.outbox.push(input); if (this.outbox.length >= 2) this.flush(); return this.sim;
+    this.history.push({ input, after: copy(this.sim) }); this.outbox.push(input); if (this.outbox.length >= 2) this.flush(); return this.sim;
   }
   flush() { if (this.outbox.length) { this.send(encodeInputs(this.outbox)); this.outbox.length = 0; } }
   /** ack = [seq, serverTick, generation, queued, ...SIM_FIELDS] */
   reconcile(ack) {
     const [seq, , generation] = ack, values = ack.slice(4);
-    if (generation !== this.generation) return this.reset(values, generation); // respawned or first snapshot: accept outright
-    const last = this.lastAck; this.lastAck = [seq, values[0], values[1], values[2], values[8]];
+    this.ackSeq = seq;
+    if (generation !== this.generation) {
+      this.seq = Math.max(seq, Math.min(this.seq, seq + MAX_OUTSTANDING - 1));
+      this.outbox.length = 0;
+      this.lastAck = null;
+      return this.reset(values, generation);
+    } // respawned or first snapshot: accept outright
+    const last = this.lastAck; this.lastAck = [seq, ...values];
     if (last && last[0] === seq && last.every((v, i) => v === this.lastAck[i])) return; // nothing of ours was processed since the previous message
     while (this.history.length && this.history[0].input.seq < seq) this.history.shift();
     const h = this.history[0], S = {}; SIM_FIELDS.forEach((k, i) => { S[k] = values[i]; });
