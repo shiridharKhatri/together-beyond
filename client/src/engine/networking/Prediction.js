@@ -7,9 +7,11 @@ const copy = (s, into = {}) => { for (const k of SIM_FIELDS) into[k] = s[k]; ret
 
 /** Keeps a local estimate of the tick the server will be on when our next input arrives. */
 export class TickClock {
-  constructor() { this.tick = 0; this.ready = false; this.correction = 0; this.offsets = []; }
+  constructor() { this.tick = 0; this.ready = false; this.correction = 0; this.offsets = []; this.pace = 1; }
   /** @param serverTick tick stamped on a message  @param rttMs round trip */
   sync(serverTick, rttMs, queued = 0) {
+    // A stalled server leaves our inputs queued, which would be permanent extra lag. Run slightly slow until it has caught up.
+    this.pace = queued > 12 ? 0.8 : queued > 4 ? 0.9 : queued < 3 ? 1 : this.pace;
     const target = serverTick + Math.ceil(rttMs / 1000 * TICK_RATE) + 1;
     if (!this.ready || Math.abs(target - this.tick) > 30) { this.tick = target; this.ready = true; this.offsets.length = 0; this.correction = 0; return; }
     this.offsets.push(target - this.tick + (queued > 4 ? -1 : 0)); if (this.offsets.length > 12) this.offsets.shift();

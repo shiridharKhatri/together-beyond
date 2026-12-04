@@ -1,5 +1,6 @@
 .menu { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 1.6em; padding: 5vh max(6vw, 24px); overflow-y: auto; background: linear-gradient(90deg, rgb(10 20 18 / .84), rgb(10 20 18 / .5) 34%, transparent 62%); }
 .menu > * { flex-shrink: 0; width: min(100%, 27em); } .menu.wide { background: rgb(10 20 18 / .82); justify-content: flex-start; } .menu.wide > * { width: min(100%, 46em); }
+.menu > .btn-quiet { width: auto; align-self: flex-start; }
 .title h1 { font-size: clamp(3.4rem, 9.5vh, 6.6rem); line-height: .86; margin: .22em 0 .2em; letter-spacing: -.015em; text-shadow: 0 2px 30px rgb(0 0 0 / .45); } .title h1 em { font-weight: 500; margin-left: .55em; color: var(--glow); } .title p { font-size: 1.12em; }
 .menu nav { display: flex; flex-direction: column; align-items: flex-start; }
 .panel { display: flex; flex-direction: column; align-items: flex-start; gap: .85em; } .panel p { color: var(--paper-2); } .panel .btn-primary, .panel .btn-line { width: 100%; }

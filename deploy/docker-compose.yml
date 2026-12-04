@@ -1,0 +1,17 @@
+# docker compose -f deploy/docker-compose.yml up --build      then open http://localhost:2567
+services:
+  game:
+    build: ..
+    ports: ["2567:2567"]
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/together_beyond
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-}
+      TRUST_PROXY: ${TRUST_PROXY:-0}
+    depends_on: [mongo]
+    restart: unless-stopped
+  mongo:
+    image: mongo:8
+    volumes: ["saves:/data/db"]
+    restart: unless-stopped
+volumes:
+  saves:

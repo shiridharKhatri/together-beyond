@@ -19,6 +19,9 @@ export async function startAdventure(a, b) {
 export async function skipCinematic(...pages) { for (const p of pages) { await poll(p, () => window.__tb.hud.get().cinematic); await p.locator('.skip').click(); } for (const p of pages) await poll(p, () => !window.__tb.hud.get().cinematic && !window.__tb.game.session.predictor.sim.frozen); }
 /** Let the scripted co-op player press the buttons, through the same input path a person uses. */
 export const drive = (page, char, from = 0) => page.evaluate(async ([char, from, root]) => { const { Bot } = await import(/* @vite-ignore */ `/@fs${root}/shared/sim/bot.js`), bot = (window.__bot = new Bot(char)); bot.index = from; window.__tb.game.driver = (v) => bot.think(v); }, [char, from, process.cwd()]);
-export async function playSteps(a, b, { onStep = async () => {}, until = 99, stepTimeout = 120_000 } = {}) {
-  for (let n = 0; n < until; n++) { const name = await a.evaluate(() => window.__bot.step?.name); if (!name) return; for (const p of [a, b]) await poll(p, () => window.__bot.done, null, stepTimeout); await onStep(name); for (const p of [a, b]) await p.evaluate(() => window.__bot.advance()); }
+export async function playSteps(a, b, { onStep = async () => {}, until = 99, stepTimeout = 45_000 } = {}) {
+  for (let n = 0; n < until; n++) { const name = await a.evaluate(() => window.__bot.step?.name); if (!name) return; try { for (const p of [a, b]) await poll(p, () => window.__bot.done, null, stepTimeout); } catch (e) {
+      const where = await Promise.all([a, b].map((p) => p.evaluate(() => { const g = window.__tb.game, s = g.session, m = s.predictor.sim, st = s.state.entities; return { char: s.char, at: [m.x, m.y, m.z].map((v) => +v.toFixed(2)), mode: m.mode, grounded: m.grounded, carrying: m.carrying, frozen: m.frozen, done: window.__bot.done, net: window.__tb.app.get().net, cinematic: s.state.cinematic, stone: (({ x, y, z, holder }) => ({ x, y, z, holder }))(st.get('hearthstone')), on: [...st].filter(([, v]) => v.on).map(([k]) => k), stats: s.predictor.stats }; })));
+      throw new Error(`stalled in "${name}": ${JSON.stringify(where, null, 1)}\n${e.message}`);
+    } await onStep(name); for (const p of [a, b]) await p.evaluate(() => window.__bot.advance()); }
 }

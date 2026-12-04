@@ -31,15 +31,15 @@ export class Renderer {
   }
 
   configure(scene, camera, g) {
-    this.scene = scene; this.camera = camera; this.graphics = g; this.pipeline?.dispose(); this.scenePass?.dispose?.();
-    const sp = (this.scenePass = pass(scene, camera, { samples: g.aa === 'msaa' ? 4 : 0 }));
+    this.scene = scene; this.camera = camera; this.graphics = g; this.pipeline?.dispose(); for (const e of this.effects ?? []) e.dispose?.(); this.effects = []; // passes own render targets and must be released by hand
+    const sp = (this.scenePass = pass(scene, camera, { samples: g.aa === 'msaa' ? 4 : 0 })); this.effects.push(sp);
     if (g.ao) sp.setMRT(mrt({ output, normal: normalView }));
     let color = sp.getTextureNode('output');
     if (g.ao) {
       const n = ao(sp.getTextureNode('depth'), sp.getTextureNode('normal'), camera); n.resolutionScale = 0.5; n.radius.value = 0.7; n.thickness.value = 1; n.distanceExponent.value = 1.4;
-      this.aoNode = n; color = vec4(color.rgb.mul(mix(float(0.35), float(1), n.getTextureNode().r)), color.a);
+      this.effects.push(n); color = vec4(color.rgb.mul(mix(float(0.35), float(1), n.getTextureNode().r)), color.a);
     }
-    if (g.bloom) color = color.add(bloom(sp.getTextureNode('output'), 0.22, 0.55, 1.05));
+    if (g.bloom) { const b = bloom(sp.getTextureNode('output'), 0.22, 0.55, 1.05); this.effects.push(b); color = color.add(b); }
     const { vignette, fade, warmth } = this.grade;
     const graded = Fn(([c]) => {
       const l = dot(c.rgb, vec3(0.2126, 0.7152, 0.0722));
@@ -50,7 +50,7 @@ export class Renderer {
     });
     const display = graded(renderOutput(color));
     this.pipeline = new THREE.RenderPipeline(this.three); this.pipeline.outputColorTransform = false;
-    this.pipeline.outputNode = g.aa === 'fxaa' ? fxaa(display) : display;
+    const out = g.aa === 'fxaa' ? fxaa(display) : display; if (out !== display) this.effects.push(out); this.pipeline.outputNode = out;
     this.resize();
   }
   resize() {

@@ -54,13 +54,14 @@ function climbGrove() {
 export class Bot {
   constructor(char, script = SCRIPT) { Object.assign(this, { char, script, index: 0, done: false, mem: new Map(), tick: 0 }); }
   get step() { return this.script[this.index]; }
-  advance() { this.index++; this.done = false; this.mem = new Map(); }
+  advance() { this.goal = null; this.index++; this.done = false; this.mem = new Map(); }
   think(v) {
     this.tick++; this.out = { mx: 0, mz: 0, buttons: 0, ax: v.me.fx, az: v.me.fz };
     if (this.index >= this.script.length || v.me.frozen) return this.out;
     if (this.last && Math.hypot(v.me.x - this.last[0], v.me.z - this.last[1]) > 6) this.mem = new Map(); // we fell and were put back: start this step again
     this.last = [v.me.x, v.me.z];
     if (!this.done) this.done = this.run(this.step[this.char], v);
+    else if (this.goal && Math.hypot(this.goal[0] - v.me.x, this.goal[1] - v.me.z) > 0.45) this.steer(v, this.goal, 0.5); // a late correction can nudge us off a plate; step back on
     return this.out;
   }
   m(a) { if (!this.mem.has(a)) this.mem.set(a, { i: 0, t: 0 }); return this.mem.get(a); }
@@ -72,7 +73,7 @@ export class Bot {
       case 'seq': { if (m.i < a.steps.length && this.run(a.steps[m.i], v)) m.i++; return m.i >= a.steps.length; }
       case 'go': {
         const p = a.path.filter((q) => Number.isFinite(q[0])), t = p[m.i]; if (!t) return true;
-        const last = m.i === p.length - 1, d = this.steer(v, t); if (last && d < 1) this.steer(v, t, 0.5);
+        this.goal = p.at(-1); const last = m.i === p.length - 1, d = this.steer(v, t); if (last && d < 1) this.steer(v, t, 0.5);
         if (a.sprint) this.out.buttons |= BTN.SPRINT;
         // hop over anything that stops us
         if (m.px !== undefined && Math.hypot(v.me.x - m.px, v.me.z - m.pz) < 0.02) m.stuck = (m.stuck ?? 0) + 1; else m.stuck = Math.max(0, (m.stuck ?? 0) - 1);
@@ -84,6 +85,7 @@ export class Bot {
       case 'hold': if (a.until(v)) return true; this.out.buttons |= a.btn; return false;
       case 'refresh': { if (a.until(v)) return true; const dx = a.face[0] - v.me.x, dz = a.face[1] - v.me.z, d = Math.hypot(dx, dz) || 1; this.out.ax = dx / d; this.out.az = dz / d; this.tap(a.btn, m.t, 260); return false; }
       case 'jump': {
+        this.goal = null;
         const d = this.steer(v, a.target); if (!a.edge || v.me.z < a.edge) this.out.buttons |= BTN.JUMP; if (a.sprint) this.out.buttons |= BTN.SPRINT;
         if (m.t > 1 && m.t % 50 === 49) this.out.buttons &= ~BTN.JUMP;
         if (d < 0.5) this.out.mx = this.out.mz = 0;
@@ -91,11 +93,12 @@ export class Bot {
         return m.t > 12 && v.me.grounded && d < 1.3 && (!a.minY || v.me.y > a.minY);
       }
       case 'bounce': {
+        this.goal = null;
         if (v.me.vy > 9.5 || m.up) { m.up = true; const d = v.me.y > a.minY - 1.2 || v.me.vy < 8 ? this.steer(v, a.to) : 9; if (d < 0.5) this.out.mx = this.out.mz = 0; if (v.me.grounded) { if (v.me.y > a.minY && d < 2) return true; m.up = false; if (v.me.y < a.minY - 8) this.mem = new Map(); } return false; }
         if (v.me.grounded && v.me.y < a.minY - 8) { this.mem = new Map(); return false; }
         const d = this.steer(v, a.via); if (d < 3.2) this.out.buttons |= m.t % 40 < 26 ? BTN.JUMP : 0; if (d < 0.4) this.out.mx = this.out.mz = 0; return false;
       }
-      case 'climb': this.out.mx = a.dir[0]; this.out.mz = a.dir[1]; this.out.ax = a.dir[0]; this.out.az = a.dir[1]; return v.me.grounded && v.me.z < a.past;
+      case 'climb': this.goal = null; this.out.mx = a.dir[0]; this.out.mz = a.dir[1]; this.out.ax = a.dir[0]; this.out.az = a.dir[1]; return v.me.grounded && v.me.z < a.past;
       case 'rune': { const id = v.order()[a.n]; if (v.on(id)) return true; m.g ??= { go: go('ruins', [RUNE_POS[id][0] * 0.84, RUNE_POS[id][1] * 0.84]), press: use(R, 'ruins', RUNE_POS[id], on(id)) }; if (!m.at) { m.at = this.run(m.g.go, v); return false; } return this.run(m.g.press, v); }
       default: throw new Error(`bot cannot ${a.do}`);
     }

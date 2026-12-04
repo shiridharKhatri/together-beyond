@@ -17,7 +17,7 @@ function bake(root) {
       for (let i = 0; i < a.count; i++) if (k === 'position' || k === 'normal') { v.fromBufferAttribute(a, i); if (k === 'position') v.applyMatrix4(o.matrixWorld); else v.applyMatrix3(nm).normalize(); v.toArray(f, i * 3); } else for (let c = 0; c < n; c++) f[i * n + c] = a.getComponent(i, c);
       g.setAttribute(k, new THREE.BufferAttribute(f, n));
     }
-    g.setIndex(o.geometry.index); const m = new THREE.Mesh(g, o.material); m.name = o.name; out.add(m);
+    g.setIndex(o.geometry.index); g.userData.shared = o.material.userData.shared = true; const m = new THREE.Mesh(g, o.material); m.name = o.name; out.add(m);
   });
   return out;
 }

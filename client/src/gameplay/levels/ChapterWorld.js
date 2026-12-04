@@ -46,5 +46,6 @@ export class ChapterWorld {
     this.atmosphere.update(dt, focus, this.caveAt(focus)); this.rain.visible = env.wet.value > 0.02; this.water.update(ctx.states, ctx.tick); if (ctx.states) this.entities.update(dt, { ...ctx, eye: camera.position }); this.vegetation.update(camera); this.bursts.update(dt); this.lights.update(dt, focus); const done = ctx.states?.get('complete')?.on ?? false;
     if (this.heart) { const h = this.heart; h.k += ((done ? 1 : 0) - h.k) * (1 - Math.exp(-dt * 0.5)); h.light.intensity = h.k * 240; h.petals.userData.amount.value = h.k; h.petals.visible = h.k > 0.02; env.restore.value = h.k; }
   }
-  dispose() { this.vegetation?.dispose(); this.water?.dispose(); this.terrain?.dispose(); this.entities?.dispose(); this.atmosphere?.dispose(); this.scene.traverse((o) => { if (o.isInstancedMesh) o.dispose(); }); this.scene.clear(); }
+  dispose() { this.vegetation?.dispose(); this.atmosphere?.dispose(); // kit geometry and materials stay cached for the next build; everything made for this scene is released
+    this.scene.traverse((o) => { if (o.isInstancedMesh) o.dispose(); if (o.isMesh) { if (!o.geometry.userData.shared) o.geometry.dispose(); for (const m of [o.material].flat()) if (!m.userData.shared) m.dispose(); } if (o.isLight) o.dispose?.(); }); this.scene.clear(); }
 }

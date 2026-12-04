@@ -1,0 +1,39 @@
+# Architecture
+
+## One simulation, run twice
+
+`shared/sim/adventure.js` advances the whole game one 60 Hz tick at a time. The server owns the real one. Each client runs `stepCharacter` on its own character immediately and reconciles.
+
+Prediction is exact because nothing depends on arrival time:
+
+- Every input carries a sequence number and the tick it was simulated at. The server steps that player *at that tick* (within ±20), so moving platforms are in the same place for both.
+- Movers, doors and water levels are closed-form: `phase = phase0 + rate × (tick − tick0)`. Only a change of direction or speed is sent over the network.
+- Inputs are quantised before the client uses them (`quantize`), so both sides see identical numbers.
+- Terrain uses integer-hash noise and plain arithmetic, so Node, Chrome and Safari build the same ground.
+
+A player may burst a few queued inputs but averages one step per tick, so sending faster does not move faster. The partner is drawn about 110 ms in the past, and relative to the platform they stand on.
+
+## Puzzles are data
+
+A level is one versioned JSON file. Entities (`plate`, `lever`, `target`, `mover`, `solid`, `water`, `carryable`, `sequence`, `coop`, …) read each other through conditions such as `"when": "riverOpen"` or `"!curtainIce"`, joined by `logic` nodes. `shared/sim/puzzles.js` evaluates them and has no physics or network dependency. `client/src/gameplay/puzzles/EntityViews.js` draws them and never changes them.
+
+Nothing can be permanently broken: timed abilities can be cast again, carryables return home, levers on the far side leave a permanent route, and "Restart from lantern" resets only what is unsolved.
+
+Coordinates are relative to a zone. `"g0.3"` as a height means 0.3 m above the ground.
+
+## Adding a chapter
+
+1. Add `shared/level-data/<id>.v1.json` and give its entry in `level-data/index.js` a `data` field.
+2. List its assets in `CHAPTER_ASSETS` in `ChapterWorld.js`.
+3. Add view styles to `EntityViews` for any new look. Add an entity type to `PuzzleSystem` only for a new *rule*.
+4. Write its steps in a bot script like `shared/sim/bot.js`, so tests prove it can be finished.
+
+The room and the `ChapterWorld` build are currently hard-wired to `forgotten-forest`; step 2 is where that choice should become the room's `chapter`.
+
+## Assets
+
+`scripts/asset-sources.mjs` lists every remote source. `download` resolves it through the site's own public flow, checks the licence text, size, file signature and checksum where offered, and caches. `prepare` assembles kits and the two characters and makes LODs. `optimize` writes Meshopt geometry and KTX2 textures. `manifest` records provenance. `validate` runs before every build.
+
+## Testing hooks
+
+With `TB_TEST_HOOKS=1`, and never when `NODE_ENV=production`, a client can ask its room to start at a given lantern.

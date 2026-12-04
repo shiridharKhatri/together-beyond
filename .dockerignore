@@ -1,0 +1,9 @@
+node_modules
+.git
+.env
+.asset-cache
+assets-source
+client/dist
+server/.data
+test-results
+playwright-report
