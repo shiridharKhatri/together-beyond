@@ -82,7 +82,11 @@ export function stepCharacter(pw, collider, s, input, tick) {
   c.computeColliderMovement(collider, want, undefined, PLAYER_GROUPS);
   const got = c.computedMovement();
   s.x += got.x; s.y += got.y; s.z += got.z;
-  s.grounded = c.computedGrounded() && s.vy <= 0.01;
+  s.grounded = s.mode !== MODE.SWIM && c.computedGrounded() && s.vy <= 0.01; // a swimmer touching the bottom must still float up
+  // The valley's edge is a hard limit: its slopes are steep, but noise leaves a few climbable seams.
+  const t = pw.level.terrain, v = t.valley(s.z), edge = v.w + 1.4;
+  if (s.x > v.x + edge) { s.x = v.x + edge; if (s.vx > 0) s.vx = 0; } else if (s.x < v.x - edge) { s.x = v.x - edge; if (s.vx < 0) s.vx = 0; }
+  if (s.z > t.spec.endMaxZ + 1) { s.z = t.spec.endMaxZ + 1; if (s.vz > 0) s.vz = 0; } else if (s.z < t.spec.endMinZ - 1) { s.z = t.spec.endMinZ - 1; if (s.vz < 0) s.vz = 0; }
   const wl = Math.hypot(want.x, want.z), gl = Math.hypot(got.x, got.z);
   if (wl > 1e-5 && gl < wl * 0.96) { s.vx = got.x / DT; s.vz = got.z / DT; }
   if (s.vy > 0 && got.y < want.y * 0.4) s.vy = 0;

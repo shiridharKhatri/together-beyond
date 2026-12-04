@@ -15,7 +15,8 @@ export function App() {
   const canvas = useRef(null), s = useStore(app), cfg = useStore(settings);
   useEffect(() => { // one engine for the life of the page, independent of React re-renders
     if (game) return; game = new Game(canvas.current); if (import.meta.env.DEV || new URLSearchParams(location.search).has('debug')) window.__tb = { game, app, hud, settings };
-    game.boot().catch((e) => { console.error(e); app.set({ error: { title: 'The adventure could not start', detail: e.message, retry: 'boot' } }); });
+    const q = new URLSearchParams(location.search), tool = import.meta.env.DEV && (q.has('editor') ? 'startEditor' : q.has('gallery') ? 'startGallery' : null);
+    game.boot().then(async () => { if (tool) { app.set({ screen: 'tool' }); (await import('./engine/core/DevTools.js'))[tool](game); } }).catch((e) => { console.error(e); app.set({ error: { title: 'The adventure could not start', detail: e.message, retry: 'boot' } }); });
   }, []);
   return (
     <div className={`root ${cfg.reducedMotion ? 'calm' : ''} ${cfg.highContrast ? 'contrast' : ''}`} style={{ '--text-scale': cfg.textScale }}>

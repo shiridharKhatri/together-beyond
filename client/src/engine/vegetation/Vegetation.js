@@ -72,6 +72,7 @@ const ACCENTS = { // name: [per-cell attempts, wanted noise patch, distance, sca
   Plant_1_Big: [1.4, (x, z) => noise2(x * 0.09, z * 0.09, 23) > 0.1, 60, [0.4, 0.4], 0.08, 2.3], Flower_3_Group: [2.6, (x, z) => noise2(x * 0.055, z * 0.055, 24) > 0.22, 62, [0.3, 0.2], 0.12, 2], Flower_4_Group: [2.2, (x, z) => noise2(x * 0.055, z * 0.055, 25) > 0.25, 62, [0.28, 0.2], 0.12, 2.4],
   Grass_Common_Tall: [3.5, (x, z) => noise2(x * 0.05, z * 0.05, 26) > -0.1, 40, [0.4, 0.3], 0.16, 1.8], Grass_Wispy_Tall: [1.6, (x, z) => noise2(x * 0.05, z * 0.05, 27) > 0.1, 36, [0.45, 0.35], 0.16, 1.6],
   Mushroom_Common: [1.3, (x, z) => noise2(x * 0.12, z * 0.12, 28) > 0.15, 40, [0.5, 0.8], 0, 0.5], Pebble_Round_1: [4, (x, z) => trail(x, z) < 2.2, 34, [0.4, 0.5], 0, 0.1], Pebble_Square_1: [3, (x, z) => trail(x, z) < 2, 34, [0.4, 0.5], 0, 0.1],
+  RockPath_Round_Thin: [1.6, (x, z) => trail(x, z) < -0.1, 40, [0.7, 0.5], 0, 0.2], RockPath_Square_Wide: [0.9, (x, z) => trail(x, z) < -0.4, 40, [0.6, 0.5], 0, 0.2],
   Bush_Common: [0.9, (x, z) => noise2(x * 0.06, z * 0.06, 29) > 0.02, 110, [0.6, 0.6], 0.06, 1.5], Bush_Common_Flowers: [0.5, (x, z) => noise2(x * 0.06, z * 0.06, 30) > 0.12, 110, [0.6, 0.5], 0.06, 1.5],
   Rock_Medium_1: [0.34, () => true, 150, [0.25, 0.7], 0, 2], Rock_Medium_3: [0.3, () => true, 150, [0.25, 0.7], 0, 2],
 };
@@ -123,8 +124,8 @@ export class Vegetation {
       for (let j = 0; j < k; j++) {
         const s = sample(), z1 = r(), z2 = r(); if (!s || n[1] < (WIDE.test(name) ? 0.7 : 0.78) || !a[1](s[0], s[1])) continue;
         const wide = WIDE.test(name), v = t.valley(s[1]), edge = Math.abs(s[0] - v.x) - v.w; if (wide && edge < -3.2 && name.startsWith('Rock')) continue;
-        if (isReserved(this.level, s[0], s[1], name.startsWith('Pebble') ? 0 : wide ? 1.4 : 0.5) && !(name.startsWith('Pebble') && trail(s[0], s[1]) < 0.4 && !isReserved(this.level, s[0], s[1], -5))) continue;
-        const g = 0.85 + z2 * 0.35; put(i, s[0], s[1], s[2] - 0.03, a[3][0] + z1 * a[3][1], z2 * 6.28, wide ? 0.4 : 0.7, [g, g, g * (0.92 + z1 * 0.1)]);
+        if (isReserved(this.level, s[0], s[1], /Pebble|RockPath/.test(name) ? 0 : wide ? 1.4 : 0.5) && !(/Pebble|RockPath/.test(name) && trail(s[0], s[1]) < 0.4 && !isReserved(this.level, s[0], s[1], -5))) continue;
+        const g = 0.85 + z2 * 0.35; put(i, s[0], s[1], s[2] - (name.startsWith('RockPath') ? 0.02 : 0.03), a[3][0] + z1 * a[3][1], z2 * 6.28, wide ? 0.4 : name.startsWith('RockPath') ? 1 : 0.7, [g, g, g * (0.92 + z1 * 0.1)]);
       }
     }
     const cave = this.level.json.cave, nBlades = Math.round(this.bladeDensity * CELL * CELL);

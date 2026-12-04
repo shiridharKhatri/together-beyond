@@ -7,8 +7,8 @@ import { scatterTrees } from './scatter.js';
 let ready;
 export const initPhysics = () => (ready ??= RAPIER.init());
 
-const ENV = 0x0001, PLAYER = 0x0002;
-const ENV_GROUPS = (ENV << 16) | PLAYER, PLAYER_GROUPS = (PLAYER << 16) | ENV;
+const ENV = 0x0001, PLAYER = 0x0002, BARRIER = 0x0004; // barriers stop feet, not cameras
+const ENV_GROUPS = (ENV << 16) | PLAYER, PLAYER_GROUPS = (PLAYER << 16) | ENV | BARRIER, VIEW_GROUPS = (PLAYER << 16) | ENV;
 const rad = Math.PI / 180;
 const yawQuat = (deg = 0) => ({ x: 0, y: Math.sin(deg * rad / 2), z: 0, w: Math.cos(deg * rad / 2) });
 
@@ -20,6 +20,7 @@ export class PhysicsWorld {
     this.world = new RAPIER.World({ x: 0, y: 0, z: 0 });
     this.terrainCollider();
     for (const b of level.blocks) this.box(b.pos, b.half, b.yaw, { surface: b.surface ?? 'stone' });
+    for (const b of level.barriers) this.box(b.pos, b.half, 0, { surface: 'stone' }).setCollisionGroups((BARRIER << 16) | PLAYER);
     for (const s of level.statics) if (s.collide !== false) this.model(s);
     for (const t of scatterTrees(level)) this.model({ model: t.model, pos: t.pos, yaw: 0, scale: t.scale });
     for (const e of level.entities) {
@@ -93,7 +94,7 @@ export class PhysicsWorld {
   }
   /** Distance to the first obstacle along a ray, or max. Used by the camera and ability line checks. */
   probe(from, dir, max, radius = 0.2) {
-    const hit = this.world.castShape({ x: from[0], y: from[1], z: from[2] }, { x: 0, y: 0, z: 0, w: 1 }, { x: dir[0], y: dir[1], z: dir[2] }, this.ball ??= new RAPIER.Ball(radius), 0, max, true, undefined, PLAYER_GROUPS);
+    const hit = this.world.castShape({ x: from[0], y: from[1], z: from[2] }, { x: 0, y: 0, z: 0, w: 1 }, { x: dir[0], y: dir[1], z: dir[2] }, this.ball ??= new RAPIER.Ball(radius), 0, max, true, undefined, VIEW_GROUPS);
     return hit ? hit.time_of_impact ?? hit.timeOfImpact : max;
   }
   waterAt(x, y, z, tick) {

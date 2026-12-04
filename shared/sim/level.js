@@ -26,7 +26,7 @@ export function loadLevel(json) {
     for (const ref of [e[k]].flat().filter(Boolean)) if (!known(ref)) throw new Error(`${e.id}.${k} references unknown entity ${ref}`);
   return {
     id: json.id, version: json.version, title: json.title, json, terrain, zones, entities, byId, place,
-    statics: (json.statics ?? []).map(resolve), blocks: (json.blocks ?? []).map(resolve), trails: (json.trails ?? []).map(resolve),
+    statics: (json.statics ?? []).map(resolve), blocks: (json.blocks ?? []).map(resolve), trails: (json.trails ?? []).map(resolve), barriers: (json.barriers ?? []).map(resolve),
     cinematics: Object.fromEntries((json.cinematics ?? []).map((c) => [c.id, resolve(c)])), objectives: json.objectives,
     checkpoints: entities.filter((e) => e.type === 'checkpoint').sort((a, b) => a.order - b.order),
   };
