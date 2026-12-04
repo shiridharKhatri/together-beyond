@@ -1,0 +1,45 @@
+{
+  "name": "together-beyond",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A two-player cooperative browser adventure.",
+  "workspaces": [
+    "client",
+    "server",
+    "shared"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "setup": "node scripts/setup-project.mjs",
+    "assets:download": "node scripts/download-assets.mjs",
+    "assets:prepare": "node scripts/prepare-assets.mjs",
+    "assets:optimize": "node scripts/optimize-assets.mjs",
+    "assets:validate": "node scripts/validate-assets.mjs",
+    "assets:manifest": "node scripts/generate-asset-manifest.mjs",
+    "assets:thumbnails": "node scripts/generate-thumbnails.mjs",
+    "assets:inspect": "node scripts/inspect-model.mjs",
+    "assets": "npm run assets:download && npm run assets:prepare && npm run assets:optimize && npm run assets:manifest && npm run assets:validate",
+    "dev": "concurrently -k -n server,client -c cyan,yellow \"npm run dev -w server\" \"npm run dev -w client\"",
+    "build": "npm run assets:validate && npm run build -w client",
+    "start": "NODE_ENV=production node server/src/index.js",
+    "test": "vitest run",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@gltf-transform/cli": "^4.5.1",
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "@playwright/test": "^1.65.2",
+    "concurrently": "^10.1.0",
+    "draco3dgltf": "^1.5.9",
+    "ktx2-encoder": "^0.6.0",
+    "meshoptimizer": "^1.3.0",
+    "sharp": "^0.35.6",
+    "vitest": "^5.1.2",
+    "yauzl": "^3.4.0"
+  }
+}
