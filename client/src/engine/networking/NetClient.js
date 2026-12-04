@@ -18,7 +18,7 @@ export class NetClient {
   async enter(connect) { let room; try { room = await connect(); } catch (e) { throw new Error(explain(e)); } this.attach(room); return room; }
 
   attach(room) {
-    this.room = room; this.leaving = false; room.reconnection.maxRetries = 20; room.reconnection.maxDelay = 4000; const remember = () => { try { sessionStorage.setItem(TOKEN, room.reconnectionToken); } catch { /* private mode */ } }; remember();
+    this.room = room; this.leaving = false; room.reconnection.minUptime = 0; room.reconnection.maxRetries = 20; room.reconnection.maxDelay = 4000; const remember = () => { try { sessionStorage.setItem(TOKEN, room.reconnectionToken); } catch { /* private mode */ } }; remember();
     app.set({ me: room.sessionId, net: { status: 'online', rtt: this.rtt, waiting: false } });
     room.onMessage(MSG.SESSION, ({ adventureId }) => { this.adventureId = adventureId; }); room.onMessage(MSG.NOTICE, (m) => app.set({ notice: m })); room.onMessage(MSG.ACK, (a) => this.bus.emit('net:ack', a)); room.onMessage(MSG.EVENTS, (l) => l.forEach((e) => this.bus.emit('game:event', e)));
     room.onMessage(MSG.TIME, ([sent]) => { const r = performance.now() - sent; this.rtt += (r - this.rtt) * (r < this.rtt ? 0.3 : 0.12); }); room.onMessage('*', () => {});

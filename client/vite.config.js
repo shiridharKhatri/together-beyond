@@ -12,6 +12,7 @@ const levelSaver = { name: 'level-saver', apply: 'serve', configureServer(s) {
 } };
 
 export default defineConfig({
+  cacheDir: process.env.VITE_CACHE_DIR || undefined, // tests run beside a dev server, so they keep their own dependency cache
   plugins: [react(), levelSaver],
   server: { port: Number(process.env.CLIENT_PORT) || 5173, host: true, strictPort: true, fs: { allow: ['..'] } },
   optimizeDeps: { exclude: ['@tb/shared'], include: ['@dimforge/rapier3d-compat', 'three/webgpu', 'three/tsl'] },
