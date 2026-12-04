@@ -2183,9 +2183,9 @@
       "attribution": "Not required (credited anyway)",
       "localPath": "client/public/assets/vegetation/nature.glb",
       "format": "glb",
-      "size": 8648732,
-      "sha256": "46d779588f965ab3cf883d8e89db555d131ac63700c50f4ffe06b51ca786fb00",
-      "triangles": 266632,
+      "size": 6984016,
+      "sha256": "aa32240ab10e60d7a22536719826db185390c54cb2b4eb4e3429f120e951c57f",
+      "triangles": 166514,
       "textures": [
         {
           "name": "Bark_NormalTree",

@@ -52,6 +52,18 @@ export function simplifyGeometry(g, ratio, error = 0.02) {
   return compact({ ...g, indices: idx });
 }
 
+/** Distance LOD for solid parts. Kit meshes split vertices at every facet, which blocks edge collapse, so weld by position first. */
+export function simplifyWelded(g, ratio, error) {
+  const n = g.POSITION.length / 3, map = new Map(), to = new Uint32Array(n), N = new Float32Array(n * 3); let count = 0; const keep = [];
+  for (let i = 0; i < n; i++) { const k = [0, 1, 2].map((c) => Math.round(g.POSITION[i * 3 + c] * 5000)).join(); if (!map.has(k)) { map.set(k, count++); keep.push(i); } const t = (to[i] = map.get(k)); for (let c = 0; c < 3; c++) N[t * 3 + c] += g.NORMAL[i * 3 + c]; }
+  const w = { POSITION: new Float32Array(count * 3), NORMAL: new Float32Array(count * 3), TEXCOORD_0: new Float32Array(count * 2), indices: new Uint32Array(g.indices.length) };
+  keep.forEach((i, t) => { w.POSITION.set(g.POSITION.subarray(i * 3, i * 3 + 3), t * 3); w.TEXCOORD_0.set(g.TEXCOORD_0.subarray(i * 2, i * 2 + 2), t * 2); const l = Math.hypot(N[t * 3], N[t * 3 + 1], N[t * 3 + 2]) || 1; for (let c = 0; c < 3; c++) w.NORMAL[t * 3 + c] = N[t * 3 + c] / l; });
+  const tri = []; for (let i = 0; i < g.indices.length; i += 3) { const [a, b, c] = [0, 1, 2].map((k) => to[g.indices[i + k]]); if (a !== b && b !== c && a !== c) tri.push(a, b, c); }
+  const target = Math.max(36, Math.floor(g.indices.length * ratio / 3) * 3); let [idx] = MeshoptSimplifier.simplify(Uint32Array.from(tri), w.POSITION, 3, target, error, []);
+  if (idx.length > target * 1.6) [idx] = MeshoptSimplifier.simplifySloppy(Uint32Array.from(tri), w.POSITION, 3, null, target, 0.2);
+  return compact({ ...w, indices: idx });
+}
+
 /** Leaf-card LOD: keep every k-th connected card and scale survivors so the canopy keeps its volume. */
 export function thinCards(g, keepRatio) {
   const n = g.POSITION.length / 3, parent = Int32Array.from({ length: n }, (_, i) => i);

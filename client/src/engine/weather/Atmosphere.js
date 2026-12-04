@@ -17,7 +17,7 @@ export class Atmosphere {
     Object.assign(this, { scene, renderer, graphics, focus: new THREE.Vector3() });
     this.u = { top: uniform(new THREE.Color()), mid: uniform(new THREE.Color()), clouds: uniform(0.4), dawn: uniform(0) };
     this.sun = new THREE.DirectionalLight(0xffffff, 4); this.sun.castShadow = true; this.hemi = new THREE.HemisphereLight(0xffffff, 0x445533, 1); this.caveLight = new THREE.AmbientLight('#3f6f8f', 0); scene.add(this.sun, this.sun.target, this.hemi, this.caveLight);
-    const s = this.sun.shadow; s.mapSize.setScalar(graphics.shadow); s.bias = -0.0005; s.normalBias = 0.05; s.radius = 2.2; const r = (this.radius = graphics.shadowRadius); Object.assign(s.camera, { left: -r, right: r, top: r, bottom: -r, near: 1, far: 190 }); s.camera.updateProjectionMatrix();
+    const s = this.sun.shadow; s.mapSize.setScalar(graphics.shadow); s.bias = -0.0005; s.normalBias = 0.05; s.radius = 2.2; const r = (this.radius = graphics.shadowRadius); Object.assign(s.camera, { left: -r, right: r, top: r, bottom: -r, near: 1, far: 190 }); s.camera.updateProjectionMatrix(); s.camera.layers.enable(2);
     scene.fogNode = fog(fogColor(), fogAmount()); scene.backgroundNode = this.skyNode(); this.state = null; this.cave = 0; this.set('morning', 'clear', true);
   }
   skyNode() {

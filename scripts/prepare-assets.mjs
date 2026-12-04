@@ -7,7 +7,7 @@ import sharp from 'sharp';
 import { Document } from '@gltf-transform/core';
 import { mergeDocuments, prune, dedup, resample } from '@gltf-transform/functions';
 import { ROOT, SOURCE, exists, walk } from './lib/util.mjs';
-import { compact, createIO, hslToRgb, readPrimitive, rgbToHsl, simplifyGeometry, thinCards, writePrimitive } from './lib/models.mjs';
+import { compact, createIO, hslToRgb, readPrimitive, rgbToHsl, simplifyGeometry, simplifyWelded, thinCards, writePrimitive } from './lib/models.mjs';
 
 const run = promisify(execFile);
 const OUT = path.join(SOURCE, 'prepared');
@@ -79,7 +79,7 @@ async function buildKit(name, pack, entries) {
     add('', geos);
     (lods ?? []).forEach(({ cards, solid }, i) => add(`__L${i + 1}`, geos.map(({ g, mat }) => {
       if (/Leaves|Flowers/.test(mat.getName())) { const t = thinCards(g, cards); if (t.components > 12) return { g: t.geometry, mat }; }
-      return { g: simplifyGeometry(g, solid, i ? 0.12 : 0.04), mat };
+      return { g: simplifyWelded(g, solid, i ? 0.08 : 0.02), mat };
     })));
   }
   await doc.transform(dedup(), prune());
@@ -264,7 +264,7 @@ async function buildAudio() {
 }
 
 const only = process.argv.slice(2), want = (n) => !only.length || only.includes(n);
-const tree = [{ cards: 0.4, solid: 0.45 }, { cards: 0.12, solid: 0.14 }], mid = [{ cards: 0.35, solid: 0.35 }];
+const tree = [{ cards: 0.4, solid: 0.3 }, { cards: 0.14, solid: 0.05 }], mid = [{ cards: 0.35, solid: 0.35 }];
 if (want('kits')) {
   await buildKit('nature', 'quaternius-stylized-nature-megakit', [...NATURE.trees.map((id) => ({ id, file: `glTF/${id}.gltf`, lods: tree })),
     ...NATURE.lod.map((id) => ({ id, file: `glTF/${id}.gltf`, lods: mid })), ...NATURE.plain.map((id) => ({ id, file: `glTF/${id}.gltf` }))]);

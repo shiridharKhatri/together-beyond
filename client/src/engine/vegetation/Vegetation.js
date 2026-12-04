@@ -4,7 +4,7 @@ import { noise2, rng } from '@tb/shared/sim/noise.js';
 import { isReserved, scatterTrees, trailDistance } from '@tb/shared/sim/scatter.js';
 import { env, groundTint, noiseTex, rgb, windOffset, smoothstep } from '../rendering/shared-nodes.js';
 
-const CELL = 12, M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), S = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), C = new THREE.Color(), N = new THREE.Vector3(), E = new THREE.Vector3();
+const CELL = 12, SHADOW_LAYER = 2, M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), S = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), C = new THREE.Color(), N = new THREE.Vector3(), E = new THREE.Vector3();
 
 /** Foliage shading: wrapped light, back-lit translucency toward the sun, tip brightening, per-instance hue drift, wind. */
 function foliageMaterial(src, { wind = 0.2, height = 6, leaf = true, name, tint = '#ffffff', ground = false, flat = null }) {
@@ -89,14 +89,17 @@ export class Vegetation {
       return cache.get(key);
     };
     // trees with three levels of detail
-    this.trees = { near: 30 * vd, mid: 78 * vd, far: 330 * vd, byModel: new Map() };
+    this.trees = { near: 22 * vd, mid: 60 * vd, far: 330 * vd, byModel: new Map() };
     for (const t of [...scatterTrees(level), ...this.farTrees()]) { if (!this.trees.byModel.has(t.model)) this.trees.byModel.set(t.model, []); this.trees.byModel.get(t.model).push(this.packTree(t)); }
     for (const [model, list] of this.trees.byModel) {
       const height = /Twisted/.test(model) ? 16 : /Pine/.test(model) ? 8 : 7.5, opt = { wind: /Twisted/.test(model) ? 0.35 : 0.3, height };
-      list.lods = ['', '__L1', '__L2'].map((s, i) => this.add(new Layer(this.group, kit.get(model + s), { max: Math.min(list.length, [90, 220, 1200][i]), shadow: true, distance: 0, materials: mats(opt) }))); list.lods[2].meshes.forEach((m) => { m.castShadow = false; });
+      list.lods = ['', '__L1', '__L2'].map((s, i) => this.add(new Layer(this.group, kit.get(model + s), { max: Math.min(list.length, [90, 220, 1200][i]), shadow: true, distance: 0, materials: mats(opt) })));
+      for (const m of [...list.lods[0].meshes, ...list.lods[2].meshes]) m.castShadow = false; // shadows come from a dedicated light proxy
+      list.shadow = this.add(new Layer(this.group, kit.get(model + '__L2'), { max: 120, distance: 0, shadow: true, materials: mats(opt) })); for (const m of list.lods[1].meshes) m.castShadow = false; for (const m of list.shadow.meshes) m.layers.set(SHADOW_LAYER);
     }
     // ground cover
-    this.accents = Object.entries(ACCENTS).map(([name, a], i) => ({ name, a, i, layer: this.add(new Layer(this.group, kit.get(name), { max: 1400, distance: a[2] * vd, shadow: WIDE.test(name) || /Plant_1_Big|Fern/.test(name), materials: mats({ wind: a[4], height: a[5], ground: /Grass/.test(name), flat: name === 'Bush_Common' ? '#4b7f30' : name === 'Bush_Common_Flowers' ? null : null }) })) }));
+    this.accents = Object.entries(ACCENTS).map(([name, a], i) => ({ name, a, i, layer: this.add(new Layer(this.group, kit.get(name), { max: 1400, distance: a[2] * vd, shadow: WIDE.test(name) || /Plant_1_Big|Fern/.test(name), materials: mats({ wind: a[4], height: a[5], ground: /Grass/.test(name), flat: name === 'Bush_Common' ? '#4b7f30' : null }) })) }));
+    for (const a of this.accents) if (kit.has(`${a.name}__L1`)) a.far = this.add(new Layer(this.group, kit.get(`${a.name}__L1`), { max: 900, distance: a.layer.distance, shadow: false, materials: mats({ wind: a.a[4], height: a.a[5], ground: false, flat: a.name === 'Bush_Common' ? '#4b7f30' : null }) }));
     const blades = new THREE.Mesh(bladeClump()); this.bladeLayer = this.add(new Layer(this.group, blades, { max: Math.round(26000 * q), distance: 42 * Math.min(1.2, vd + 0.1), materials: () => (this.bladeMat = bladeMaterial()) }));
     this.bladeDensity = 8.4 * q;
   }
@@ -141,7 +144,7 @@ export class Vegetation {
     for (const l of this.layers) l.begin();
     const T = this.trees;
     for (const list of T.byModel.values()) for (const t of list) {
-      const d = Math.hypot(t.pos.x - p.x, t.pos.z - p.z); if (d > T.far) continue; sphere.center.copy(t.pos); sphere.center.y += t.r * 0.8; sphere.radius = t.r * 1.5 + (d < 40 ? 14 : 2); // near trees still cast shadows into view
+      const d = Math.hypot(t.pos.x - p.x, t.pos.z - p.z); if (d > T.far) continue; if (d < this.graphics.shadowRadius + 14) list.shadow.push(t.m, 0, t.c, 0); sphere.center.copy(t.pos); sphere.center.y += t.r * 0.8; sphere.radius = t.r * 1.5 + 2;
       if (!this.frustum.intersectsSphere(sphere)) continue; const i = d < T.near ? 0 : d < T.mid ? 1 : 2; if (!list.lods[i].push(t.m, 0, t.c, 0) && i < 2) list.lods[i + 1].push(t.m, 0, t.c, 0);
     }
     const R = Math.ceil(112 * this.graphics.viewDistance / CELL), cx = Math.floor(p.x / CELL), cz = Math.floor(p.z / CELL), order = [];
@@ -151,7 +154,7 @@ export class Vegetation {
       sphere.center.set(x, this.level.terrain.height(x, z) + 1, z); sphere.radius = CELL * 0.8 + 6; if (d > CELL * 1.5 && !this.frustum.intersectsSphere(sphere)) continue;
       const known = this.cells.has(i * 4096 + j); if (!known && made >= budget) { this.pending = true; continue; } if (!known) made++;
       const c = this.cell(i, j);
-      for (const a of this.accents) if (d < a.layer.distance + CELL * 0.6) { const l = c.get(a.i); if (l) for (let k = 0; k < l.n; k++) if (!a.layer.push(l.m, k * 16, l.c, k * 3)) break; }
+      for (const a of this.accents) if (d < a.layer.distance + CELL * 0.6) { const l = c.get(a.i), to = a.far && d > 20 ? a.far : a.layer; if (l) for (let k = 0; k < l.n; k++) if (!to.push(l.m, k * 16, l.c, k * 3)) break; }
       if (d < this.bladeLayer.distance + CELL * 0.5) { const l = c.get('b'); if (l) { const keep = d < 20 ? 1 : d < 32 ? 0.65 : 0.4, n = Math.floor(l.n * keep); for (let k = 0; k < n; k++) if (!this.bladeLayer.push(l.m, k * 16, l.c, k * 3)) break; } }
     }
     for (const l of this.layers) l.end();

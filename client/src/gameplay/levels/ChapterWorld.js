@@ -43,7 +43,7 @@ export class ChapterWorld {
   }
   caveAt(p) { const c = this.level.json.cave; if (!c) return 0; const inside = Math.min(p.z - c[0], c[1] - p.z); return THREE.MathUtils.clamp(inside / 7, 0, 1) * (p.y < c[2] ? 1 : 0); }
   update(dt, camera, focus, ctx) {
-    this.atmosphere.update(dt, focus, this.caveAt(focus)); this.rain.visible = env.wet.value > 0.02; this.water.update(ctx.states, ctx.tick); if (ctx.states) this.entities.update(dt, ctx); this.vegetation.update(camera); this.bursts.update(dt); this.lights.update(dt, focus); const done = ctx.states?.get('complete')?.on ?? false;
+    this.atmosphere.update(dt, focus, this.caveAt(focus)); this.rain.visible = env.wet.value > 0.02; this.water.update(ctx.states, ctx.tick); if (ctx.states) this.entities.update(dt, { ...ctx, eye: camera.position }); this.vegetation.update(camera); this.bursts.update(dt); this.lights.update(dt, focus); const done = ctx.states?.get('complete')?.on ?? false;
     if (this.heart) { const h = this.heart; h.k += ((done ? 1 : 0) - h.k) * (1 - Math.exp(-dt * 0.5)); h.light.intensity = h.k * 240; h.petals.userData.amount.value = h.k; h.petals.visible = h.k > 0.02; env.restore.value = h.k; }
   }
   dispose() { this.vegetation?.dispose(); this.water?.dispose(); this.terrain?.dispose(); this.entities?.dispose(); this.atmosphere?.dispose(); this.scene.traverse((o) => { if (o.isInstancedMesh) o.dispose(); }); this.scene.clear(); }
