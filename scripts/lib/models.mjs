@@ -8,7 +8,7 @@ export async function createIO() {
   return new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
 }
 
-const ATTR_SIZE = { POSITION: 3, NORMAL: 3, TEXCOORD_0: 2, COLOR_0: 4, TANGENT: 4, JOINTS_0: 4, WEIGHTS_0: 4 };
+const ATTR_SIZE = { POSITION: 3, NORMAL: 3, TEXCOORD_0: 2, TEXCOORD_1: 2, COLOR_0: 4, TANGENT: 4, JOINTS_0: 4, WEIGHTS_0: 4 };
 
 /** Read a primitive into plain arrays with its node's world transform baked in. */
 export function readPrimitive(prim, keep = ['POSITION', 'NORMAL', 'TEXCOORD_0'], matrix = null) {

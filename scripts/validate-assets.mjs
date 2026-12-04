@@ -20,8 +20,8 @@ if (!process.argv.includes('--quick')) {
   const io = await makeIO(), names = {};
   for (const [kit, file] of Object.entries({ nature: 'vegetation/nature.glb', ruins: 'environments/ruins.glb', props: 'props/props.glb' })) { const d = await io.read(path.join(PUBLIC, file)); names[kit] = new Set(d.getRoot().listNodes().map((n) => n.getName())); }
   const level = await readJson(path.join(ROOT, 'shared/level-data/forgotten-forest.v1.json')); for (const s of level.statics) if (!names[s.kit ?? 'nature'].has(s.model)) bad(`level uses ${s.model}, which is not in the ${s.kit ?? 'nature'} kit`);
-  for (const c of ['luna', 'sol']) { const d = describe(await io.read(path.join(PUBLIC, `characters/${c}/${c}.glb`))); if (d.joints !== 65) bad(`${c} has ${d.joints} joints, expected 65`); if (d.size[1] < 1.6 || d.size[1] > 2) bad(`${c} is ${d.size[1]} m tall`); }
-  const clips = new Set(describe(await io.read(path.join(PUBLIC, 'animations/animations.glb'))).clips); for (const c of ['idle', 'walk', 'run', 'sprint', 'jumpStart', 'jumpLoop', 'fall', 'land', 'swim', 'swimIdle', 'carry', 'cast', 'interact', 'pickup', 'dance', 'sit', 'yes']) if (!clips.has(c)) bad(`animation ${c} is missing`);
+  for (const c of ['luna', 'sol']) { const d = describe(await io.read(path.join(PUBLIC, `characters/${c}/${c}.glb`))); if (d.joints < 27) bad(`${c} has ${d.joints} joints, expected the 23 shared ones plus cape and hair`); if (d.size[1] < 2 || d.size[1] > 2.8) bad(`${c} is ${d.size[1]} units tall`); }
+  const clips = new Set(describe(await io.read(path.join(PUBLIC, 'animations/animations.glb'))).clips); for (const c of ['idle', 'walk', 'run', 'sprint', 'jumpStart', 'jumpLoop', 'land', 'swim', 'swimIdle', 'climb', 'wade', 'holding', 'spell', 'interact', 'pickup', 'wave', 'cheer', 'highfive', 'offer', 'dance', 'sitDown', 'sit', 'idleLook']) if (!clips.has(c)) bad(`animation ${c} is missing`);
 }
 if (problems.length) { console.error(`${problems.length} asset problem(s):\n- ${problems.join('\n- ')}`); process.exit(1); }
 console.log(`assets valid: ${manifest.assets.length} files`);

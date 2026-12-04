@@ -22,8 +22,8 @@ export async function toKTX2(image, { size, normal = false, uastc = false, srgb 
   });
 }
 
-async function optimizeGlb(name, dest, { size, sizes = {} }) {
-  const input = path.join(PREP, `${name}.glb`), output = path.join(PUBLIC, dest), key = await hashFile(input) + self + JSON.stringify({ size, sizes: Object.entries(sizes).map(String) });
+async function optimizeGlb(name, dest, { size, sizes = {}, keepAttributes = false }) {
+  const input = path.join(PREP, `${name}.glb`), output = path.join(PUBLIC, dest), key = await hashFile(input) + self + JSON.stringify({ size, ...(keepAttributes && { keepAttributes }), sizes: Object.entries(sizes).map(String) });
   if (stamps[dest] === key && await fs.access(output).then(() => 1, () => 0)) return console.log(`= ${dest}`);
   const doc = await io.read(input);
   for (const t of doc.getRoot().listTextures()) {
@@ -32,7 +32,7 @@ async function optimizeGlb(name, dest, { size, sizes = {} }) {
     t.setImage(await toKTX2(t.getImage(), { size: limit, normal, srgb: color })).setMimeType('image/ktx2').setURI('');
   }
   if (doc.getRoot().listTextures().length) doc.createExtension(KHRTextureBasisu).setRequired(true);
-  await doc.transform(dedup(), prune({ keepLeaves: true }), meshopt({ encoder: MeshoptEncoder, level: 'medium', quantizePosition: 14, quantizeNormal: 10, quantizeTexcoord: 12 }));
+  await doc.transform(dedup(), prune({ keepLeaves: true, keepAttributes }), meshopt({ encoder: MeshoptEncoder, level: 'medium', quantizePosition: 14, quantizeNormal: 10, quantizeTexcoord: 12 }));
   await fs.mkdir(path.dirname(output), { recursive: true });
   await io.write(output, doc);
   stamps[dest] = key; await writeJson(STAMP, stamps);
@@ -64,8 +64,8 @@ async function terrainLayer(asset, dest, { contrast = 1, blur = 0, normal = true
 await optimizeGlb('nature', 'vegetation/nature.glb', { size: 1024, sizes: { 'Leaves_(Normal|Twisted)|Leaf_Pine': 512, Grass: 256 } });
 await optimizeGlb('ruins', 'environments/ruins.glb', { size: 1024 });
 await optimizeGlb('props', 'props/props.glb', { size: 1024 });
-await optimizeGlb('luna', 'characters/luna/luna.glb', { size: 2048, sizes: { 'Regular|Eye|ORM|Rough': 512, Hair: 1024 } });
-await optimizeGlb('sol', 'characters/sol/sol.glb', { size: 2048, sizes: { 'Regular|Eye|ORM|Rough|T_Ranger': 512, Hair: 1024 } });
+await optimizeGlb('luna', 'characters/luna/luna.glb', { size: 1024, keepAttributes: true });
+await optimizeGlb('sol', 'characters/sol/sol.glb', { size: 1024, keepAttributes: true });
 await optimizeGlb('animations', 'animations/animations.glb', { size: 1 });
 
 await terrainLayer('leafy_grass', 'ground/grass', { contrast: 0.55, blur: 3 });

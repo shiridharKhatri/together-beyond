@@ -101,6 +101,11 @@ export class PhysicsWorld {
     const hit = this.world.castRayAndGetNormal(this.ray, max, true, undefined, PLAYER_GROUPS);
     return hit ? { info: this.info.get(hit.collider.handle), distance: hit.timeOfImpact, up: hit.normal.y, nx: hit.normal.x, nz: hit.normal.z } : null;
   }
+  /** How far a character's capsule centred at (x, y, z) can drop before touching something. */
+  clearBelow(collider, x, y, z, max) {
+    const hit = this.world.castShape({ x, y, z }, { x: 0, y: 0, z: 0, w: 1 }, { x: 0, y: -1, z: 0 }, collider.shape, 0, max, true, undefined, PLAYER_GROUPS);
+    return hit ? hit.time_of_impact ?? hit.timeOfImpact : max;
+  }
   /** Distance to the first obstacle along a ray, or max. Used by the camera and ability line checks. */
   probe(from, dir, max, radius = 0.2) {
     const hit = this.world.castShape({ x: from[0], y: from[1], z: from[2] }, { x: 0, y: 0, z: 0, w: 1 }, { x: dir[0], y: dir[1], z: dir[2] }, this.ball ??= new RAPIER.Ball(radius), 0, max, true, undefined, VIEW_GROUPS);

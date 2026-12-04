@@ -12,6 +12,27 @@ Last updated 4 December 2026. Chapter 1 is playable from beginning to ending by 
 - WebGPU and WebGL 2 renderers, four presets, dynamic resolution, graphics, sound, key binding and comfort settings
 - Level editor (`/?editor`) and asset gallery (`/?gallery`) in development
 
+## Third pass: characters, animation and movement (4 December 2026, Claude)
+
+**Characters.** Luna and Sol are new, built by `scripts/lib/travellers.mjs` from KayKit Adventurers parts (CC0): recoloured, painted faces and beard removed, narrower hat, cape emblems, and extra bones for cape, hair, hat and leaves. Each is two draw calls and about 0.17 MB; the old ones were 8.3 MB.
+
+**Faces.** Eyes, brows, mouth and cheeks are drawn by one shader on patches that follow the head. Nine moods, blinking, small eye movements, and looking at the partner, a spell's target or the lobby camera.
+
+**Animation.** `AnimationMixer` was replaced. Gaits blend by speed on a shared stride phase, transitions are inertial, and gestures play on the upper body while walking. Feet are pinned to where they land, follow slopes and steps, and the hips drop so the lower leg can reach. Clips move only the hips, so there is no root motion to drift. Swimming, climbing, wading, dancing, the high five and the spell are authored in `scripts/lib/author-clips.mjs`, because no pack has them for this skeleton. In a high five the two face each other and their hands meet.
+
+**Cloth and hair.** Damped springs with body colliders, in the manner of VRM spring bones, stable from 30 to 120 FPS.
+
+| Movement fault, measured | Cause | Now |
+|---|---|---|
+| Stairs doubled your speed (8.5 to 12 m/s at a 5.4 m/s run) | Each step teleported the player 0.46 m forward | Capsule sweeps up, across and down by one tick's travel. Speed stays constant, and the view glides over edges |
+| Walking from flat ground onto a 30 degree ramp could stop you dead | Slope sliding was read as a wall hit, every tick | Only walls take speed away, and travel follows the slope. Everything up to 41 degrees tested works; 54 does not |
+| Ponds could not be left without jumping | Banks are 54 degrees | Swimming against a bank with flat ground in reach hauls you out. Hazard rivers are excluded |
+| Reaching a high ledge in mid-air teleported up to 0.8 m | Same step code | A held jump gets a boost over the lip |
+
+Also new: sprint builds up, hills cost a little speed, and a held jump hangs briefly at the top. Reference reading: Rapier's character controller guide for offset, autostep and snapping. ecctrl and three-vrm informed the approach, but no code from them is used.
+
+Considered and not used: Gobkit (CC0, blocky, 7 clips), the Quaternius platformer character (a mascot), Quaternius Fantasy Races (not CC0), kenney.nl (refuses scripts), Mixamo and Sketchfab (need an account).
+
 ## Second pass: audit fixes (4 December 2026, GPT-6.2 Astra, then Claude)
 
 | Reported | Cause | Now |
@@ -31,11 +52,21 @@ Last updated 4 December 2026. Chapter 1 is playable from beginning to ending by 
 
 | Suite | Result |
 |---|---|
-| `npm test` | 76 of 76 passed |
-| `npm run test:e2e` | 8 of 8 passed in 5.5 minutes, two separate browser processes, including the full chapter. Run before a final ambient-light adjustment, after which the unit and menu tests were repeated |
+| `npm test` | 87 of 87 passed. New: foot sliding, pose jumps, slopes, cape and grip on the shipped models; stairs, ramps, ledges and leaving water |
+| `npm run test:e2e` | 8 of 8 passed in 5.8 minutes, two separate browser processes, including the full chapter |
 | `npm run build` | Succeeds; assets validated first |
 
 ## Performance measured
+
+**Third pass, new characters against the previous build.** Lobby with both characters on screen, 1920 × 1080, builds taking turns while other applications were using the GPU, so compare the columns and not the absolute numbers:
+
+| Preset | Before | Now | Draw calls | Character and game code per frame |
+|---|---|---|---|---|
+| High | 13.3 ms | 13.0 ms | 417 to 398 | 0.19 to 0.20 ms |
+| Ultra | 24.9 ms | 25.3 ms | 441 to 422 | 0.20 to 0.24 ms |
+
+In a live two-browser game on Ultra at 1600 × 900, on the same busy machine: 57 FPS, p95 16.8 ms. The quiet-machine figures below are from the second pass and were not repeated.
+
 
 Apple M4, 16 GB, headless Chromium, frame limit removed, 1920 × 1080 internal, WebGPU, seven fixed viewpoints, one client, no characters. All three builds measured back to back with the machine otherwise quiet.
 
@@ -56,18 +87,18 @@ Tools: `benchmark.mjs` (uncapped frame times), `profile.mjs --ablate --cpu` (wha
 
 ## Assets
 
-78 shipped files, 62 MB, all CC0 except the Apache-2.0 texture transcoder. Details in `ASSET_MANIFEST.json`.
+78 shipped files, 44 MB, all CC0 except the Apache-2.0 texture transcoder. Details in `ASSET_MANIFEST.json`.
 
 Differences from the brief:
 
-- **Characters are from Quaternius, not KayKit.** The Quaternius outfits, base bodies, hair and animation library share one skeleton and match the forest kit. Luna and Sol are assembled and recoloured from them.
+- **Some motion is authored in code,** see the third pass. There is no pulling animation, and nothing in the chapter is pulled.
 - **Kenney sounds come from his OpenGameArt uploads.** kenney.nl answers scripts with 403, including for `robots.txt`, so the pipeline does not use it.
-- **Climbing, waving and high fives are procedural,** layered on existing clips, because the free packs have no such clips. There is no pulling animation, and nothing in the chapter is pulled.
 - Puzzle mechanisms, crystals, giant mushrooms, vines and block masonry are modelled in code with downloaded textures.
 
 ## Known problems and gaps
 
 - **No two people have played it yet.** Scripted players take about four minutes because they never explore, talk or fail. The 15 to 30 minute target is an estimate, and puzzle clarity needs real players.
+- Characters have fists without fingers, and the two players can overlap when standing in the same spot; they do not push each other.
 - Sound levels and mix were checked by file (all 57 decode and are audible), not by ear.
 - Controller support follows the standard mapping but was not tried on a physical controller.
 - Not played through in real Safari or Firefox, or between two networks.

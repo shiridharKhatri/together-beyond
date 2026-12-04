@@ -5,6 +5,7 @@ const quaternius = (slug, name, extract) => ({
   author: 'Quaternius', license: 'CC0-1.0', attribution: 'Not required (credited anyway)',
   source: `https://quaternius.itch.io/${slug}`, uploadMatch: /\[Standard\]\.zip$/, maxBytes: 400e6, extract,
 });
+const kaykit = (slug, name) => ({ id: `kaykit-${slug}`, provider: 'itch', user: 'kaylousberg', slug, name, author: 'Kay Lousberg', license: 'CC0-1.0', attribution: 'Not required (credited anyway)', source: `https://kaylousberg.itch.io/${slug}`, uploadMatch: /^Free/, maxBytes: 100e6 });
 const polyTexture = (asset, res = '1k') => ({
   id: `polyhaven-${asset}`, provider: 'polyhaven', kind: 'texture', asset, res, name: asset,
   author: 'Poly Haven', license: 'CC0-1.0', attribution: 'Not required (credited anyway)',
@@ -18,12 +19,11 @@ const oga = (slug, author, file, extract) => ({
 
 export const SOURCES = [
   quaternius('stylized-nature-megakit', 'Stylized Nature MegaKit'),
-  quaternius('modular-character-outfits-fantasy', 'Modular Character Outfits - Fantasy'),
-  quaternius('universal-base-characters', 'Universal Base Characters'),
-  quaternius('universal-animation-library', 'Universal Animation Library'),
-  quaternius('universal-animation-library-2', 'Universal Animation Library 2'),
   quaternius('medieval-village-megakit', 'Medieval Village MegaKit'),
   quaternius('fantasy-props-megakit', 'Fantasy Props MegaKit'),
+
+  kaykit('kaykit-adventurers', 'KayKit Adventurers 2.0'),
+  kaykit('kaykit-character-animations', 'KayKit Character Animations'),
 
   { id: 'polyhaven-hdri-sky', provider: 'polyhaven', kind: 'hdri', asset: 'qwantani_morning_puresky', res: '1k',
     name: 'Qwantani Morning (Pure Sky)', author: 'Poly Haven', license: 'CC0-1.0', attribution: 'Not required (credited anyway)',

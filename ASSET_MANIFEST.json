@@ -4,52 +4,48 @@
     {
       "id": "animations-animations",
       "name": "Character animations",
-      "author": "Quaternius",
+      "author": "Kay Lousberg",
       "sourceUrl": [
-        "https://quaternius.itch.io/universal-animation-library",
-        "https://quaternius.itch.io/universal-animation-library-2"
+        "https://kaylousberg.itch.io/kaykit-character-animations"
       ],
       "downloadUrl": [
-        "https://quaternius.itch.io/universal-animation-library (upload 17958403: Universal Animation Library[Standard].zip)",
-        "https://quaternius.itch.io/universal-animation-library-2 (upload 17958478: Universal Animation Library 2[Standard].zip)"
+        "https://kaylousberg.itch.io/kaykit-character-animations (upload 15799903: Free 1.1)"
       ],
       "license": "CC0-1.0",
       "attribution": "Not required (credited anyway)",
       "localPath": "client/public/assets/animations/animations.glb",
       "format": "glb",
-      "size": 1381572,
-      "sha256": "905992a522076af2bb600b080238c3a14261dbbc13df03857309cd2ab0bad86a",
+      "size": 465580,
+      "sha256": "fa992833f136cba36c6366e2343ed37d604344d07d478432be3567912fc283dc",
       "triangles": 0,
       "textures": [],
       "animations": [
-        "crouch",
-        "dance",
-        "kneel",
+        "flinch",
         "idle",
-        "talk",
+        "idleLook",
         "interact",
-        "run",
-        "land",
-        "jumpLoop",
-        "jumpStart",
         "pickup",
-        "push",
-        "sitEnter",
-        "sit",
-        "channel",
-        "cast",
+        "jumpLoop",
+        "land",
+        "jumpStart",
+        "run",
         "sprint",
+        "walk",
+        "cheer",
+        "wake",
+        "sitDown",
+        "sit",
+        "sitUp",
+        "wave",
+        "holding",
         "swim",
         "swimIdle",
-        "walk",
-        "climbUp",
-        "plant",
-        "call",
-        "wake",
-        "fall",
-        "throw",
-        "carry",
-        "yes"
+        "climb",
+        "wade",
+        "dance",
+        "highfive",
+        "spell",
+        "offer"
       ],
       "optimization": "Meshopt geometry, KTX2/Basis textures, deduplicated materials, generated LODs"
     },
@@ -1253,105 +1249,26 @@
     {
       "id": "characters-luna-luna",
       "name": "Luna",
-      "author": "Quaternius",
+      "author": "Kay Lousberg",
       "sourceUrl": [
-        "https://quaternius.itch.io/modular-character-outfits-fantasy",
-        "https://quaternius.itch.io/universal-base-characters"
+        "https://kaylousberg.itch.io/kaykit-adventurers"
       ],
       "downloadUrl": [
-        "https://quaternius.itch.io/modular-character-outfits-fantasy (upload 16289385: Modular Character Outfits - Fantasy[Standard].zip)",
-        "https://quaternius.itch.io/universal-base-characters (upload 15861669: Universal Base Characters[Standard].zip)"
+        "https://kaylousberg.itch.io/kaykit-adventurers (upload 15363167: Free 2.0)"
       ],
       "license": "CC0-1.0",
       "attribution": "Not required (credited anyway)",
       "localPath": "client/public/assets/characters/luna/luna.glb",
       "format": "glb",
-      "size": 8316900,
-      "sha256": "3130e3311355f98f609c3685efd8d19878c0559b8cdbfc1c4f3f236cc786bce6",
-      "triangles": 17176,
+      "size": 165128,
+      "sha256": "194179ceadb233457411480bfb340a3bdc6882cd6d306ef268caef7182618b0f",
+      "triangles": 9955,
       "textures": [
         {
-          "name": "T_Ranger_Normal",
-          "size": [
-            2048,
-            2048
-          ]
-        },
-        {
-          "name": "T_Ranger_BaseColor",
-          "size": [
-            2048,
-            2048
-          ]
-        },
-        {
-          "name": "T_Ranger_ORM",
-          "size": [
-            512,
-            512
-          ]
-        },
-        {
-          "name": "T_Regular_Female_Normal",
-          "size": [
-            512,
-            512
-          ]
-        },
-        {
-          "name": "T_Regular_Female_Dark_BaseColor",
-          "size": [
-            512,
-            512
-          ]
-        },
-        {
-          "name": "T_Regular_Female_Roughness",
-          "size": [
-            512,
-            512
-          ]
-        },
-        {
-          "name": "T_Hair_2_BaseColor",
+          "name": "mage_texture",
           "size": [
             1024,
             1024
-          ]
-        },
-        {
-          "name": "T_Hair_2_Normal",
-          "size": [
-            1024,
-            1024
-          ]
-        },
-        {
-          "name": "T_Eye_Brown",
-          "size": [
-            256,
-            256
-          ]
-        },
-        {
-          "name": "T_Eye_Normal.png",
-          "size": [
-            256,
-            256
-          ]
-        },
-        {
-          "name": "T_Superhero_Female_Dark_BaseColor",
-          "size": [
-            2048,
-            2048
-          ]
-        },
-        {
-          "name": "T_Superhero_Female_Normal",
-          "size": [
-            2048,
-            2048
           ]
         }
       ],
@@ -1361,126 +1278,26 @@
     {
       "id": "characters-sol-sol",
       "name": "Sol",
-      "author": "Quaternius",
+      "author": "Kay Lousberg",
       "sourceUrl": [
-        "https://quaternius.itch.io/modular-character-outfits-fantasy",
-        "https://quaternius.itch.io/universal-base-characters"
+        "https://kaylousberg.itch.io/kaykit-adventurers"
       ],
       "downloadUrl": [
-        "https://quaternius.itch.io/modular-character-outfits-fantasy (upload 16289385: Modular Character Outfits - Fantasy[Standard].zip)",
-        "https://quaternius.itch.io/universal-base-characters (upload 15861669: Universal Base Characters[Standard].zip)"
+        "https://kaylousberg.itch.io/kaykit-adventurers (upload 15363167: Free 2.0)"
       ],
       "license": "CC0-1.0",
       "attribution": "Not required (credited anyway)",
       "localPath": "client/public/assets/characters/sol/sol.glb",
       "format": "glb",
-      "size": 8487380,
-      "sha256": "2abf3faf50f9d62a5a2ef2e939d1b84a0fc63e4ba65dfd3317612b85200c7f29",
-      "triangles": 12002,
+      "size": 176544,
+      "sha256": "f6499f3f0026e9cb64eeccf56312d10da82eaeb2df9c0779a9bcd5612c4690ef",
+      "triangles": 11001,
       "textures": [
         {
-          "name": "T_Peasant_Normal",
-          "size": [
-            2048,
-            2048
-          ]
-        },
-        {
-          "name": "T_Peasant_BaseColor",
-          "size": [
-            2048,
-            2048
-          ]
-        },
-        {
-          "name": "T_Peasant_ORM",
-          "size": [
-            512,
-            512
-          ]
-        },
-        {
-          "name": "T_Regular_Male_Normal",
-          "size": [
-            512,
-            512
-          ]
-        },
-        {
-          "name": "T_Regular_Male_Dark_BaseColor",
-          "size": [
-            512,
-            512
-          ]
-        },
-        {
-          "name": "T_Regular_Male_Roughness",
-          "size": [
-            512,
-            512
-          ]
-        },
-        {
-          "name": "T_Hair_1_BaseColor",
+          "name": "ranger_texture",
           "size": [
             1024,
             1024
-          ]
-        },
-        {
-          "name": "T_Hair_1_Normal.png",
-          "size": [
-            1024,
-            1024
-          ]
-        },
-        {
-          "name": "T_Eye_Brown",
-          "size": [
-            256,
-            256
-          ]
-        },
-        {
-          "name": "T_Eye_Normal.png",
-          "size": [
-            256,
-            256
-          ]
-        },
-        {
-          "name": "T_Superhero_Male_Dark",
-          "size": [
-            2048,
-            2048
-          ]
-        },
-        {
-          "name": "T_Superhero_Male_Normal",
-          "size": [
-            2048,
-            2048
-          ]
-        },
-        {
-          "name": "T_Ranger_BaseColor",
-          "size": [
-            512,
-            512
-          ]
-        },
-        {
-          "name": "T_Ranger_Normal",
-          "size": [
-            512,
-            512
-          ]
-        },
-        {
-          "name": "T_Ranger_ORM",
-          "size": [
-            512,
-            512
           ]
         }
       ],

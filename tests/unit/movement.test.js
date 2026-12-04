@@ -11,7 +11,7 @@ let t = 1000; const run = (s, n, input = {}, each) => { for (let i = 0; i < n; i
 
 describe('movement', () => {
   it('accelerates smoothly to run speed and stops without sliding on', () => { const s = place(-14, 196); run(s, 3, { mz: -1 }); const early = Math.hypot(s.vx, s.vz); run(s, 30, { mz: -1 }); expect(early).toBeGreaterThan(0.5); expect(early).toBeLessThan(MOVE.run * 0.75); expect(Math.hypot(s.vx, s.vz)).toBeCloseTo(MOVE.run, 1); const z = s.z; run(s, 20); expect(Math.hypot(s.vx, s.vz)).toBeLessThan(0.01); expect(z - s.z).toBeLessThan(0.5); });
-  it('is no faster diagonally, and sprint is faster than run', () => { const a = place(-14, 196), b = place(-14, 196), c = place(-14, 196); run(a, 40, { mz: -1 }); run(b, 40, { mx: 1, mz: -1 }); run(c, 40, { mz: -1, buttons: BTN.SPRINT }); expect(Math.hypot(b.vx, b.vz)).toBeLessThanOrEqual(MOVE.run + 0.01); expect(Math.hypot(c.vx, c.vz)).toBeCloseTo(MOVE.sprint, 1); expect(Math.hypot(a.vx, a.vz)).toBeCloseTo(MOVE.run, 1); });
+  it('is no faster diagonally, and sprint is faster than run', () => { const a = place(-14, 196), b = place(-14, 196), c = place(-14, 196); run(a, 40, { mz: -1 }); run(b, 40, { mx: 1, mz: -1 }); run(c, 40, { mz: -1, buttons: BTN.SPRINT }); expect(Math.hypot(b.vx, b.vz)).toBeLessThanOrEqual(MOVE.run + 0.01); expect(Math.hypot(c.vx, c.vz)).toBeGreaterThan(MOVE.sprint * 0.95); expect(Math.hypot(c.vx, c.vz)).toBeLessThan(MOVE.sprint * 1.06); expect(Math.hypot(a.vx, a.vz)).toBeCloseTo(MOVE.run, 1); });
   it('jumps high enough for authored ledges and returns to the same ground', () => { const s = place(-14, 196), y0 = s.y; let top = y0; run(s, 90, (i) => ({ buttons: i < 30 ? BTN.JUMP : 0 }), (q) => { top = Math.max(top, q.y); }); expect(top - y0).toBeGreaterThan(1.5); expect(top - y0).toBeLessThan(2); expect(s.y).toBeCloseTo(y0, 1); });
   it('a tapped jump is lower than a held one', () => { const apex = (hold) => { const s = place(-14, 196), y0 = s.y; let top = y0; run(s, 80, (i) => ({ buttons: i < hold ? BTN.JUMP : 0 }), (q) => { top = Math.max(top, q.y); }); return top - y0; }; expect(apex(2)).toBeLessThan(apex(30) - 0.15); });
   it('buffers a jump pressed just before landing', () => { const s = place(-14, 196); run(s, 4, { buttons: BTN.JUMP }); let landed = 0; for (let i = 0; i < 90 && !landed; i++) { run(s, 1, { buttons: s.vy < 0 && s.y - level.terrain.height(s.x, s.z) < 0.35 ? BTN.JUMP : 0 }); if (s.jumped && i > 10) landed = i; } expect(landed).toBeGreaterThan(0); });
@@ -20,6 +20,7 @@ describe('movement', () => {
   it('cannot walk out of the valley', () => { for (const [x, z] of [[-14, 190], [10, 130], [14, 110], [-6, 15], [6, -30], [-10, -95], [0, -170]]) for (const d of [-1, 1]) { const s = place(x, z); run(s, 60 * 12, (i) => ({ mx: d, buttons: i % 40 < 10 ? BTN.JUMP | BTN.SPRINT : BTN.SPRINT })); const e = level.terrain.valley(s.z); expect(Math.abs(s.x - e.x), `from ${x},${z} heading ${d}`).toBeLessThan(e.w + 1.6); } });
   it('cannot squeeze past a closed gate along the valley edge', () => { for (const [z, floor] of [[148, 5.2], [98, 6.4], [-50, 20]]) for (const side of [-1, 1]) { const v = level.terrain.valley(z + 3), s = place(v.x + side * (v.w - 1), z + 3, floor + 1); run(s, 60 * 14, (i) => ({ mx: side * (i % 120 < 60 ? 0.9 : 0.1), mz: -1, buttons: i % 45 < 14 ? BTN.JUMP | BTN.SPRINT : BTN.SPRINT })); expect(s.z, `gate z=${z} side ${side}`).toBeGreaterThan(z - 0.2); } });
   it('swims in deep water, floats at the surface and can climb back out', () => { const s = place(13, 132, 5.4); run(s, 160); expect(s.mode).toBe(MODE.SWIM); expect(s.y).toBeGreaterThan(3.4); expect(s.y).toBeLessThan(4.3); run(s, 60 * 6, (i) => ({ mx: -1, buttons: i % 60 < 8 ? BTN.JUMP : 0 })); expect(s.mode).toBe(MODE.WALK); expect(s.grounded || s.y > 4.8).toBe(true); });
+  it('swimming against an ordinary bank hauls you out without pressing jump', () => { let out = 0; for (let k = 0; k < 24; k++) { const a = k / 24 * Math.PI * 2, s = createCharacterState([13, 4, 130]); for (let i = 0; i < 600; i++) { run(s, 1, { mx: Math.cos(a), mz: Math.sin(a) }); if (s.grounded && s.y > 4.95 && s.mode === MODE.WALK) { out++; break; } } } expect(out).toBeGreaterThanOrEqual(18); }); // the rest face a cliff or a boulder
   it('is independent of how steps are grouped (fixed timestep)', () => { const a = place(-14, 196), b = structuredClone(a), t0 = t; run(a, 60, { mx: 0.3, mz: -1 }); t = t0; for (let i = 0; i < 12; i++) run(b, 5, { mx: 0.3, mz: -1 }); expect([b.x, b.y, b.z]).toEqual([a.x, a.y, a.z]); });
 });
 
@@ -65,4 +66,27 @@ it('cliffs cannot be climbed by jumping, anywhere in the valley', () => {
     const x = v.x + side * (v.w - 2.5), s = createCharacterState([x, T.height(x, z) + 0.1, z]); let top = -99;
     run(s, 420, (i) => ({ mx: side, mz: Math.sin(i / 60) * 0.5, buttons: (i % 34 < 20 ? BTN.JUMP : 0) | BTN.SPRINT }), (q) => { if (q.mode === MODE.WALK) top = Math.max(top, q.y - Math.max(T.valley(q.z).y, T.valley(q.z - 2).y, T.valley(q.z + 2).y)); }); if (top > 4.4) high.push([z, side, +top.toFixed(1)]);
   } expect(high).toEqual([]);
+});
+
+describe('steps and slopes', () => {
+  let one, body, cx, top = 60; const floor = () => { top += 40; one.sim.world.box([cx, top - 1, 0], [60, 1, 60], 0, { surface: 'stone' }); return top; };
+  const stairs = (h, d, n) => { const y = floor(); for (let i = 0; i < n; i++) one.sim.world.box([cx, y + h * (i + 1) / 2, -(3 + d * i + d / 2)], [4, h * (i + 1) / 2, d / 2], 0, { surface: 'stone' }); one.sim.world.box([cx, y + h * n / 2, -(3 + d * n + 6)], [4, h * n / 2, 6], 0, { surface: 'stone' }); return y; };
+  const ramp = (deg) => { const y = floor(), a = deg * Math.PI / 180, L = 10; one.sim.world.box([cx, y + Math.sin(a) * L / 2 - Math.cos(a) * 0.5, -3 - Math.cos(a) * L / 2 - Math.sin(a) * 0.5], [4, 0.5, L / 2], 0, { surface: 'stone' }).setRotation({ x: Math.sin(a / 2), y: 0, z: 0, w: Math.cos(a / 2) }); return y; };
+  const walk = (y, buttons = 0, n = 100) => { one.sim.world.dirty = true; const s = createCharacterState([cx, y + 0.05, 0]), log = []; for (let i = 0; i < n; i++) { stepCharacter(one.sim.world, body, s, { mx: 0, mz: -1, buttons }, ++t); log.push({ ...s }); } return log; };
+  beforeAll(async () => { one = await createSession(); body = one.sim.world.createCharacter(); cx = one.level.terrain.valley(-5).x; });
+
+  it('stairs are climbed at walking pace: no speed boost, no stall, no jump in height', () => {
+    for (const [h, d, n] of [[0.15, 0.35, 10], [0.25, 0.4, 8], [0.35, 0.5, 6]]) for (const [buttons, speed] of [[0, MOVE.run], [BTN.SPRINT, MOVE.sprint]]) {
+      const y = stairs(h, d, n), log = walk(y, buttons), on = log.filter((s) => s.z < -2.8 && s.z > -3 - d * n), name = `${h} m steps at ${speed}`; expect(log.at(-1).y - y, name).toBeCloseTo(h * n, 1);
+      on.forEach((s, i) => { if (!i) return; const v = (on[i - 1].z - s.z) * 60; expect(v, name).toBeLessThan(speed * 1.08); expect(v, name).toBeGreaterThan(speed * 0.7); expect(s.y - on[i - 1].y, name).toBeLessThan(h * 0.8); expect(s.grounded, name).toBe(true); });
+    }
+  });
+  it('anything up to the slope limit can be walked onto from flat ground, and anything steeper cannot', () => {
+    for (const deg of [10, 20, 30, 41]) { const log = walk(ramp(deg)), end = log[70]; expect(end.z, `${deg} degrees`).toBeLessThan(-3.9); expect(log.slice(20, 80).every((s) => s.grounded), `${deg} degrees`).toBe(true); }
+    for (const deg of [54, 65]) { const y = ramp(deg); expect(walk(y).at(-1).y - y, `${deg} degrees`).toBeLessThan(0.3); }
+  });
+  it('a ledge too high to step on stops you, but a held jump gets you over its lip without a teleport', () => {
+    const y = floor(), h = 2; one.sim.world.box([cx, y + h / 2, -8], [4, h / 2, 5], 0, { surface: 'stone' }); expect(walk(y).at(-1).y - y).toBeLessThan(0.1);
+    one.sim.world.dirty = true; const s = createCharacterState([cx, y + 0.05, 0]); let last = s.y, worst = 0; for (let i = 0; i < 120; i++) { stepCharacter(one.sim.world, body, s, { mx: 0, mz: -1, buttons: i > 12 && i < 60 ? BTN.JUMP : 0 }, ++t); worst = Math.max(worst, s.y - last); last = s.y; } expect(s.y - y).toBeCloseTo(h, 1); expect(worst).toBeLessThan(0.3);
+  });
 });

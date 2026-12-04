@@ -11,7 +11,7 @@ export const MODE = { WALK: 0, CLIMB: 1, SWIM: 2 };
 export const MOVE = {
   radius: 0.32, height: 1.74, offset: 0.02,
   walk: 2.4, run: 5.4, sprint: 7.8, swim: 3.4, climb: 2.4, carry: 3.6,
-  accelGround: 46, decelGround: 52, accelAir: 20, decelAir: 4,
+  accelGround: 46, accelSprint: 13, decelGround: 52, accelAir: 22, decelAir: 4,
   gravity: 24, fallGravity: 30, terminal: 32, jump: 9.2, jumpCut: 0.5,
   coyoteTicks: 8, jumpBufferTicks: 8,
   maxSlope: 48, stepHeight: 0.38, snap: 0.32,

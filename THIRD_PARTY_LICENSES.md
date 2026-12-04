@@ -9,12 +9,13 @@ All game assets below are dedicated to the public domain under [CC0 1.0](https:/
 ### Quaternius
 
 - [Stylized Nature MegaKit](https://quaternius.itch.io/stylized-nature-megakit)
-- [Modular Character Outfits - Fantasy](https://quaternius.itch.io/modular-character-outfits-fantasy)
-- [Universal Base Characters](https://quaternius.itch.io/universal-base-characters)
-- [Universal Animation Library](https://quaternius.itch.io/universal-animation-library)
-- [Universal Animation Library 2](https://quaternius.itch.io/universal-animation-library-2)
 - [Medieval Village MegaKit](https://quaternius.itch.io/medieval-village-megakit)
 - [Fantasy Props MegaKit](https://quaternius.itch.io/fantasy-props-megakit)
+
+### Kay Lousberg
+
+- [KayKit Adventurers 2.0](https://kaylousberg.itch.io/kaykit-adventurers)
+- [KayKit Character Animations](https://kaylousberg.itch.io/kaykit-character-animations)
 
 ### Poly Haven
 

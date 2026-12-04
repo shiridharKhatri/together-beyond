@@ -13,6 +13,12 @@ Prediction is exact because nothing depends on arrival time:
 
 A player may burst a few queued inputs but averages one step per tick, so sending faster does not move faster. The partner is drawn about 110 ms in the past, and relative to the platform they stand on.
 
+## Characters
+
+`CharacterView` takes a simulated state and never changes it. `CharacterAnimator` turns it into a pose, in this order: base pose (gait blend, air, water or climbing), masked gesture, inertial transition, balance and gaze, planted feet, hands, then cape and hair. `PoseLibrary` holds every clip as evenly spaced poses. `LimbIK` and `SpringBones` know nothing about the game. `FaceRig` owns the face shader and moods.
+
+To add a motion, add a pose function to `scripts/lib/author-clips.mjs` (or a clip name to `CLIPS` in `travellers.mjs`), run `npm run assets`, and list it under `ACTIONS` in `CharacterAnimator.js`.
+
 ## Puzzles are data
 
 A level is one versioned JSON file. Entities (`plate`, `lever`, `target`, `mover`, `solid`, `water`, `carryable`, `sequence`, `coop`, …) read each other through conditions such as `"when": "riverOpen"` or `"!curtainIce"`, joined by `logic` nodes. `shared/sim/puzzles.js` evaluates them and has no physics or network dependency. `client/src/gameplay/puzzles/EntityViews.js` draws them and never changes them.
