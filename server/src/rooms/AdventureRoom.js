@@ -5,6 +5,7 @@ import { CODE_ALPHABET, CODE_LENGTH, MSG, cleanName, decodeInputs, validators } 
 import { getLevel } from '@tb/shared/level-data/index.js';
 import { AdventureSim } from '@tb/shared/sim/adventure.js';
 import { SIM_FIELDS } from '@tb/shared/sim/character.js';
+import { PAIR_FIELDS } from '@tb/shared/sim/partner.js';
 import { createSave, parseSave } from '@tb/shared/validation/save.js';
 import { config } from '../config/env.js';
 import { RateLimiter } from '../middleware/rate-limit.js';
@@ -54,7 +55,7 @@ export class AdventureRoom extends Room {
 
   // ---------------------------------------------------------------- membership
   onJoin(client, options) {
-    client.userData = { says: new RateLimiter(6, 5000) };
+    client.userData = { says: new RateLimiter(6, 5000), asks: new RateLimiter(10, 5000) };
     const p = new PlayerState(), others = [...this.state.players.values()];
     p.name = cleanName(options?.name) || `Traveller ${others.length + 1}`;
     const taken = others.map((o) => o.char);
@@ -95,6 +96,7 @@ export class AdventureRoom extends Room {
       case MSG.EMOTE: this.sim?.emote(client.sessionId, m); break;
       case MSG.SAY: if (client.userData.says.allow('say')) this.broadcast(MSG.EVENTS, [{ type: 'say', by: client.sessionId, n: m }]); break;
       case MSG.PING: if (client.userData.says.allow('mark')) this.broadcast(MSG.EVENTS, [{ type: 'mark', by: client.sessionId, pos: m }]); break;
+      case MSG.PARTNER: { const h = this.sim?.partner; if (!h || this.state.waiting || !client.userData.asks.allow('ask')) break; if (m[0] === 'ask') h.ask(client.sessionId, m[1]); else if (m[0] === 'stop') h.stop(client.sessionId); else h.answer(client.sessionId, m[0] === 'yes'); break; }
       case MSG.SKIP: this.sim?.voteSkip(client.sessionId); break;
       case MSG.RESTART: if (this.sim && !this.sim.cinematic && this.state.phase === 'playing') this.sim.restartCheckpoint(); break;
       case MSG.LOBBY: if (!lobby) this.toLobby(); break;
@@ -134,8 +136,10 @@ export class AdventureRoom extends Room {
   onBeforePatch() {
     if (!this.sim || this.state.phase !== 'playing') return;
     this.syncState();
-    if (!this.state.waiting) for (const c of this.clients) { const p = this.sim.players.get(c.sessionId); if (p) c.send(MSG.ACK, [p.lastSeq, this.sim.tick, p.generation, p.queue.length, ...SIM_FIELDS.map((k) => p.sim[k])]); }
+    if (!this.state.waiting) for (const c of this.clients) { const p = this.sim.players.get(c.sessionId); if (p) c.send(MSG.ACK, [p.lastSeq, this.sim.tick, p.generation, p.queue.length, ...SIM_FIELDS.map((k) => p.sim[k]), ...this.mateFields(p)]); }
   }
+  /** Whoever leads by the hand also predicts the partner walking beside them, so they are told exactly where that is. */
+  mateFields(p) { const q = this.sim.partner.pair; if (q?.kind !== 'hands' || q.lead !== p.id || q.phase === 'ask') return []; const m = this.sim.partner.mateOf(p.id); return m ? SIM_FIELDS.map((k) => m.sim[k]) : []; }
   /** Copy simulation into the schema. Only assignments that change a value are encoded and sent. */
   syncState() {
     const { sim, state: s } = this, pz = sim.puzzles;
@@ -146,6 +150,7 @@ export class AdventureRoom extends Room {
       if (st.holder !== undefined) { for (const k of ['x', 'y', 'z']) { const v = Math.fround(st[k]); if (Math.abs(e[k] - v) > 1e-3) e[k] = v; } if (e.holder !== st.holder) e.holder = st.holder; }
       if (st.order) { const o = st.order.join(','); if (e.order !== o) e.order = o; }
     }
+    const q = sim.partner.pair; if (q) { for (const k of PAIR_FIELDS) if (s.pair[k] !== q[k]) s.pair[k] = q[k]; } else if (s.pair.kind) { s.pair.kind = ''; s.pair.phase = ''; }
     pz.floes.forEach((f, i) => { const e = s.floes[i]; if ((f?.until ?? 0) !== e.until) Object.assign(e, f ?? { until: 0 }); });
     for (const [id, p] of sim.players) { const e = s.players.get(id); if (!e) continue; for (const k of PLAYER_FIELDS) { const v = p.sim[k]; if (typeof v === 'number' && !Number.isInteger(v) ? Math.abs(e[k] - v) > 5e-4 : e[k] !== v) e[k] = v; } if (e.gen !== p.generation) e.gen = p.generation; }
   }

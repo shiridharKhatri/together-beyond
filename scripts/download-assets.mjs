@@ -46,7 +46,12 @@ async function resolveOga(s) {
   if (!url) throw new Error(`file ${s.file} no longer listed`);
   return [{ url, name: decodeURIComponent(s.file).replace(/\s+/g, '_') }];
 }
-const RESOLVE = { itch: resolveItch, polyhaven: resolvePolyHaven, opengameart: resolveOga };
+/** Plain-text skeletons (.asf) and takes (.amc). Their FAQ is the licence statement. */
+async function resolveCmu(s) {
+  const page = (await (await request(s.source)).text()).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' '); if (!/may be copied, modified, or redistributed without permission/i.test(page)) throw new Error('licence statement not found on source page');
+  const at = (f) => ({ url: `http://mocap.cs.cmu.edu/subjects/${f.slice(0, 2)}/${f}`, name: f, plain: f.endsWith('.asf') ? /^(#|:version)/ : /^#!OML:ASF/ }); return [...s.subjects.map((x) => at(`${x}.asf`)), ...s.takes.map((x) => at(`${x}.amc`))];
+}
+const RESOLVE = { cmu: resolveCmu, itch: resolveItch, polyhaven: resolvePolyHaven, opengameart: resolveOga };
 
 async function isValid(s) {
   const entry = lock[s.id];
@@ -65,7 +70,7 @@ async function acquire(s) {
   for (const t of await RESOLVE[s.provider](s)) {
     const rel = `${s.id}/${t.name}`, dest = path.join(CACHE, rel);
     const bytes = await download(t.url, dest, { maxBytes: s.maxBytes });
-    const type = await sniff(dest);
+    const type = t.plain ? (t.plain.test((await fs.readFile(dest, 'utf8')).slice(0, 400)) ? 'text' : 'unknown') : await sniff(dest);
     if (['html', 'empty', 'unknown'].includes(type)) { await fs.rm(dest); throw new Error(`${t.name} is not a real asset (${type})`); }
     if (t.md5 && await hashFile(dest, 'md5') !== t.md5) { await fs.rm(dest); throw new Error(`${t.name} checksum mismatch`); }
     files.push({ file: rel, url: t.record ?? t.url, bytes, type, sha256: await hashFile(dest), checksumVerified: !!t.md5 });

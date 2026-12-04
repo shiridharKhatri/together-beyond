@@ -12,13 +12,13 @@ export const SIM_FIELDS = ['x', 'y', 'z', 'vx', 'vy', 'vz', 'fx', 'fz', 'mode', 
 const A = [0, 0, 0], B = [0, 0, 0];
 const WALKABLE = 0.66; // cosine of the steepest slope that counts as standing, just past MOVE.maxSlope
 const FOOTING = [[0, 0], [-1, 0], [1, 0], [0, 1], [0, -1], [0.7, 0.7], [-0.7, 0.7], [0.7, -0.7], [-0.7, -0.7]]; // forward, right
-const centreY = MOVE.height / 2 + MOVE.offset;
+
 
 /**
  * Raise the capsule, move it by this tick's travel and lower it again. It comes to rest on the edge of the step, so a
  * stair is climbed over several ticks at walking speed instead of in one jump. Returns the movement, or null if blocked.
  */
-function stepUp(pw, collider, s, want, travel, rise, got) {
+function stepUp(pw, collider, s, want, travel, rise, got, centreY) {
   const c = pw.controller, at = { x: s.x, y: s.y + centreY, z: s.z }; collider.setTranslation(at); c.computeColliderMovement(collider, { x: 0, y: rise, z: 0 }, undefined, PLAYER_GROUPS); const up = c.computedMovement().y; if (up < 0.02) return null;
   collider.setTranslation({ x: at.x, y: at.y + up, z: at.z }); c.computeColliderMovement(collider, { x: want.x, y: 0, z: want.z }, undefined, PLAYER_GROUPS); const m = c.computedMovement(), along = (m.x * want.x + m.z * want.z) / travel; if (along < travel * 0.5 || along <= (got.x * want.x + got.z * want.z) / travel + 1e-4) return null;
   const drop = pw.clearBelow(collider, at.x + m.x, at.y + up, at.z + m.z, up + 0.05); return { x: m.x, y: up - Math.max(0, drop - MOVE.offset), z: m.z };
@@ -31,8 +31,16 @@ function bankAhead(pw, s, dx, dz) {
   return 0;
 }
 
-/** Advance one character by one fixed tick. Deterministic given (state, input, world state, tick). */
-export function stepCharacter(pw, collider, s, input, tick) {
+const NO_OPTIONS = {};
+/** Fit the character's capsule to what it is carrying. Returns the height of its centre above the feet. */
+function fit(collider, height, radius) { if (collider.fitH !== height || collider.fitR !== radius) { collider.setRadius(radius); collider.setHalfHeight(height / 2 - radius); collider.fitH = height; collider.fitR = radius; } return height / 2 + MOVE.offset; }
+
+/**
+ * Advance one character by one fixed tick. Deterministic given (state, input, world state, tick).
+ * @param o for partnered movement: {walk, run, sprint, jump, turn, height, radius, loaded} limits, or drive: {vx, vz, fx, fz} to steer directly
+ */
+export function stepCharacter(pw, collider, s, input, tick, o = NO_OPTIONS) {
+  const radius = o.radius ?? MOVE.radius, centreY = fit(collider, o.height ?? MOVE.height, radius), loaded = s.carrying || !!o.loaded, drive = o.drive;
   pw.sync(tick);
   const pressed = input.buttons & ~s.buttons; let slope = null;
   s.jumped = false; s.bounced = false; s.landed = 0;
@@ -52,7 +60,7 @@ export function stepCharacter(pw, collider, s, input, tick) {
   if (pressed & BTN.JUMP && !s.frozen) s.jumpBuf = MOVE.jumpBufferTicks; else if (s.jumpBuf > 0) s.jumpBuf--;
 
   const water = pw.waterAt(s.x, s.y + 0.1, s.z, tick), depth = water ? water.level - s.y : 0;
-  const climb = s.carrying ? null : pw.climbAt(s.x, s.y + 0.6, s.z);
+  const climb = loaded || drive ? null : pw.climbAt(s.x, s.y + 0.6, s.z);
   const into = climb ? -(mx * climb.normal[0] + mz * climb.normal[1]) : 0;
   if (climb && (s.mode === MODE.CLIMB || (amount > 0.3 && into > 0.35 * amount))) s.mode = MODE.CLIMB;
   else if (s.mode === MODE.CLIMB) { s.mode = MODE.WALK; if (s.vy > 0) s.vy = 5.2; } // cleared the top: a small hop carries us over the lip
@@ -74,28 +82,28 @@ export function stepCharacter(pw, collider, s, input, tick) {
     if (s.grounded && into < -0.2) s.mode = MODE.WALK;
     s.ground = -1;
   } else {
-    const top = s.carrying ? MOVE.carry : input.buttons & BTN.SPRINT ? MOVE.sprint : amount < 0.55 ? MOVE.walk : MOVE.run;
-    const gait = amount < 0.05 ? 0 : amount < 0.55 ? MOVE.walk * (amount / 0.55) : top;
+    const walk = o.walk ?? MOVE.walk, top = s.carrying ? MOVE.carry : input.buttons & BTN.SPRINT ? o.sprint ?? MOVE.sprint : amount < 0.55 ? walk : o.run ?? MOVE.run;
+    const gait = amount < 0.05 ? 0 : amount < 0.55 ? walk * (amount / 0.55) : top;
     let speed = gait * (1 - Math.min(0.28, depth * 0.23));
-    if (s.grounded && speed > 0.1) { const g = pw.groundBelow(s.x, s.y + 0.35, s.z, 0.75); if (g?.up > WALKABLE) { slope = g; speed *= 1 - Math.max(-0.05, Math.min(0.2, -(g.nx * mx + g.nz * mz) / g.up / amount * 0.24)); } } // hills cost a little effort, and give a little back
-    const tx = amount ? mx / (mag > 1 ? 1 : mag || 1) * speed : 0, tz = amount ? mz / (mag > 1 ? 1 : mag || 1) * speed : 0;
+    if (s.grounded && speed > 0.1) { const g = pw.groundBelow(s.x, s.y + 0.35, s.z, 0.75); if (g?.up > WALKABLE) { slope = g; if (!drive) speed *= 1 - Math.max(-0.05, Math.min(0.2, -(g.nx * mx + g.nz * mz) / g.up / amount * 0.24)); } } // hills cost a little effort, and give a little back
+    const tx = drive ? drive.vx : amount ? mx / (mag > 1 ? 1 : mag || 1) * speed : 0, tz = drive ? drive.vz : amount ? mz / (mag > 1 ? 1 : mag || 1) * speed : 0; if (drive) speed = Math.hypot(tx, tz);
     const faster = speed * speed >= s.vx * s.vx + s.vz * s.vz - 0.01;
     const rate = (s.grounded ? (faster ? MOVE.accelGround : MOVE.decelGround) : speed > 0.1 ? MOVE.accelAir : MOVE.decelAir) * (pw.slippery && s.grounded ? 0.3 : 1);
-    const pace = Math.hypot(s.vx, s.vz), surge = faster && s.grounded && pace > MOVE.run * 0.98 && tx * s.vx + tz * s.vz > 0.7 * speed * pace; // the last stretch into a sprint builds up
+    const pace = Math.hypot(s.vx, s.vz), surge = !drive && faster && s.grounded && pace > MOVE.run * 0.98 && tx * s.vx + tz * s.vz > 0.7 * speed * pace; // the last stretch into a sprint builds up
     const dx = tx - s.vx, dz = tz - s.vz, d = Math.hypot(dx, dz), max = (surge ? MOVE.accelSprint : rate) * DT;
     if (d <= max) { s.vx = tx; s.vz = tz; } else { s.vx += dx / d * max; s.vz += dz / d * max; }
     if (s.grounded) s.coyote = MOVE.coyoteTicks; else if (s.coyote > 0) s.coyote--;
-    if (s.jumpBuf > 0 && s.coyote > 0) { s.vy = s.carrying ? MOVE.jump * 0.8 : MOVE.jump; s.jumpBuf = 0; s.coyote = 0; s.grounded = false; s.ground = -1; s.jumped = true; }
+    if (s.jumpBuf > 0 && s.coyote > 0 && o.jump !== 0) { s.vy = s.carrying ? MOVE.jump * 0.8 : MOVE.jump * (o.jump ?? 1); s.jumpBuf = 0; s.coyote = 0; s.grounded = false; s.ground = -1; s.jumped = true; }
     else {
       const g = s.vy > MOVE.jump || (s.vy > 0 && input.buttons & BTN.JUMP) ? MOVE.gravity : MOVE.fallGravity;
       const hang = !s.grounded && input.buttons & BTN.JUMP && Math.abs(s.vy) < 1.4 ? 0.72 : 1; // a breath of extra time at the top of a held jump, to aim the landing
       s.vy = Math.max(-MOVE.terminal, s.vy - g * hang * DT);
     }
   }
-  if (s.mode !== MODE.CLIMB && amount > 0.1) { // turn towards travel, quickly but not instantly
-    const yaw = Math.atan2(s.fx, s.fz), target = Math.atan2(mx, mz);
+  if (s.mode !== MODE.CLIMB && (drive || amount > 0.1)) { // turn towards travel, quickly but not instantly
+    const yaw = Math.atan2(s.fx, s.fz), target = drive ? Math.atan2(drive.fx, drive.fz) : Math.atan2(mx, mz), limit = o.turn ?? 0.3;
     const delta = Math.atan2(Math.sin(target - yaw), Math.cos(target - yaw));
-    const next = yaw + Math.max(-0.3, Math.min(0.3, delta));
+    const next = yaw + Math.max(-limit, Math.min(limit, delta));
     s.fx = Math.sin(next); s.fz = Math.cos(next);
   }
 
@@ -109,13 +117,13 @@ export function stepCharacter(pw, collider, s, input, tick) {
   let got = c.computedMovement(), wall = false; for (let i = 0; i < c.numComputedCollisions() && !wall; i++) { const n = c.computedCollision(i)?.normal1; wall = !!n && n.y < WALKABLE && n.x * want.x + n.z * want.z < 0; }
   // Blocked by something low with a flat top: step onto it, or in mid-air with jump held, get a boost over the lip.
   const travel = Math.hypot(want.x, want.z); let stepped = false;
-  const mantle = !was && !s.carrying && (input.buttons & BTN.JUMP) && s.vy > -2;
+  const mantle = !was && !loaded && !drive && (input.buttons & BTN.JUMP) && s.vy > -2;
   if ((was || mantle) && s.mode === MODE.WALK && travel > 0.003 && Math.hypot(got.x, got.z) < travel * 0.9) {
-    const reach = MOVE.radius + 0.14, maxRise = was ? MOVE.stepHeight : 0.8, startY = s.y + maxRise + 0.05;
+    const reach = radius + 0.14, maxRise = was ? MOVE.stepHeight : 0.8, startY = s.y + maxRise + 0.05;
     const ground = pw.groundBelow(s.x + want.x / travel * reach, startY, s.z + want.z / travel * reach, maxRise + 0.02);
     const rise = ground && startY - ground.distance - s.y + MOVE.offset;
     if (ground?.up > 0.8 && rise > -0.03 && rise <= MOVE.stepHeight + MOVE.offset) { // a rise of nothing is a seam between two level blocks
-      const up = stepUp(pw, collider, s, want, travel, Math.max(0, rise) + 0.03, got); if (up) { got = up; s.vy = 0; stepped = true; }
+      const up = stepUp(pw, collider, s, want, travel, Math.max(0, rise) + 0.03, got, centreY); if (up) { got = up; s.vy = 0; stepped = true; }
     } else if (ground?.up > 0.8 && rise > MOVE.stepHeight && rise <= maxRise + MOVE.offset) {
       // Sweep the capsule up and across first, so overhangs, gates and narrow shelves still block it.
       c.computeColliderMovement(collider, { x: 0, y: rise, z: 0 }, undefined, PLAYER_GROUPS);

@@ -18,13 +18,13 @@ export class NetClient {
   async enter(connect) { let room; try { await this.prepare?.(); room = await connect(); } catch (e) { throw new Error(explain(e)); } this.attach(room); return room; }
 
   attach(room) {
-    this.room = room; this.leaving = false; room.reconnection.minUptime = 0; room.reconnection.maxRetries = 20; room.reconnection.maxDelay = 4000; const remember = () => { try { sessionStorage.setItem(TOKEN, room.reconnectionToken); } catch { /* private mode */ } }; remember();
+    this.room = room; this.leaving = false; room.reconnection.minUptime = 0; room.reconnection.maxRetries = 20; room.reconnection.maxDelay = 4000; let saved = ''; const remember = () => { if (!room.reconnectionToken || room.reconnectionToken === saved) return; try { sessionStorage.setItem(TOKEN, saved = room.reconnectionToken); } catch { /* private mode */ } }; remember(); // the token changes after every reconnection, a moment after the event
     app.set({ me: room.sessionId, net: { status: 'online', rtt: this.rtt, waiting: false } });
     room.onMessage(MSG.SESSION, ({ adventureId }) => { this.adventureId = adventureId; }); room.onMessage(MSG.NOTICE, (m) => app.set({ notice: m })); room.onMessage(MSG.ACK, (a) => this.bus.emit('net:ack', a)); room.onMessage(MSG.EVENTS, (l) => l.forEach((e) => this.bus.emit('game:event', e)));
     room.onMessage(MSG.TIME, ([sent]) => { const r = performance.now() - sent; this.rtt += (r - this.rtt) * (r < this.rtt ? 0.3 : 0.12); }); room.onMessage('*', () => {});
     room.onStateChange((s) => { this.bus.emit('net:state', s); this.mirror(s); }); room.onError((c, m) => console.warn('room error', c, m));
     room.onDrop(() => app.set({ net: { ...app.get().net, status: 'reconnecting' } })); room.onReconnect(() => { remember(); app.set({ net: { ...app.get().net, status: 'online' } }); this.bus.emit('net:reconnected'); }); room.onLeave((code) => this.closed(code));
-    this.timer = setInterval(() => { if (app.get().net.status === 'online') { room.send(MSG.TIME, performance.now()); const n = app.get().net, r = Math.round(this.rtt); if (Math.abs(n.rtt - r) > 4) app.set({ net: { ...n, rtt: r } }); } }, 500);
+    this.timer = setInterval(() => { if (app.get().net.status === 'online') { remember(); room.send(MSG.TIME, performance.now()); const n = app.get().net, r = Math.round(this.rtt); if (Math.abs(n.rtt - r) > 4) app.set({ net: { ...n, rtt: r } }); } }, 500);
   }
   mirror(s) {
     const players = [...s.players].map(([id, p]) => ({ id, name: p.name, char: p.char, ready: p.ready, connected: p.connected })), sig = JSON.stringify([s.phase, s.host, s.waiting, s.checkpoint, s.completed, s.resumed, players]); if (sig === this.sig) return; this.sig = sig;

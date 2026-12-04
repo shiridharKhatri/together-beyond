@@ -1,6 +1,7 @@
 // Motions the CC0 packs do not include, written as poses over time and baked to ordinary clips: swimming, climbing,
 // wading, dancing and the high five. Units are the source rig's: the character stands 2.16 tall and faces +Z, +X is left.
 import * as THREE from 'three';
+import { pairClips } from './pair-clips.mjs';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const TAU = Math.PI * 2, FPS = 30, sin = (x) => Math.sin(x * TAU), cos = (x) => Math.cos(x * TAU), mix = (a, b, t) => a + (b - a) * t, ease = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
@@ -13,7 +14,7 @@ const mirror = ([x, y, z]) => [-x, y, z];
 class Puppet {
   constructor(gltf) {
     this.scene = gltf.scene; this.clips = Object.fromEntries(gltf.animations.map((a) => [a.name, a])); this.b = {}; this.scene.getObjectByName('hips').traverse((o) => { this.b[o.name] = o; });
-    this.scene.updateMatrixWorld(true); this.home = Object.entries(this.b).map(([, o]) => [o, o.position.clone(), o.quaternion.clone()]); this.flat = { l: this.b.footl.getWorldQuaternion(new THREE.Quaternion()), r: this.b.footr.getWorldQuaternion(new THREE.Quaternion()) }; this.mixer = new THREE.AnimationMixer(this.scene);
+    this.scene.updateMatrixWorld(true); this.home = Object.entries(this.b).map(([, o]) => [o, o.position.clone(), o.quaternion.clone()]); this.flat = { l: this.b.footl.getWorldQuaternion(new THREE.Quaternion()), r: this.b.footr.getWorldQuaternion(new THREE.Quaternion()) }; this.homeWorld = Object.fromEntries(Object.entries(this.b).map(([n, o]) => [n, o.getWorldQuaternion(new THREE.Quaternion())])); this.mixer = new THREE.AnimationMixer(this.scene);
   }
   rest() { for (const [o, p, q] of this.home) { o.position.copy(p); o.quaternion.copy(q); } this.scene.updateMatrixWorld(true); }
   from(name, t) { this.mixer.stopAllAction(); const a = this.mixer.clipAction(this.clips[name]); a.play(); this.mixer.setTime((((t % 1) + 1) % 1) * this.clips[name].duration); this.scene.updateMatrixWorld(true); }
@@ -27,6 +28,8 @@ class Puppet {
     const a = this.at(A), u = a.distanceTo(this.at(B)), l = this.at(B).distanceTo(this.at(C)), t = new THREE.Vector3(...target), ax = t.clone().sub(a), d = Math.min((u + l) * 0.995, Math.max(Math.abs(u - l) + 0.01, ax.length())); ax.normalize(); const bend = new THREE.Vector3(...pole); bend.addScaledVector(ax, -bend.dot(ax)).normalize(); const k = (u * u - l * l + d * d) / (2 * d);
     this.swing(A, B, a.clone().addScaledVector(ax, k).addScaledVector(bend, Math.sqrt(Math.max(0, u * u - k * k)))); this.swing(B, C, a.clone().addScaledVector(ax, d));
   }
+  /** Give a bone an orientation relative to standing straight, in the character's frame. */
+  face(name, q) { const b = this.b[name]; b.quaternion.copy(b.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(q).multiply(this.homeWorld[name])); b.updateWorldMatrix(false, true); }
   arm(s, target, pole) { const x = s === 'l' ? 1 : -1; this.reach(`upperarm${s}`, `lowerarm${s}`, `wrist${s}`, target, pole ?? [x * 0.8, -0.8, -0.5]); }
   /** Ankle target, with the sole pitched toe-down by `pitch` degrees. */
   leg(s, target, pitch = 0, pole = [0, 0.1, 1]) { this.reach(`upperleg${s}`, `lowerleg${s}`, `foot${s}`, target, pole); const f = this.b[`foot${s}`]; f.quaternion.copy(f.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), pitch * Math.PI / 180)).multiply(this.flat[s])); f.updateWorldMatrix(false, true); }
@@ -55,7 +58,8 @@ const plant = (p) => { for (const [s, x] of [['l', 1], ['r', -1]]) p.leg(s, [x *
 /** Bake every authored clip into `doc`, which already holds the shared skeleton and the downloaded clips. */
 export async function authorClips(doc, io) {
   globalThis.self ??= globalThis; const bin = await io.writeBinary(doc), gltf = await new GLTFLoader().parseAsync(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength), ''), puppet = new Puppet(gltf), nodes = new Map(doc.getRoot().listNodes().map((n) => [n.getName().replace(/\./g, ''), n])), buffer = doc.getRoot().listBuffers()[0];
-  for (const [name, [duration, pose]] of Object.entries(CLIPS)) {
+  const pairs = Object.fromEntries(Object.entries(pairClips()).map(([n, [d, f]]) => [n, [d, (p, t) => f(p, t * d)]])); // these are written in seconds
+  for (const [name, [duration, pose]] of Object.entries({ ...CLIPS, ...pairs })) {
     const frames = Math.round(duration * FPS) + 1, times = Float32Array.from({ length: frames }, (_, i) => i / (frames - 1) * duration), bones = Object.entries(puppet.b), out = bones.map(() => new Float32Array(frames * 4)), hips = new Float32Array(frames * 3);
     for (let f = 0; f < frames; f++) { pose(puppet, f / (frames - 1)); bones.forEach(([, o], i) => { const q = o.quaternion, d = f ? q.x * out[i][f * 4 - 4] + q.y * out[i][f * 4 - 3] + q.z * out[i][f * 4 - 2] + q.w * out[i][f * 4 - 1] : 1, s = d < 0 ? -1 : 1; out[i].set([q.x * s, q.y * s, q.z * s, q.w * s], f * 4); }); puppet.b.hips.position.toArray(hips, f * 3); }
     const anim = doc.createAnimation(name), input = doc.createAccessor().setType('SCALAR').setArray(times).setBuffer(buffer), add = (node, path, type, array) => { const s = doc.createAnimationSampler().setInput(input).setOutput(doc.createAccessor().setType(type).setArray(array).setBuffer(buffer)).setInterpolation('LINEAR'); anim.addSampler(s).addChannel(doc.createAnimationChannel().setTargetNode(node).setTargetPath(path).setSampler(s)); };

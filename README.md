@@ -20,7 +20,9 @@ Open http://localhost:5173 in two windows. Keep both visible: browsers pause hid
 | Move, look | WASD, mouse | Sticks |
 | Jump, sprint | Space, Shift | A, LB or L3 |
 | First and second ability | Q, R (or the mouse buttons) | RT, LT |
-| Interact, cooperate | E, F | X, Y |
+| Interact | E | X |
+| Together: partner menu, accept, let go | F | Y |
+| Decline or let go | X | B |
 | Mark a place, messages and emotes | G, B | D-pad up, down |
 | Objective detail, pause | Tab, Esc | View, Menu |
 

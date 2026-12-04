@@ -19,6 +19,10 @@ A player may burst a few queued inputs but averages one step per tick, so sendin
 
 To add a motion, add a pose function to `scripts/lib/author-clips.mjs` (or a clip name to `CLIPS` in `travellers.mjs`), run `npm run assets`, and list it under `ACTIONS` in `CharacterAnimator.js`.
 
+## Two people at once
+
+A `pair` is plain data: kind, phase, who asked, who leads, when it started, and one or two points in the world. `shared/sim/partner.js` turns it into movement and is pure, so the server and both clients agree. `partner-host.js` decides when it begins and ends. `PairDirector` picks which half of which clip each body shows, seats passengers, and joins hands after both skeletons are posed. To add a moment: an entry in `shared/constants/partner.js`, its marks in `mark()`, two clips in `scripts/lib/pair-clips.mjs`, and an icon in `PartnerMenu.jsx`.
+
 ## Puzzles are data
 
 A level is one versioned JSON file. Entities (`plate`, `lever`, `target`, `mover`, `solid`, `water`, `carryable`, `sequence`, `coop`, …) read each other through conditions such as `"when": "riverOpen"` or `"!curtainIce"`, joined by `logic` nodes. `shared/sim/puzzles.js` evaluates them and has no physics or network dependency. `client/src/gameplay/puzzles/EntityViews.js` draws them and never changes them.

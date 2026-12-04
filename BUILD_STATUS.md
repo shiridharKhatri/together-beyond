@@ -12,6 +12,30 @@ Last updated 4 December 2026. Chapter 1 is playable from beginning to ending by 
 - WebGPU and WebGL 2 renderers, four presets, dynamic resolution, graphics, sound, key binding and comfort settings
 - Level editor (`/?editor`) and asset gallery (`/?gallery`) in development
 
+## Fourth pass: partner interactions (4 December 2026, Claude)
+
+Press F near the other player for a radial menu. They accept with F or decline with X. Nothing starts without a yes.
+
+| Interaction | How it works |
+|---|---|
+| Hold hands | One leads, the other walks at their side on their own collider, falls in behind at narrow places, jumps along and turns with them. Whoever starts walking while the other stands takes the lead. Hands are joined by IK and swing with the timing of a recorded couple |
+| Hug, kiss (a peck on the cheek), high five, celebrate | Both walk to marks on level, empty ground, then play two halves of one motion on one clock |
+| Dance | A nine-second salsa loop retargeted from two motion-captured dancers, including their paths |
+| Sit together | Side by side, leaning in, hands joined |
+| Piggyback, carry | The carrier is slower and needs headroom. The passenger is seated on the carrier's moving body, with both pairs of hands placed by IK, and is set down on free ground |
+| Help climb | A boost from below or a hand from above, onto real ledges between 0.9 and 2.5 m. That is no higher than a jump with a ledge grab already reaches, and the whole path is checked against walls and invisible barriers |
+| Catch | Brace with open arms; the partner jumps down and is guided into them |
+
+Luna's hat comes off whenever heads get close: onto her back, the ground, or Sol's head or back.
+
+**Rules.** `shared/sim/partner.js` is one pure module run by the server and both clients, so a hand-holding leader predicts both bodies. `partner-host.js` (server) owns requests and endings: expiry after 12 seconds, a pause after a no, walking away, jumping or moving to stop, deep water, respawns, cut scenes, disconnects. Passengers are drawn from the same delayed snapshots as their carrier.
+
+**Animation sources.** KayKit and the Carnegie Mellon motion capture database (takes 22_08, 60_01, 61_01; free for all uses). The other pairs are authored with IK in `scripts/lib/pair-clips.mjs`. Mixamo needs an Adobe login and was not used. Blender is not installed and was not needed. Quaternius has no paired clips for this skeleton.
+
+**Older faults found on the way.** After any pause in the server's clock, such as a partner reconnecting, the other player moved in visible steps from then on. Reloading after a dropped connection showed the invite screen instead of resuming. Both fixed.
+
+Measured on Ultra at 1600 × 900 in two live browsers: 60 FPS at the display limit with and without an interaction, 0.6 ms of game code per frame in each case.
+
 ## Third pass: characters, animation and movement (4 December 2026, Claude)
 
 **Characters.** Luna and Sol are new, built by `scripts/lib/travellers.mjs` from KayKit Adventurers parts (CC0): recoloured, painted faces and beard removed, narrower hat, cape emblems, and extra bones for cape, hair, hat and leaves. Each is two draw calls and about 0.17 MB; the old ones were 8.3 MB.
@@ -52,8 +76,8 @@ Considered and not used: Gobkit (CC0, blocky, 7 clips), the Quaternius platforme
 
 | Suite | Result |
 |---|---|
-| `npm test` | 87 of 87 passed. New: foot sliding, pose jumps, slopes, cape and grip on the shipped models; stairs, ramps, ledges and leaving water |
-| `npm run test:e2e` | 8 of 8 passed in 5.8 minutes, two separate browser processes, including the full chapter |
+| `npm test` | 112 of 112 passed, 26 of them about partner interactions |
+| `npm run test:e2e` | 13 of 13 passed in 7.9 minutes, in separate browser processes: the full chapter, and every partner interaction through the real menu, including a lost connection and a reload in the middle |
 | `npm run build` | Succeeds; assets validated first |
 
 ## Performance measured
@@ -87,7 +111,7 @@ Tools: `benchmark.mjs` (uncapped frame times), `profile.mjs --ablate --cpu` (wha
 
 ## Assets
 
-78 shipped files, 44 MB, all CC0 except the Apache-2.0 texture transcoder. Details in `ASSET_MANIFEST.json`.
+78 shipped files, 45 MB, all CC0 except the Apache-2.0 texture transcoder and the Carnegie Mellon motion capture. Details in `ASSET_MANIFEST.json`.
 
 Differences from the brief:
 

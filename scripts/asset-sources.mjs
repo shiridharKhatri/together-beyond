@@ -23,6 +23,7 @@ export const SOURCES = [
   quaternius('fantasy-props-megakit', 'Fantasy Props MegaKit'),
 
   kaykit('kaykit-adventurers', 'KayKit Adventurers 2.0'),
+  { id: 'cmu-mocap', provider: 'cmu', name: 'CMU Graphics Lab Motion Capture Database', author: 'Carnegie Mellon University Graphics Lab', license: 'LicenseRef-CMU-mocap', attribution: 'The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.', source: 'http://mocap.cs.cmu.edu/faqs.php', subjects: ['22', '60', '61'], takes: ['22_08', '60_01', '61_01'], maxBytes: 4e6 },
   kaykit('kaykit-character-animations', 'KayKit Character Animations'),
 
   { id: 'polyhaven-hdri-sky', provider: 'polyhaven', kind: 'hdri', asset: 'qwantani_morning_puresky', res: '1k',

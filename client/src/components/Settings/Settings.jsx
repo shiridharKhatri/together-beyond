@@ -7,7 +7,7 @@ const set = (p) => settings.set(p), gfx = (p) => set({ preset: 'custom', graphic
 const Range = ({ label, value, min = 0, max = 1, step = 0.05, onChange, show = (v) => `${Math.round(v * 100)}%` }) => <label className="row"><span>{label}</span><input type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(+e.target.value)} /><output>{show(value)}</output></label>;
 const Toggle = ({ label, value, onChange, note }) => <label className="row"><span>{label}{note && <small>{note}</small>}</span><input type="checkbox" role="switch" checked={value} onChange={(e) => onChange(e.target.checked)} /></label>;
 const Choice = ({ label, value, options, onChange }) => <label className="row"><span>{label}</span><select value={value} onChange={(e) => onChange(e.target.value)}>{options.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></label>;
-const ACTIONS = { forward: 'Forward', back: 'Back', left: 'Left', right: 'Right', jump: 'Jump', sprint: 'Sprint', interact: 'Interact', ability: 'First ability', ability2: 'Second ability', coop: 'Cooperate', ping: 'Mark a place', objectives: 'Objective detail', emotes: 'Messages and emotes' };
+const ACTIONS = { forward: 'Forward', back: 'Back', left: 'Left', right: 'Right', jump: 'Jump', sprint: 'Sprint', interact: 'Interact', ability: 'First ability', ability2: 'Second ability', coop: 'Together', decline: 'Decline or let go', ping: 'Mark a place', objectives: 'Objective detail', emotes: 'Messages and emotes' };
 
 function Keys() {
   const keys = useStore(settings, (s) => s.keys), [wait, setWait] = useState(null);

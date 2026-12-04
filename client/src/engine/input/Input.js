@@ -31,9 +31,14 @@ export class Input {
       const [lx, ly] = applyDeadzone(pad.axes[0], pad.axes[1], s.deadzone), [rx, ry] = applyDeadzone(pad.axes[2], pad.axes[3], s.deadzone), P = (i) => pad.buttons[i]?.pressed || pad.buttons[i]?.value > 0.5; if (lx || ly || rx || ry || pad.buttons.some((x) => x.pressed)) this.device = 'gamepad';
       if (lx || ly) { mx = lx; my = -ly; } const curve = (v) => v * Math.abs(v); this.look[0] += curve(rx) * 3.4 * dt * s.padSensitivity; this.look[1] += curve(ry) * 2.4 * dt * s.padSensitivity * (s.invertY ? -1 : 1);
       if (P(0)) b |= BTN.JUMP; if (P(2)) b |= BTN.INTERACT; if (P(7)) b |= BTN.ABILITY; if (P(6)) b |= BTN.ABILITY2; if (P(3)) b |= BTN.COOP; if (P(10) || P(4)) b |= BTN.SPRINT;
-      const edge = { 9: 'pause', 8: 'objectives', 12: 'ping', 13: 'emotes', 1: 'back' }; for (const i in edge) { const v = P(+i); if (v && !this.padPrev[i]) this.bus.emit('action', edge[i]); this.padPrev[i] = v; }
+      const edge = { 9: 'pause', 8: 'objectives', 12: 'ping', 13: 'emotes', 1: 'back', 3: 'coop' }; for (const i in edge) { const v = P(+i); if (v && !this.padPrev[i]) this.bus.emit('action', edge[i]); this.padPrev[i] = v; }
     }
     if (!this.enabled) { mx = my = b = 0; } const look = [this.look[0], this.look[1]], wheel = this.wheel; this.look[0] = this.look[1] = this.wheel = 0; return { mx, my, buttons: b, look, wheel };
+  }
+  /** Left stick as a compass angle for radial menus, plus confirm and back presses. */
+  menuStick() {
+    const pad = [...(navigator.getGamepads?.() ?? [])].find((p) => p?.connected && p.mapping === 'standard'), m = this.menuPrev ??= {}; if (!pad) return { angle: null, confirm: false, back: false }; const [x, y] = pad.axes, edge = (i) => { const v = !!pad.buttons[i]?.pressed, hit = v && m[i] === false; m[i] = v; return hit; };
+    return { angle: Math.hypot(x, y) > 0.55 ? Math.atan2(x, -y) : null, confirm: edge(0), back: edge(1) };
   }
   dispose() { this.off.forEach((f) => f()); this.unlock(); }
 }

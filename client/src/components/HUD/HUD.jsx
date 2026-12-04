@@ -3,6 +3,7 @@ import { EMOTES, QUICK_MESSAGES } from '@tb/shared/constants/game.js';
 import { app, hud, useStore } from '../../stores/store.js';
 import { settings } from '../../stores/settings.js';
 import { Button, PAD, keyName } from '../ui.jsx';
+import { PartnerMenu } from '../PartnerMenu/PartnerMenu.jsx';
 
 const Key = ({ action, pad }) => { const keys = useStore(settings, (s) => s.keys); return <kbd>{pad ? PAD[action] : keyName(keys[action])}</kbd>; };
 const Marker = ({ id, cls, children }) => <div id={`marker-${id}`} className={`marker ${cls}`}><i className="arrow" />{children}<b /></div>;
@@ -20,6 +21,7 @@ export function HUD({ game }) {
         {h.abilities && <div className={`abilities ${h.abilities.char}`}>{[['ability', h.abilities.primary, h.abilities.slots.primary], ['ability2', h.abilities.secondary, h.abilities.slots.secondary]].map(([a, n, t]) => <div key={a} className={t ? (t.on ? 'active' : t.ready ? 'ready' : 'blocked') : ''}><Key action={a} pad={pad} /><span>{n}</span></div>)}</div>}
         <ul className="timers">{(h.timers ?? []).map((t) => <li key={t.id} className={t.owner}><i style={{ '--k': t.left / t.total }} />{t.verb}<b>{t.left}</b></li>)}</ul>
         <div className="prompts" aria-live="polite">{h.prompts.map((p) => <p key={p.action + p.text} className={`${p.dim ? 'blocked' : ''} ${p.quiet ? 'quiet' : ''}`}><Key action={p.action} pad={pad} /> {p.text}</p>)}{h.coop > 0 && <div className="coop"><i style={{ transform: `scaleX(${h.coop})` }} /></div>}</div></>}
+      {!h.cinematic && <PartnerMenu game={game} pad={pad} />}
       {h.subtitle && cfg.subtitles && <p className={`subtitle ${h.subtitle.who ?? 'narrator'}`} key={h.subtitle.text}>{h.subtitle.name && <strong>{h.subtitle.name}</strong>} {h.subtitle.text}</p>}
       {h.toast && <p className={`toast ${h.toast.kind}`} key={h.toast.id} role="status">{h.toast.text}</p>}{h.memory && <p className="memory" role="status" key={h.memory}>{h.memory}</p>}{h.chat && <p className={`chat ${h.chat.char}`} key={h.chat.id} role="status"><strong>{h.chat.name}</strong> {h.chat.text}</p>}
       {h.cinematic && <button type="button" className="skip" onClick={() => game.skip()}><Key action="jump" pad={pad} /> {h.cinematic.voted ? `Skip voted (${h.cinematic.votes || 1} of 2)` : h.cinematic.votes ? 'Your partner wants to skip' : 'Skip'}</button>}

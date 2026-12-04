@@ -8,7 +8,7 @@ let ready;
 export const initPhysics = () => (ready ??= RAPIER.init());
 
 const ENV = 0x0001, PLAYER = 0x0002, BARRIER = 0x0004; // barriers stop feet, not cameras
-const ENV_GROUPS = (ENV << 16) | PLAYER, PLAYER_GROUPS = (PLAYER << 16) | ENV | BARRIER, VIEW_GROUPS = (PLAYER << 16) | ENV;
+const ENV_GROUPS = (ENV << 16) | PLAYER, PLAYER_GROUPS = (PLAYER << 16) | ENV | BARRIER, VIEW_GROUPS = (PLAYER << 16) | ENV, ENV_ONLY = VIEW_GROUPS, ROUND = { x: 0, y: 0, z: 0, w: 1 };
 const rad = Math.PI / 180;
 const yawQuat = (deg = 0) => ({ x: 0, y: Math.sin(deg * rad / 2), z: 0, w: Math.cos(deg * rad / 2) });
 
@@ -106,6 +106,12 @@ export class PhysicsWorld {
     const hit = this.world.castShape({ x, y, z }, { x: 0, y: 0, z: 0, w: 1 }, { x: 0, y: -1, z: 0 }, collider.shape, 0, max, true, undefined, PLAYER_GROUPS);
     return hit ? hit.time_of_impact ?? hit.timeOfImpact : max;
   }
+  /** Is a capsule's width of space free along a horizontal line? */
+  clearWay(x, y, z, dx, dz, dist, r = 0.24) { return !this.world.castShape({ x, y, z }, ROUND, { x: dx, y: 0, z: dz }, (this.balls ??= {})[r] ??= new RAPIER.Ball(r), 0, dist, true, undefined, PLAYER_GROUPS); }
+  /** Can a character of this height stand here without touching anything? */
+  headroom(x, y, z, height, r = MOVE.radius - 0.02) { const key = `${height}:${r}`, shape = (this.capsules ??= {})[key] ??= new RAPIER.Capsule(height / 2 - r, r); return !this.world.intersectionWithShape({ x, y: y + height / 2 + 0.06, z }, ROUND, shape, undefined, PLAYER_GROUPS); }
+  /** Distance to a steep face straight ahead, or null. */
+  wallAhead(x, y, z, dx, dz, max) { const hit = this.world.castRayAndGetNormal(new RAPIER.Ray({ x, y, z }, { x: dx, y: 0, z: dz }), max, true, undefined, ENV_ONLY); return hit && Math.abs(hit.normal.y) < 0.5 && hit.normal.x * dx + hit.normal.z * dz < -0.75 ? hit.timeOfImpact : null; }
   /** Distance to the first obstacle along a ray, or max. Used by the camera and ability line checks. */
   probe(from, dir, max, radius = 0.2) {
     const hit = this.world.castShape({ x: from[0], y: from[1], z: from[2] }, { x: 0, y: 0, z: 0, w: 1 }, { x: dir[0], y: dir[1], z: dir[2] }, this.ball ??= new RAPIER.Ball(radius), 0, max, true, undefined, VIEW_GROUPS);

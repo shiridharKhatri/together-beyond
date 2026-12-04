@@ -14,6 +14,9 @@ export const MOODS = {
   wow: { ...CALM, open: 1.08, happy: 0, smile: 0.5, mouth: 0.6, round: 0.75, brow: 0.85, wide: 1.12 },
   scared: { ...CALM, open: 1.12, happy: 0, smile: -0.5, mouth: 0.75, round: 0.5, brow: 0.7, angle: 0.7, wide: 0.72, blush: 0.25 },
   sad: { ...CALM, open: 0.72, smile: -0.8, brow: 0.15, angle: 0.85, wide: 1.08, blush: 0.35 },
+  love: { ...CALM, open: 0, happy: 1, smile: 0.9, mouth: 0, brow: 0.45, angle: 0.15, blush: 1.15 },
+  shy: { ...CALM, open: 0.82, happy: 0.35, smile: 0.7, brow: 0.5, angle: 0.4, wide: 1.1, blush: 1.2 },
+  pucker: { ...CALM, open: 0, happy: 0.2, smile: 0.1, mouth: 0.1, round: 1, brow: 0.3, blush: 1 },
   sleepy: { ...CALM, open: 0.42, smile: 0.25, brow: -0.1, angle: 0.2 },
 };
 const LOOKS = {

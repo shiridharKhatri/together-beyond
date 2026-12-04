@@ -4,19 +4,26 @@
     {
       "id": "animations-animations",
       "name": "Character animations",
-      "author": "Kay Lousberg",
+      "author": "Kay Lousberg, Carnegie Mellon University Graphics Lab",
       "sourceUrl": [
-        "https://kaylousberg.itch.io/kaykit-character-animations"
+        "https://kaylousberg.itch.io/kaykit-character-animations",
+        "http://mocap.cs.cmu.edu/faqs.php"
       ],
       "downloadUrl": [
-        "https://kaylousberg.itch.io/kaykit-character-animations (upload 15799903: Free 1.1)"
+        "https://kaylousberg.itch.io/kaykit-character-animations (upload 15799903: Free 1.1)",
+        "http://mocap.cs.cmu.edu/subjects/22/22.asf",
+        "http://mocap.cs.cmu.edu/subjects/60/60.asf",
+        "http://mocap.cs.cmu.edu/subjects/61/61.asf",
+        "http://mocap.cs.cmu.edu/subjects/22/22_08.amc",
+        "http://mocap.cs.cmu.edu/subjects/60/60_01.amc",
+        "http://mocap.cs.cmu.edu/subjects/61/61_01.amc"
       ],
-      "license": "CC0-1.0",
-      "attribution": "Not required (credited anyway)",
+      "license": "CC0-1.0 AND LicenseRef-CMU-mocap",
+      "attribution": "Not required (credited anyway) The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.",
       "localPath": "client/public/assets/animations/animations.glb",
       "format": "glb",
-      "size": 465580,
-      "sha256": "fa992833f136cba36c6366e2343ed37d604344d07d478432be3567912fc283dc",
+      "size": 879320,
+      "sha256": "599f13461356fdedd658fe4c93f754913733e67b38fa704bffb632a32226f447",
       "triangles": 0,
       "textures": [],
       "animations": [
@@ -45,7 +52,31 @@
         "dance",
         "highfive",
         "spell",
-        "offer"
+        "offer",
+        "hug",
+        "kissA",
+        "kissB",
+        "celebrate",
+        "sitA",
+        "sitB",
+        "danceA",
+        "danceB",
+        "backLead",
+        "backRide",
+        "mountA",
+        "mountB",
+        "carryLead",
+        "carryRide",
+        "scoopA",
+        "scoopB",
+        "brace",
+        "caughtA",
+        "boostA",
+        "boostB",
+        "pullA",
+        "pullB",
+        "pullLeftA",
+        "pullLeftB"
       ],
       "optimization": "Meshopt geometry, KTX2/Basis textures, deduplicated materials, generated LODs"
     },
@@ -1260,8 +1291,8 @@
       "attribution": "Not required (credited anyway)",
       "localPath": "client/public/assets/characters/luna/luna.glb",
       "format": "glb",
-      "size": 165128,
-      "sha256": "194179ceadb233457411480bfb340a3bdc6882cd6d306ef268caef7182618b0f",
+      "size": 165176,
+      "sha256": "d322aa2dc47fe33aa56ff727d7f6046dff88ad766114ab1b3fe1f05473e18b1f",
       "triangles": 9955,
       "textures": [
         {
