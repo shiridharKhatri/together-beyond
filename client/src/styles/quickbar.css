@@ -8,3 +8,8 @@
 .quick:disabled { opacity: .6; cursor: default; }
 .quickbar.icons .quick span { display: none; }
 @media (max-width: 700px), (pointer: coarse) { .quick span, .quick kbd { display: none; } .quick { min-width: 44px; min-height: 44px; justify-content: center; } }
+
+.quickbar.inline { position: relative; top: auto; right: auto; } /* the help box hangs from the bar */
+.quick-how { position: absolute; right: 0; top: calc(100% + 8px); z-index: 40; width: min(20em, 86vw); padding: .9em 1.1em; pointer-events: auto; text-align: left; font-size: .95em; line-height: 1.4; background: rgb(12 23 20 / .95); border: 1px solid rgb(245 238 221 / .35); border-radius: 8px; text-shadow: none; }
+.quick-how ol { margin: .5em 0 .4em; padding-left: 1.3em; display: grid; gap: .3em; } .quick-how svg { vertical-align: -3px; } .quick-how .quiet { color: var(--paper-2); font-size: .85em; }
+.pause .quick-how { left: 0; right: auto; } @media (max-width: 1000px) { .lobby .quick-how { left: 0; right: auto; } }

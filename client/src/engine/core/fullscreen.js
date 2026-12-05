@@ -4,6 +4,8 @@ import { settings } from '../../stores/settings.js';
 /** Full screen for the whole page. Esc (handled by the browser) always returns to the normal window. */
 const d = document, el = () => d.fullscreenElement ?? d.webkitFullscreenElement ?? null;
 export const canFullscreen = () => !!(d.fullscreenEnabled || d.webkitFullscreenEnabled);
+/** iPhone (and iPad without the API): the only full screen is the Home Screen app. True when that is worth explaining. */
+export const homeScreenOnly = () => !canFullscreen() && (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) && !(navigator.standalone || matchMedia('(display-mode: standalone)').matches);
 export function toggleFullscreen() {
   if (el()) return (d.exitFullscreen ?? d.webkitExitFullscreen)?.call(d)?.catch?.(() => {});
   const root = d.documentElement, go = root.requestFullscreen ?? root.webkitRequestFullscreen; return go?.call(root, { navigationUI: 'hide' })?.catch?.(() => {});

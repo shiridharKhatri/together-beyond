@@ -36,6 +36,7 @@ The sparks travel along an arc from the hands to the target, the character's rim
 - *Correct CORS.* The server no longer answers every request with `Access-Control-Allow-Origin: *` plus credentials. Only an allowed page's own origin is echoed back. Checked: a foreign origin gets no header.
 - *Older PCs.* A new Very Low preset, which software rendering now starts on. While the preset is still the game's own choice, play that stays below 80% of the frame-rate target for 6 seconds steps it down one level, at most every 12 seconds, with a message. Picking a preset in Settings turns this off. Checked with the CPU slowed 8×: High, Medium, Low, then Very Low.
 - *Phone layout.* The pause menu's voice and full-screen buttons are now part of its menu instead of covering the voice chat text. Off-screen markers keep clear of the corner buttons. In the uncommitted touch work, subtitles fit between the stick and the action buttons, and the messages and pause buttons share the status row.
+- *Full screen on iPhone.* Safari on iPhone does not let a page go full screen, so the corner button there explains Add to Home Screen instead, and the page now asks iOS to open from the Home Screen without browser bars.
 - *Cleanups.* No more Colyseus `defineTypes()` deprecation warning (same `type()` annotations, same wire format), and the deploy file paths above are corrected.
 
 ## Fifth pass: voices, dialogue and voice chat (4 December 2026, Claude)
