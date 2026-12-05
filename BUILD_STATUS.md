@@ -22,7 +22,11 @@ Last updated 4 December 2026. Chapter 1 is playable from beginning to ending by 
 
 **Voice chat.** WebRTC, directly between the two browsers. The microphone is requested only when a player presses the button, sound flows only after both have done so, V mutes, and leaving stops the microphone. The server passes on the handshake and keeps nothing; there is no recording code. Real speech moves the characters' mouths.
 
-Not verified: **nobody has listened to the voices.** They were checked by a speech recogniser, by measured pitch, loudness and rhythm, and by the sound reaching the browser's audio output. Tone and charm need human ears, and `voices.json` is the place to adjust them. Voice chat was tested between two browser processes on one computer with a fake microphone, not across two networks. Strict networks need a TURN server (`ICE_SERVERS`), which this project does not provide.
+Not verified: **nobody has listened to the voices.** They were checked by a speech recogniser (443 of 445 spoken lines understood; the two misses are the shouts "Weeee!" and "Whoaaaa!"), by measured pitch, loudness and rhythm, and by the sound reaching the browser's audio output. Tone and charm need human ears, and `voices.json` is the place to adjust them. Voice chat was tested between two browser processes on one computer with a fake microphone, not across two networks. Strict networks need a TURN server (`ICE_SERVERS`), which this project does not provide.
+
+### Fix: accepted interactions that never started
+
+Reported: some interactions did nothing after being accepted. Cause: the walk to the marks treated movement input as "changed my mind", so a player still holding a movement key when the request was accepted cancelled it. In a sweep across the level, accepted with a key held, that happened about 95% of the time. Hand-holding has no walk-in, which is why it always worked. Now only a fresh push cancels, and jumping or X still stops at once. Two rarer causes are fixed too: marks placed past the invisible valley edge, and marks checked with a body slightly thinner than the real one. In the same sweep every accepted moment now starts (113 of 113, with or without keys held); places with no room are greyed out in the menu with the reason.
 
 ## Fourth pass: partner interactions (4 December 2026, Claude)
 
@@ -88,8 +92,8 @@ Considered and not used: Gobkit (CC0, blocky, 7 clips), the Quaternius platforme
 
 | Suite | Result |
 |---|---|
-| `npm test` | 112 of 112 passed, 26 of them about partner interactions |
-| `npm run test:e2e` | 13 of 13 passed in 7.9 minutes, in separate browser processes: the full chapter, and every partner interaction through the real menu, including a lost connection and a reload in the middle |
+| `npm test` | 125 of 125 passed |
+| `npm run test:e2e` | 17 of 17 passed in 11.2 minutes, in separate browser processes: the full chapter, every partner interaction through the real menu (including accepting with a key held, a lost connection and a reload), spoken dialogue on both screens, and voice chat |
 | `npm run build` | Succeeds; assets validated first |
 
 ## Performance measured
