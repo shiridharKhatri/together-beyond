@@ -15,7 +15,7 @@ const allowed = (origin, host) => !config.allowedOrigins.length || !origin || co
 
 const server = new Server({
   greet: false,
-  transport: new WebSocketTransport({ maxPayload: 2048, pingInterval: 4000, pingMaxRetries: 3, verifyClient: ({ origin, req }) => allowed(origin, req.headers.host) }),
+  transport: new WebSocketTransport({ maxPayload: 16384 /* a voice chat handshake is a few kilobytes; everything else is tiny */, pingInterval: 4000, pingMaxRetries: 3, verifyClient: ({ origin, req }) => allowed(origin, req.headers.host) }),
   express: (app) => {
     app.disable('x-powered-by');
     if (config.trustProxy) app.set('trust proxy', 1);

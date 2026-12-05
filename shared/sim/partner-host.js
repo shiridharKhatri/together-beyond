@@ -8,7 +8,7 @@ export class PartnerHost {
   emit(op, by, kind, why = '') { this.sim.events.push({ type: 'partner', tick: this.sim.tick, op, kind, by, with: this.mateOf(by)?.id ?? '', why }); }
   mateOf(id) { for (const p of this.sim.players.values()) if (p.id !== id) return p; return null; }
   ready(p) { return !!p && p.active && !this.sim.cinematic && !p.sim.frozen; }
-  set(patch) { this.pair = { kind: '', phase: 'ask', a: '', b: '', lead: '', t0: this.sim.tick, x: 0, y: 0, z: 0, yaw: 0, tx: 0, ty: 0, tz: 0, v: 0, ...this.pair, ...patch }; this.rest = 0; this.push = new Map(); this.idle = 0; this.strain = 0; this.leaving = ''; }
+  set(patch) { this.pair = { kind: '', phase: 'ask', a: '', b: '', lead: '', t0: this.sim.tick, x: 0, y: 0, z: 0, yaw: 0, tx: 0, ty: 0, tz: 0, v: 0, ...this.pair, ...patch }; this.rest = 0; this.push = new Map(); this.free = new Set(); this.best = new Map(); this.stall = new Map(); this.idle = 0; this.strain = 0; this.leaving = ''; }
 
   // ---------------------------------------------------------------- what players say
   ask(id, kind) {
@@ -46,7 +46,7 @@ export class PartnerHost {
     switch (q.phase) {
       case 'ask': if (tick - q.t0 > R.askTicks) this.lapse('expired'); else if (d > (q.kind === 'catch' ? R.catchReach + 3 : R.forget)) this.lapse('apart'); return;
       case 'approach': {
-        const there = (p) => { const m = mark(q, p.id), s = p.sim; return Math.hypot(m.x - s.x, m.z - s.z) < 0.06 && Math.sin(m.yaw) * s.fx + Math.cos(m.yaw) * s.fz > 0.985 && s.grounded; };
+        const there = (p) => { const m = mark(q, p.id), s = p.sim, d = Math.hypot(m.x - s.x, m.z - s.z), best = this.best.get(p.id) ?? 9; if (d < best - 0.005) { this.best.set(p.id, d); this.stall.set(p.id, 0); } else this.stall.set(p.id, (this.stall.get(p.id) ?? 0) + 1); return (d < 0.06 || (d < 0.25 && this.stall.get(p.id) > 30)) && /* close enough when something small is in the way */ Math.sin(m.yaw) * s.fx + Math.cos(m.yaw) * s.fz > 0.985 && s.grounded; };
         if (this.cancelled(a, t, 0.5) || this.cancelled(b, t, 0.5)) return this.end('stopped'); if (tick - q.t0 > R.approachTicks) return this.end('room'); this.rest = there(a) && there(b) ? this.rest + 1 : 0; if (this.rest < 5) return;
         if (k.type === 'travel') this.set({ phase: 'enter', t0: tick + R.settleTicks, tx: B.x, ty: B.y, tz: B.z }); else this.set({ phase: 'scene', t0: tick + R.settleTicks }); this.emit('start', q.a, q.kind); return;
       }
@@ -61,7 +61,8 @@ export class PartnerHost {
     }
   }
   lapse(why) { const q = this.pair; this.pair = null; this.emit(why, q.a, q.kind); }
-  cancelled(p, t, after) { if (t < after) return false; if (p.raw & BTN.JUMP) return true; const n = p.push > 0.45 ? (this.push.get(p.id) ?? 0) + 1 : 0; this.push.set(p.id, n); return n > 9; }
+  /** Jumping stops a moment at once. Walking away does too, but only a fresh push: a key still held from before the yes is not a change of mind. */
+  cancelled(p, t, after) { if (p.push < 0.2) this.free.add(p.id); if (t < after) return false; if (p.raw & BTN.JUMP) return true; const n = p.push > 0.45 && this.free.has(p.id) ? (this.push.get(p.id) ?? 0) + 1 : 0; this.push.set(p.id, n); return n > 9; }
   walkTogether(q, a, b, d, tick) {
     const lead = q.lead === a.id ? a : b, f = lead === a ? b : a, dy = Math.abs(a.sim.y - b.sim.y);
     if (a.sim.mode || b.sim.mode) return this.end(a.sim.mode === MODE.SWIM || b.sim.mode === MODE.SWIM ? 'water' : 'stopped'); if (a.sim.carrying || b.sim.carrying) return this.end('hands');

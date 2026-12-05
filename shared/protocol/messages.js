@@ -1,7 +1,7 @@
 import { PARTNER_KINDS } from '../constants/partner.js';
 import { BTN, CHARACTERS, EMOTES, QUICK_MESSAGES } from '../constants/game.js';
 
-export const MSG = { INPUT: 'i', ACK: 'a', EVENTS: 'e', CHOOSE: 'choose', READY: 'ready', START: 'start', EMOTE: 'emote', SAY: 'say', PING: 'mark', SKIP: 'skip', RESTART: 'restart', LOBBY: 'lobby', TIME: 't', SESSION: 'session', NOTICE: 'notice', PARTNER: 'partner' };
+export const MSG = { INPUT: 'i', ACK: 'a', EVENTS: 'e', CHOOSE: 'choose', READY: 'ready', START: 'start', EMOTE: 'emote', SAY: 'say', PING: 'mark', SKIP: 'skip', RESTART: 'restart', LOBBY: 'lobby', TIME: 't', SESSION: 'session', NOTICE: 'notice', PARTNER: 'partner', RTC: 'rtc' };
 export const ROOM_NAME = 'adventure';
 export const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // no I, L, O, 0 or 1
 export const CODE_LENGTH = 6;
@@ -35,6 +35,7 @@ export function decodeInputs(bytes) {
   return out;
 }
 
+const text = (v, n) => typeof v === 'string' && v.length <= n;
 const num = (v, lim) => typeof v === 'number' && Number.isFinite(v) && Math.abs(v) <= lim;
 export const validators = {
   [MSG.CHOOSE]: (m) => CHARACTERS.includes(m) || m === '',
@@ -43,6 +44,8 @@ export const validators = {
   [MSG.SAY]: (m) => Number.isInteger(m) && m >= 0 && m < QUICK_MESSAGES.length,
   [MSG.PING]: (m) => Array.isArray(m) && m.length === 3 && m.every((v) => num(v, 1000)),
   [MSG.PARTNER]: (m) => Array.isArray(m) && (m.length === 2 ? m[0] === 'ask' && PARTNER_KINDS.includes(m[1]) : m.length === 1 && ['yes', 'no', 'stop'].includes(m[0])),
+  // Handshake for the optional voice chat. Passed to the partner as it is, so only known shapes of modest size get through.
+  [MSG.RTC]: (m) => !!m && typeof m === 'object' && (m.k === 'bye' || ((m.k === 'hello' || m.k === 'hi') && typeof m.muted === 'boolean') || (m.k === 'muted' && typeof m.v === 'boolean') || (m.k === 'sdp' && ['offer', 'answer', 'rollback'].includes(m.type) && text(m.sdp, 12000)) || (m.k === 'ice' && text(m.c, 600) && (m.mid == null || text(m.mid, 32)) && (m.line == null || Number.isInteger(m.line)))) && Object.keys(m).length <= 4,
   [MSG.TIME]: (m) => num(m, 1e15),
   [MSG.START]: (m) => m == null, [MSG.SKIP]: (m) => m == null, [MSG.RESTART]: (m) => m == null, [MSG.LOBBY]: (m) => m == null,
 };

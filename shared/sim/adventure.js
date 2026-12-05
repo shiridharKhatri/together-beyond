@@ -4,6 +4,7 @@ import { PuzzleSystem } from './puzzles.js';
 import { createCharacterState } from './character.js';
 import { inPair, stepPlayer } from './partner.js';
 import { PartnerHost } from './partner-host.js';
+import { DialogueHost } from '../dialogue/host.js';
 
 const MAX_QUEUE = 30, TICK_SLACK = 20, IDLE_AFTER = 20;
 
@@ -13,7 +14,7 @@ export class AdventureSim {
     this.level = level; this.tick = 1; this.players = new Map(); this.events = []; this.cinematic = null; this.finished = false; this.paused = false;
     this.puzzles = new PuzzleSystem(level, { seed, saved, tick: 1 });
     this.world = new PhysicsWorld(level, this.puzzles.states);
-    this.partner = new PartnerHost(this);
+    this.partner = new PartnerHost(this); this.dialogue = new DialogueHost(this, seed);
     this.puzzles.canSee = (s, p, moving) => this.world.canSee(s, p, moving);
     this.puzzles.groundY = (x, z, y) => { const g = this.world.groundBelow(x, y, z, 12); return g ? y - g.distance : level.terrain.height(x, z); };
     if (intro && this.puzzles.checkpoint === 0) this.startCinematic('intro');
@@ -42,7 +43,7 @@ export class AdventureSim {
     const tick = ++this.tick;
     this.puzzles.floes.forEach((f, i) => this.world.setFloe(i, f));
     for (const p of this.players.values()) {
-      p.pressed = 0; p.raw = 0;
+      p.pressed = 0; p.raw = 0; p.bounced = false;
       if (!p.active) continue;
       p.budget = Math.min(p.budget + 1, 14); // one step per tick on average: bursts are fine, speed hacks are not
       let n = 0;
@@ -57,13 +58,13 @@ export class AdventureSim {
       const h = this.puzzles.hazardAt(p.sim, tick);
       if (h) this.respawn(p, h.id);
     }
-    this.partner.update(tick);
+    this.partner.update(tick); for (const e of this.events.slice()) this.dialogue.hear(e); this.dialogue.update(tick);
     return this.drain();
   }
   advance(p, i) {
     const t = Math.max(p.sim.tick, Math.min(this.tick + TICK_SLACK, Math.max(this.tick - TICK_SLACK, i.tick)));
     const before = p.sim.buttons, pair = this.partner.pair, mate = this.partner.mateOf(p.id), tied = inPair(pair, p.id) && pair.phase !== 'ask';
-    stepPlayer(this.world, p, mate, i, t, pair); const pressed = i.buttons & ~before;
+    stepPlayer(this.world, p, mate, i, t, pair); if (p.sim.bounced) p.bounced = true; const pressed = i.buttons & ~before;
     p.push = p.sim.frozen ? 0 : Math.hypot(i.mx, i.mz); p.raw |= p.sim.frozen ? 0 : pressed;
     if (!p.sim.frozen && !(tied && pair.kind !== 'hands')) { p.pressed |= pressed; p.held = i.buttons; } else p.held = 0; // hands are full
     p.aim[0] = i.ax; p.aim[1] = i.az; p.lastSeq = i.seq;

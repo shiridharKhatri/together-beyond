@@ -12,6 +12,18 @@ Last updated 4 December 2026. Chapter 1 is playable from beginning to ending by 
 - WebGPU and WebGL 2 renderers, four presets, dynamic resolution, graphics, sound, key binding and comfort settings
 - Level editor (`/?editor`) and asset gallery (`/?gallery`) in development
 
+## Fifth pass: voices, dialogue and voice chat (4 December 2026, Claude)
+
+**Voices.** 468 original lines (about 10.6 minutes, 4.7 MB) spoken by two voices blended from Kokoro-82M's stock English voices and reshaped: Luna at about 250 Hz, Sol at about 180 Hz. The generator steers the model's own melody, length and loudness per mood, makes the vocal tract smaller without changing timing, and builds laughs, giggles, gasps and shouts from syllables. Kokoro runs only on the developer's computer, from `.asset-cache`, with the weights pinned and checked.
+
+**Who speaks when.** `shared/dialogue/host.js` runs on the server, so both players hear the same line at the same moment. There is one floor: higher priority cuts in, equals queue briefly, chatter gives way. Triggers have rest periods, and takes come from a shuffled bag, so none repeats until all have been used. It covers movement, powers, puzzles, discoveries, hints after 100 seconds without progress, partner requests and everything done together, zone remarks, and chats while sitting, holding hands or idling. Jump and landing sounds are chosen on each client, because they have to come with the movement. In a scripted chapter run: 69 lines, talking 42% of the time.
+
+**In the game.** Positional sound from the speaker's mouth with distance attenuation, a stone echo in the cave, and music and forest lowered under speech. Mouth shapes come from the exact length the model gave each sound. Moods drive the face, and heads nod along. The opening and ending are narrated by Luna and Sol about each other. Subtitles, voice volume, mute, and how much they talk are under Settings, Sound. With voices muted, faces and subtitles still run.
+
+**Voice chat.** WebRTC, directly between the two browsers. The microphone is requested only when a player presses the button, sound flows only after both have done so, V mutes, and leaving stops the microphone. The server passes on the handshake and keeps nothing; there is no recording code. Real speech moves the characters' mouths.
+
+Not verified: **nobody has listened to the voices.** They were checked by a speech recogniser, by measured pitch, loudness and rhythm, and by the sound reaching the browser's audio output. Tone and charm need human ears, and `voices.json` is the place to adjust them. Voice chat was tested between two browser processes on one computer with a fake microphone, not across two networks. Strict networks need a TURN server (`ICE_SERVERS`), which this project does not provide.
+
 ## Fourth pass: partner interactions (4 December 2026, Claude)
 
 Press F near the other player for a radial menu. They accept with F or decline with X. Nothing starts without a yes.
@@ -123,7 +135,7 @@ Differences from the brief:
 
 - **No two people have played it yet.** Scripted players take about four minutes because they never explore, talk or fail. The 15 to 30 minute target is an estimate, and puzzle clarity needs real players.
 - Characters have fists without fingers, and the two players can overlap when standing in the same spot; they do not push each other.
-- Sound levels and mix were checked by file (all 57 decode and are audible), not by ear.
+- Sound levels and mix, apart from the voices, were checked by file (all 57 decode and are audible), not by ear.
 - Controller support follows the standard mapping but was not tried on a physical controller.
 - Not played through in real Safari or Firefox, or between two networks.
 - Running the game in two tabs of one window pauses the hidden one. This is browser behaviour.

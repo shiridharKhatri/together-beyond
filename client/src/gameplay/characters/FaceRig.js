@@ -30,13 +30,15 @@ export class FaceRig {
   constructor(char) {
     this.u = Object.fromEntries([...KEYS, 'x', 'y'].map((k) => [k, uniform(CALM[k] ?? 0)])); this.mood = 'calm'; this.held = null; this.blink = 1.5 + Math.random() * 3; this.lid = 0; this.dart = [0, 0]; this.dartIn = 1; this.material = faceMaterial(LOOKS[char], this.u);
   }
+  /** Move the mouth with speech: how open and how round, 0..1 each. Null when silent. */
+  talk(shape) { this.speech = shape; }
   feel(mood, seconds = 1.5) { this.held = { mood, left: seconds }; }
   /** @param base mood from what the body is doing. @param look where the eyes point, -1..1 each way. */
   update(dt, base, look) {
     if (this.held && (this.held.left -= dt) <= 0) this.held = null; const goal = MOODS[this.held?.mood ?? base] ?? CALM, k = 1 - Math.exp(-dt * 13);
     if ((this.blink -= dt) < 0) { this.blink = Math.random() < 0.18 ? 0.28 : 2.2 + Math.random() * 3.6; this.lid = 1; } this.lid = Math.max(0, this.lid - dt / 0.17); const shut = Math.sin(Math.min(1, this.lid) * Math.PI);
     if ((this.dartIn -= dt) < 0) { this.dartIn = 0.7 + Math.random() * 2.4; const still = Math.random() < 0.45 ? 0 : 1; this.dart = [(Math.random() - 0.5) * 0.45 * still, (Math.random() - 0.5) * 0.22 * still]; }
-    for (const n of KEYS) this.u[n].value += (goal[n] - this.u[n].value) * k; this.shut = (this.shut ?? 1) + (goal.open - (this.shut ?? 1)) * k; this.u.open.value = this.shut * (1 - shut);
+    for (const n of KEYS) this.u[n].value += (goal[n] - this.u[n].value) * k; const say = this.speech; if (say) { const q = 1 - Math.exp(-dt * 42); this.lips ??= { o: 0, r: 0 }; this.lips.o += (say[0] - this.lips.o) * q; this.lips.r += (say[1] - this.lips.r) * q; this.u.mouth.value = Math.max(say[2] ?? 0, this.lips.o ** 0.8 * 1.3); this.u.round.value = this.lips.r; this.u.smile.value = goal.smile * (0.35 + 0.65 * (1 - this.lips.r)); } else this.lips = null; this.shut = (this.shut ?? 1) + (goal.open - (this.shut ?? 1)) * k; this.u.open.value = this.shut * (1 - shut);
     const e = 1 - Math.exp(-dt * 24); this.u.x.value += (THREE.MathUtils.clamp(look[0] + this.dart[0], -1, 1) - this.u.x.value) * e; this.u.y.value += (THREE.MathUtils.clamp(look[1] + this.dart[1], -1, 1) - this.u.y.value) * e;
   }
   dispose() { this.material.dispose(); }

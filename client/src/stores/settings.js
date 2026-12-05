@@ -2,11 +2,11 @@ import { createStore } from './store.js';
 import { PRESETS } from './presets.js';
 
 export { PRESETS };
-export const DEFAULT_KEYS = { forward: 'KeyW', back: 'KeyS', left: 'KeyA', right: 'KeyD', jump: 'Space', sprint: 'ShiftLeft', interact: 'KeyE', ability: 'KeyQ', ability2: 'KeyR', coop: 'KeyF', decline: 'KeyX', ping: 'KeyG', objectives: 'Tab', emotes: 'KeyB', pause: 'Escape' };
+export const DEFAULT_KEYS = { forward: 'KeyW', back: 'KeyS', left: 'KeyA', right: 'KeyD', jump: 'Space', sprint: 'ShiftLeft', interact: 'KeyE', ability: 'KeyQ', ability2: 'KeyR', coop: 'KeyF', decline: 'KeyX', mic: 'KeyV', ping: 'KeyG', objectives: 'Tab', emotes: 'KeyB', pause: 'Escape' };
 const VERSION = 1, KEY = 'tb.settings';
 const DEFAULTS = {
   version: VERSION, name: '', preset: 'auto', graphics: { ...PRESETS.high }, dynamicResolution: true, fpsTarget: 60, showPerf: false, renderer: 'auto',
-  audio: { master: 0.8, music: 0.6, ambience: 0.8, effects: 0.9, ui: 0.6 }, keys: { ...DEFAULT_KEYS },
+  audio: { master: 0.8, music: 0.6, ambience: 0.8, effects: 0.9, ui: 0.6, voice: 1, chat: 1 }, chatPlaced: false, voiceMuted: false, chatter: 'all', keys: { ...DEFAULT_KEYS },
   sensitivity: 1, padSensitivity: 1, invertY: false, deadzone: 0.16, cameraDistance: 1, reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches, subtitles: true, textScale: 1, highContrast: false,
 };
 function load() {

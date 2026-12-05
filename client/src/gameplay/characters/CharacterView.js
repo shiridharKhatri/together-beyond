@@ -44,7 +44,7 @@ export class CharacterView {
     const st = this.animator.state, act = this.animator.action?.name; let mood = 'calm';
     if (st === 'fall') mood = s.vy < -11 ? 'scared' : 'wow'; else if (st === 'jumpLoop') mood = 'happy'; else if (st === 'climb' || (s.carrying && speed > 0.3)) mood = 'effort'; else if (act === 'dance' || act === 'cheer') mood = 'joy'; else if (act === 'wave' || st === 'sprint') mood = 'happy'; else if (act === 'sit') mood = 'sleepy';
     if (this.mood) mood = this.mood;
-    if (s.landed > 13) this.feel('effort', 0.5); this.face.update(dt, mood, this.animator.gaze.eye);
+    if (s.landed > 13) this.feel('effort', 0.5); const v = this.voice && !this.voice.done ? this.voice : null; if (v) { v.mouth(this.lips ??= [0, 0, 0]); this.lips[2] = v.grin ?? 0; } this.animator.speech = v ? this.lips[0] : this.live ?? 0; this.face.talk(v ? this.lips : this.live > 0.02 ? (this.liveLips ??= [0, 0.15], this.liveLips[0] = this.live, this.liveLips) : null); this.face.update(dt, mood, this.animator.gaze.eye);
   }
   feel(mood, seconds) { this.face.feel(mood, seconds); }
   /** Look at a world position for a while. */
@@ -52,7 +52,9 @@ export class CharacterView {
   /** World position for a carried object. Follows the body exactly, so it can never drift through the chest. */
   carryPoint(out = new THREE.Vector3()) { const H = CharacterAnimator.HOLD; this.root.updateWorldMatrix(true, false); return out.set(0, H.up, H.forward).applyMatrix4(this.root.matrixWorld); }
   cast(at = null, ok = true) { this.glow.value = 1; this.animator.play('spell', { speed: 1.15 }); if (at) this.glance(at, 1.2); this.feel(ok ? 'focus' : 'sad', ok ? 0.7 : 1.1); }
+  /** World position of the mouth. */
+  head(out = new THREE.Vector3()) { return out.set(0, 0.2, 0.3).applyMatrix4(this.animator.bones.head.matrixWorld); }
   hand(out = new THREE.Vector3()) { return (this.animator.bones.handr ?? this.root).getWorldPosition(out); }
-  emote(name, partner = null) { const a = this.animator; if (name === 'wave') { a.play('wave'); if (partner) this.pal = { view: partner, left: 2.4, x: 0, z: 1 }; } else if (name === 'dance') a.play('dance'); else if (name === 'sit') a.play('sitDown'); else if (name === 'cheer') { a.play('cheer'); this.feel('joy', 1.8); } }
+  emote(name, partner = null) { const a = this.animator; if (name === 'wave') { a.play('wave'); if (partner) this.pal = { view: partner, left: 2.4, x: 0, z: 1 }; } else if (name === 'dance') a.play('dance'); else if (name === 'sit') a.play('sitDown'); else if (name === 'laugh') { a.play('laughing'); this.feel('joy', 1.4); } else if (name === 'cheer') { a.play('cheer'); this.feel('joy', 1.8); } }
   dispose() { this.face.dispose(); this.root.removeFromParent(); this.root.traverse((o) => { if (o.isMesh) o.material.dispose(); o.skeleton?.dispose(); }); }
 }

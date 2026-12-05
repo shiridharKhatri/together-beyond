@@ -1,7 +1,7 @@
 import { BTN, DT, MODE, MOVE, TICK_RATE } from '../constants/game.js';
 import { LOADS, PARTNER, PARTNER_RULES as R } from '../constants/partner.js';
 import { DANCE_PATH } from '../level-data/dance-path.js';
-import { stepCharacter } from './character.js';
+import { inValley, stepCharacter } from './character.js';
 
 /*
  * Two people doing something together.
@@ -126,15 +126,18 @@ export function whyNot(pw, kind, a, b, pair = null) {
 }
 const flat = (pw, x, y, z) => { const g = pw.groundBelow(x, y + 0.6, z, 1.2); return g && g.up > 0.8 ? y + 0.6 - g.distance : null; };
 /** Level, empty ground near the two of them with room for both. Prefers where they already stand. */
-export function findStage(pw, kind, a, b) {
+const BODY = MOVE.radius + MOVE.offset + 0.01;
+export function findStage(pw, kind, a, b, trace = null) {
+  const no = (why) => { if (trace) trace[why] = (trace[why] ?? 0) + 1; };
   const k = PARTNER[kind], mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2, my = (a.y + b.y) / 2, d = Math.hypot(b.x - a.x, b.z - a.z), along = k.beside ? Math.atan2(a.fx, a.fz) : d > 0.15 ? Math.atan2(b.x - a.x, b.z - a.z) : Math.atan2(a.fx, a.fz), tries = kind === 'dance' ? [0] : [0, 0.5, -0.5, 1, -1, 1.57, -1.57, 2.4, -2.4, 3.14];
   if (k.beside && (b.x - a.x) * a.fz - (b.z - a.z) * a.fx < 0) tries.reverse();
-  for (const [ox, oz] of [[0, 0], [0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5], [0.9, 0.9], [-0.9, -0.9], [0.9, -0.9], [-0.9, 0.9]]) for (const r of tries) {
-    const x = mx + ox, z = mz + oz, y = flat(pw, x, my, z); if (y === null) continue; const stage = { kind, a: 'a', b: 'b', x, y, z, yaw: along + r }, A = mark(stage, 'a'), B = mark(stage, 'b'), ya = flat(pw, A.x, y, A.z), yb = flat(pw, B.x, y, B.z);
-    if (ya === null || yb === null || Math.abs(ya - yb) > 0.16 || Math.abs(ya - y) > 0.2 || pw.waterAt(x, y + 0.25, z, pw.lastTick)) continue;
-    if (!pw.headroom(A.x, ya, A.z, MOVE.height) || !pw.headroom(B.x, yb, B.z, MOVE.height)) continue;
-    const reach = (p, m) => { const l = Math.hypot(m.x - p.x, m.z - p.z); return l < 0.1 || pw.clearWay(p.x, p.y + 0.8, p.z, (m.x - p.x) / l, (m.z - p.z) / l, l); }; if (!reach(a, A) || !reach(b, B)) continue;
-    if (k.room) { let ok = true; for (let i = 0; i < 8 && ok; i++) { const q = i / 8 * Math.PI * 2, gx = x + Math.sin(q) * k.room, gz = z + Math.cos(q) * k.room, g = flat(pw, gx, y, gz); ok = g !== null && Math.abs(g - y) < 0.34 && pw.clearWay(x, y + 0.8, z, Math.sin(q), Math.cos(q), k.room + 0.25); } if (!ok) continue; }
+  for (const [ox, oz] of [[0, 0], [0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5], [0.9, 0.9], [-0.9, -0.9], [0.9, -0.9], [-0.9, 0.9], [1.6, 0], [-1.6, 0], [0, 1.6], [0, -1.6], [1.4, 1.4], [-1.4, -1.4], [1.4, -1.4], [-1.4, 1.4]]) for (const r of tries) {
+    const x = mx + ox, z = mz + oz, y = flat(pw, x, my, z); if (y === null) { no('centre'); continue; } const stage = { kind, a: 'a', b: 'b', x, y, z, yaw: along + r }, A = mark(stage, 'a'), B = mark(stage, 'b'), ya = flat(pw, A.x, y, A.z), yb = flat(pw, B.x, y, B.z);
+    if (!inValley(pw.level, A.x, A.z, 0.08) || !inValley(pw.level, B.x, B.z, 0.08)) { no('edge'); continue; }
+    if (ya === null || yb === null || Math.abs(ya - yb) > 0.16 || Math.abs(ya - y) > 0.2 || pw.waterAt(x, y + 0.25, z, pw.lastTick)) { no('uneven'); continue; }
+    if (!pw.headroom(A.x, ya, A.z, MOVE.height, BODY) || !pw.headroom(B.x, yb, B.z, MOVE.height, BODY)) { no('headroom'); continue; } // as wide as the real body and its skin, or the walk-in stops short
+    const reach = (p, m) => { const l = Math.hypot(m.x - p.x, m.z - p.z); return l < 0.1 || pw.clearWay(p.x, p.y + 0.8, p.z, (m.x - p.x) / l, (m.z - p.z) / l, l); }; if (!reach(a, A) || !reach(b, B)) { no('reach'); continue; }
+    if (k.room) { let ok = true; for (let i = 0; i < 8 && ok; i++) { const q = i / 8 * Math.PI * 2, gx = x + Math.sin(q) * k.room, gz = z + Math.cos(q) * k.room, g = flat(pw, gx, y, gz); ok = g !== null && Math.abs(g - y) < 0.34 && pw.clearWay(x, y + 0.8, z, Math.sin(q), Math.cos(q), k.room + 0.25); } if (!ok) { no('room'); continue; } }
     return { x, y: (ya + yb) / 2, z, yaw: along + r };
   }
   return null;
@@ -149,7 +152,7 @@ export function findLedge(pw, a, b) {
     const ty = low.y + R.climbMax + 0.1 - top.distance; let broad = 0; for (let i = 0; i < 8; i++) { const q = i / 8 * Math.PI * 2, g = pw.groundBelow(tx + Math.sin(q) * 0.36, ty + 0.4, tz + Math.cos(q) * 0.36, 0.65); if (g?.up > 0.75) broad++; } if (broad < 7) continue; // room to stand, not a post or a pebble
     const p = { kind: 'climb', a: 'a', b: 'b', x: fx, y: low.y, z: fz, yaw, tx, ty, tz, v }; if (v && Math.abs(ty - a.y) > 0.35) continue;
     for (const side of v ? [1, 2] : [0]) {
-      p.v = side; p.y = low.y; const A = mark(p, 'a'), B = mark(p, 'b'), gb = flat(pw, B.x, low.y, B.z), ga = flat(pw, A.x, v ? ty : low.y, A.z); if (gb === null || ga === null || Math.abs(gb - low.y) > 0.4 || Math.abs(ga - (v ? ty : low.y)) > 0.3) continue;
+      p.v = side; p.y = low.y; const A = mark(p, 'a'), B = mark(p, 'b'); if (!inValley(pw.level, A.x, A.z, 0.08) || !inValley(pw.level, B.x, B.z, 0.08) || !inValley(pw.level, tx, tz, 0.08)) continue; const gb = flat(pw, B.x, low.y, B.z), ga = flat(pw, A.x, v ? ty : low.y, A.z); if (gb === null || ga === null || Math.abs(gb - low.y) > 0.4 || Math.abs(ga - (v ? ty : low.y)) > 0.3) continue;
       if (!pw.headroom(tx, ty, tz, MOVE.height) || !pw.headroom(A.x, ga, A.z, MOVE.height) || !pw.headroom(B.x, gb, B.z, MOVE.height)) continue;
       p.y = gb; let ok = true; for (let t = 0.3; t < 1.75 && ok; t += 0.08) { const q = climbPath(p, t); ok = pw.headroom(q.x, q.y + 0.05, q.z, MOVE.height - 0.1, MOVE.radius - 0.06); } if (ok) return p; // nothing in the way of the whole path, including invisible barriers
     }
@@ -158,7 +161,7 @@ export function findLedge(pw, a, b) {
 }
 /** Somewhere to set a passenger down: in front or behind first, then around the leader. Falls back to the leader's own spot. */
 export function findExit(pw, kind, s) {
-  const yaw = Math.atan2(s.fx, s.fz); for (const o of kind === 'carry' ? [0, 0.8, -0.8, 1.6, -1.6, 2.4, -2.4, Math.PI] : [Math.PI, 2.4, -2.4, 1.6, -1.6, 0.8, -0.8, 0]) { const dx = Math.sin(yaw + o), dz = Math.cos(yaw + o), x = s.x + dx * 0.85, z = s.z + dz * 0.85, y = flat(pw, x, s.y, z); if (y !== null && Math.abs(y - s.y) < 0.4 && pw.headroom(x, y, z, MOVE.height) && pw.clearWay(s.x, s.y + 0.8, s.z, dx, dz, 0.85)) return { x, y, z }; }
+  const yaw = Math.atan2(s.fx, s.fz); for (const o of kind === 'carry' ? [0, 0.8, -0.8, 1.6, -1.6, 2.4, -2.4, Math.PI] : [Math.PI, 2.4, -2.4, 1.6, -1.6, 0.8, -0.8, 0]) { const dx = Math.sin(yaw + o), dz = Math.cos(yaw + o), x = s.x + dx * 0.85, z = s.z + dz * 0.85, y = flat(pw, x, s.y, z); if (y !== null && inValley(pw.level, x, z, 0.05) && Math.abs(y - s.y) < 0.4 && pw.headroom(x, y, z, MOVE.height) && pw.clearWay(s.x, s.y + 0.8, s.z, dx, dz, 0.85)) return { x, y, z }; }
   return { x: s.x, y: s.y, z: s.z };
 }
 export { secs };

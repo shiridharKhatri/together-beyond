@@ -12,6 +12,8 @@ With `NODE_ENV=production`, an unreachable MongoDB stops startup rather than sil
 
 **HTTPS is required in practice.** Browsers only expose WebGPU and the clipboard on secure origins, and the client uses `wss://` automatically when the page is HTTPS. Put a TLS proxy in front, such as `deploy/nginx.conf`, and set `TRUST_PROXY=1`.
 
+**Voice chat** also needs https. Players' browsers connect to each other directly and find each other through `ICE_SERVERS` (default: one public STUN server). Players behind strict firewalls need a TURN server of your own in that list; its credentials are sent to players, so use short-lived ones.
+
 **Docker:** `docker compose -f deploy/docker-compose.yml up --build` runs the game and MongoDB.
 
 **Split hosting:** upload `client/dist` to any static host with a rewrite of `/play/*` to `/index.html`, build with `VITE_SERVER_URL=wss://your-server`, and add the static origin to `ALLOWED_ORIGINS`.

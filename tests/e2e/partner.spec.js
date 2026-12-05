@@ -34,6 +34,14 @@ test('asking, declining, and every moment on the spot', async ({}, info) => {
   await meet(); await ask(A, B, 'sit'); await reach('sit:scene'); for (const t of [900, 1800]) { await A.waitForTimeout(t); await shot('sit'); } await drawn({ hands: 0.25, hatOff: true }); await go(B, { buttons: 1 }); await reach(''); await go(B, { buttons: 0 }); expect([...g.a.errors, ...g.b.errors]).toEqual([]);
 });
 
+test('accepting while still holding a movement key starts every moment', async ({}, info) => {
+  await begin(info); for (const [kind, from, to] of [['hug', A, B], ['highfive', B, A], ['piggyback', A, B], ['sit', B, A]]) {
+    await meet(); for (const p of [A, B]) await p.evaluate(() => { window.__tb.game.driver = null; }); await from.keyboard.press('KeyF'); await from.locator(`.ring button[data-kind=${kind}]`).click(); await expect(to.getByRole('alertdialog', { name: 'Your partner is asking' })).toBeVisible();
+    await to.locator('canvas').click({ position: { x: 5, y: 5 } }); await to.keyboard.down('KeyW'); await from.keyboard.down('KeyD'); await to.waitForTimeout(300); await to.keyboard.press('KeyF');
+    await reach(kind === 'piggyback' ? 'piggyback:hold' : `${kind}:scene`, 9000); await shot(`held-keys-${kind}`); await to.keyboard.up('KeyW'); await from.keyboard.up('KeyD'); if (kind === 'piggyback' || kind === 'sit') { await to.keyboard.press('KeyX'); await reach(''); } else await reach('', 9000); for (const p of [A, B]) await instrument(p);
+  } expect([...g.a.errors, ...g.b.errors]).toEqual([]);
+});
+
 test('walking and running hand in hand', async ({}, info) => {
   await begin(info); await meet(); await ask(A, B, 'hands'); await reach('hands:hold'); await A.waitForTimeout(800); await shot('hands'); const gap = async () => { const [a, b] = [await where(A), await where(B)]; return Math.hypot(a.x - b.x, a.z - b.z); }; expect(await gap()).toBeLessThan(1.3); for (const p of [A, B]) await p.evaluate(() => { window.__seen.length = 0; });
   await go(A, { to: [0, 119], pace: 0.45 }); await A.waitForTimeout(1500); await shot('hands-walk'); await go(A, { to: [-3, 131], pace: 1 }); await A.waitForTimeout(1300); await shot('hands-run'); await drawn({ hands: 0.2, speed: 11 }); expect(await gap()).toBeLessThan(1.5); await go(A, { to: null }); await A.waitForTimeout(600);

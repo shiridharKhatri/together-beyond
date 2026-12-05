@@ -55,7 +55,7 @@ export class AdventureRoom extends Room {
 
   // ---------------------------------------------------------------- membership
   onJoin(client, options) {
-    client.userData = { says: new RateLimiter(6, 5000), asks: new RateLimiter(10, 5000) };
+    client.userData = { says: new RateLimiter(6, 5000), asks: new RateLimiter(10, 5000), rtc: new RateLimiter(120, 10000) };
     const p = new PlayerState(), others = [...this.state.players.values()];
     p.name = cleanName(options?.name) || `Traveller ${others.length + 1}`;
     const taken = others.map((o) => o.char);
@@ -63,7 +63,7 @@ export class AdventureRoom extends Room {
     p.char = this.sim ? CHARACTERS.find((c) => !taken.includes(c)) : CHARACTERS.includes(options?.char) && !taken.includes(options.char) ? options.char : '';
     this.state.players.set(client.sessionId, p);
     if (!this.state.players.get(this.state.host)) this.state.host = client.sessionId;
-    client.send(MSG.SESSION, { adventureId: this.adventureId });
+    client.send(MSG.SESSION, { adventureId: this.adventureId, iceServers: config.iceServers });
     if (this.sim) { this.sim.addPlayer(client.sessionId, p.char); this.resumeIfWhole(); }
   }
   onDrop(client) {
@@ -73,7 +73,7 @@ export class AdventureRoom extends Room {
   }
   onReconnect(client) {
     const p = this.state.players.get(client.sessionId); if (!p) return;
-    p.connected = true; client.send(MSG.SESSION, { adventureId: this.adventureId }); this.sim?.setActive(client.sessionId, true); this.resumeIfWhole();
+    p.connected = true; client.send(MSG.SESSION, { adventureId: this.adventureId, iceServers: config.iceServers }); this.sim?.setActive(client.sessionId, true); this.resumeIfWhole();
   }
   onLeave(client) {
     this.state.players.delete(client.sessionId);
@@ -94,9 +94,10 @@ export class AdventureRoom extends Room {
       case MSG.READY: if (lobby && p.char) p.ready = m; break;
       case MSG.START: if (lobby && client.sessionId === this.state.host) this.begin(client); break;
       case MSG.EMOTE: this.sim?.emote(client.sessionId, m); break;
-      case MSG.SAY: if (client.userData.says.allow('say')) this.broadcast(MSG.EVENTS, [{ type: 'say', by: client.sessionId, n: m }]); break;
-      case MSG.PING: if (client.userData.says.allow('mark')) this.broadcast(MSG.EVENTS, [{ type: 'mark', by: client.sessionId, pos: m }]); break;
+      case MSG.SAY: if (client.userData.says.allow('say')) { this.broadcast(MSG.EVENTS, [{ type: 'say', by: client.sessionId, n: m }]); this.sim?.dialogue.quick(client.sessionId, m); } break;
+      case MSG.PING: if (client.userData.says.allow('mark')) { this.broadcast(MSG.EVENTS, [{ type: 'mark', by: client.sessionId, pos: m }]); this.sim?.dialogue.mark(client.sessionId); } break;
       case MSG.PARTNER: { const h = this.sim?.partner; if (!h || this.state.waiting || !client.userData.asks.allow('ask')) break; if (m[0] === 'ask') h.ask(client.sessionId, m[1]); else if (m[0] === 'stop') h.stop(client.sessionId); else h.answer(client.sessionId, m[0] === 'yes'); break; }
+      case MSG.RTC: if (client.userData.rtc.allow('rtc')) for (const c of this.clients) if (c !== client) c.send(MSG.RTC, m); break; // handed to the partner, not read or kept
       case MSG.SKIP: this.sim?.voteSkip(client.sessionId); break;
       case MSG.RESTART: if (this.sim && !this.sim.cinematic && this.state.phase === 'playing') this.sim.restartCheckpoint(); break;
       case MSG.LOBBY: if (!lobby) this.toLobby(); break;

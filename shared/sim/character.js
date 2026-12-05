@@ -35,6 +35,9 @@ const NO_OPTIONS = {};
 /** Fit the character's capsule to what it is carrying. Returns the height of its centre above the feet. */
 function fit(collider, height, radius) { if (collider.fitH !== height || collider.fitR !== radius) { collider.setRadius(radius); collider.setHalfHeight(height / 2 - radius); collider.fitH = height; collider.fitR = radius; } return height / 2 + MOVE.offset; }
 
+/** Is (x, z) inside the hard limits of the valley that stepCharacter enforces? */
+export function inValley(level, x, z, margin = 0) { const t = level.terrain, v = t.valley(z); return Math.abs(x - v.x) <= v.w + 1.4 - margin && z <= t.spec.endMaxZ + 1 - margin && z >= t.spec.endMinZ - 1 + margin; }
+
 /**
  * Advance one character by one fixed tick. Deterministic given (state, input, world state, tick).
  * @param o for partnered movement: {walk, run, sprint, jump, turn, height, radius, loaded} limits, or drive: {vx, vz, fx, fz} to steer directly

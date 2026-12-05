@@ -31,5 +31,5 @@ export const ABILITIES = {
 };
 export const FLOE = { max: 3, life: 10, half: [1.3, 0.16, 1.3], reach: 5.5 };
 export const INTERACT_RANGE = 1.9;
-export const EMOTES = ['wave', 'dance', 'sit', 'cheer'];
+export const EMOTES = ['wave', 'laugh', 'cheer', 'dance', 'sit'];
 export const QUICK_MESSAGES = ['Over here!', 'Wait for me', 'Ready?', 'Now!', 'Your turn', 'Nice one!', 'Look at this', 'Try again'];

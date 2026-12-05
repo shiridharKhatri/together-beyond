@@ -19,7 +19,7 @@ export const PARTNER = {
 };
 export const PARTNER_KINDS = Object.keys(PARTNER);
 export const PARTNER_RULES = {
-  near: 3.4, forget: 7, askTicks: 60 * 12, approachTicks: 60 * 4, settleTicks: 14, afterNo: 60 * 3,
+  near: 3.4, forget: 7, askTicks: 60 * 12, approachTicks: 60 * 6, settleTicks: 14, afterNo: 60 * 3,
   side: 1.04, letGo: 1.75, climbMin: 0.9, climbMax: 2.5, catchMax: 9, catchReach: 6,
 };
 /** How a leader moves. Two people are slower and heavier than one. */

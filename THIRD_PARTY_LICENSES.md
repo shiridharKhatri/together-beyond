@@ -96,6 +96,10 @@ The Carnegie Mellon recordings are not CC0. Their site calls the dataset free fo
 
 Luna and Sol are assembled, recoloured and given new faces from KayKit Adventurers. Terrain textures are normalised from the Poly Haven originals.
 
+## Voices
+
+Luna and Sol speak original lines written for this game. They were generated on a developer's computer with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) by hexgrad (Apache-2.0, weights checked against the published SHA-256), from blends of its stock English voices. The model card states it was trained on permissive or non-copyrighted audio. No real person was recorded or imitated. Neither the model nor any of its tools are part of the game. Tools used while generating: kokoro and misaki (Apache-2.0), PyTorch (BSD-3-Clause), spaCy (MIT), eSpeak NG and phonemizer for unknown words (GPL-3.0, not distributed), faster-whisper for checking (MIT), FFmpeg with LAME for MP3.
+
 ## Fonts
 
 - Alegreya and Alegreya Sans, Huerta Tipográfica, [SIL Open Font License 1.1](https://openfontlicense.org/), via Fontsource.

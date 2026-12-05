@@ -5,17 +5,18 @@ import { hud } from '../../stores/store.js';
 const V = new THREE.Vector3(), VERB = { freeze: 'Freeze', crystal: 'Light the crystal', reveal: 'Reveal the runes', slow: 'Slow it down', grow: 'Grow', power: 'Kindle', move: 'Move' };
 /** Turns simulation state into the few facts the HUD shows. Runs at 10 Hz; markers are positioned directly on DOM nodes. */
 export class HudFeed {
-  constructor(game) { this.game = game; this.queue = []; this.next = 0; this.until = 0; this.marks = []; this.nodes = {}; }
-  reset() { this.queue.length = 0; this.until = 0; this.marks.length = 0; hud.set({ memoriesTotal: this.game.world.level.entities.filter((e) => e.type === 'collectible').length }); }
+  constructor(game) { this.game = game; this.next = 0; this.until = 0; this.marks = []; this.nodes = {}; }
+  reset() { this.until = 0; this.marks.length = 0; hud.set({ memoriesTotal: this.game.world.level.entities.filter((e) => e.type === 'collectible').length }); }
   toast(text, kind = 'info') { const id = performance.now(); hud.set({ toast: { text, kind, id } }); clearTimeout(this.toastT); this.toastT = setTimeout(() => hud.get().toast?.id === id && hud.set({ toast: null }), 3600); }
   memory(text) { hud.set({ memory: text }); clearTimeout(this.memT); this.memT = setTimeout(() => hud.set({ memory: null }), 6500); }
-  caption(text, duration) { this.queue.length = 0; hud.set({ subtitle: { text } }); this.until = performance.now() + duration * 1000 - 300; }
-  story(lines) { for (const [who, text] of lines) this.queue.push({ who, text, ms: 1500 + text.length * 48 }); }
+  caption(text, duration) { this.spoken = null; hud.set({ subtitle: { text } }); this.until = performance.now() + duration * 1000 - 300; }
+  /** Subtitle for a spoken line. Lasts as long as the voice, and never too short to read. */
+  speech(line, seconds) { if (line.aside && this.spoken && !this.spoken.aside && performance.now() < this.until) return; this.spoken = line; hud.set({ subtitle: line }); this.until = performance.now() + Math.max(seconds * 1000 + 350, 700 + line.text.length * 34); }
   say(by, text, aside = false) { const p = this.game.session?.state.players.get(by); if (p) hud.set({ chat: { name: p.name, char: p.char, text, aside, id: performance.now() } }); clearTimeout(this.chatT); this.chatT = setTimeout(() => hud.set({ chat: null }), 4200); }
   mark(by, pos) { const p = this.game.session?.state.players.get(by); this.marks = this.marks.filter((m) => m.by !== by); if (p) this.marks.push({ by, pos, char: p.char, until: performance.now() + 7000 }); hud.set({ marks: this.marks.map((m) => ({ by: m.by, char: m.char })) }); }
 
   update(dt, now, S, me) {
-    if (now > this.until) { const n = this.queue.shift(); if (n) { const p = [...S.state.players.values()].find((x) => x.char === n.who); hud.set({ subtitle: { who: n.who, name: n.who === 'luna' ? 'Luna' : 'Sol', text: n.text, player: p?.name } }); this.until = now + n.ms; } else if (hud.get().subtitle) hud.set({ subtitle: null }); }
+    if (now > this.until && hud.get().subtitle) hud.set({ subtitle: null });
     const partner = [...S.state.players].find(([id]) => id !== S.me), ps = partner && S.views.get(partner[0])?.state; this.place('partner', ps && [ps.x, ps.y + 2.15, ps.z], me); const lvl = this.game.world.level, obj = lvl.objectives[S.state.objective], f = obj?.focus?.[S.char], fe = f && lvl.byId.get(f); this.place('goal', fe && !S.state.cinematic ? S.helper.posOf(fe, S.clock.tick).map((v, i) => v + (i === 1 ? 2 : 0)) : null, me);
     for (const m of this.marks) { if (now > m.until) m.dead = true; this.place(`mark-${m.by}`, m.dead ? null : m.pos, me); } if (this.marks.some((m) => m.dead)) { this.marks = this.marks.filter((m) => !m.dead); hud.set({ marks: this.marks.map((m) => ({ by: m.by, char: m.char })) }); }
     if (now < this.next) return; this.next = now + 100; const s = S.state, h = S.helper, st = s.entities, prompts = [], aim = this.game.rig.forward; h.tick = S.clock.tick;

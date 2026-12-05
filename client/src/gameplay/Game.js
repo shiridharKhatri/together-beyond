@@ -11,6 +11,7 @@ import { CameraRig } from '../engine/camera/CameraRig.js';
 import { audio } from '../engine/audio/AudioManager.js';
 import { bus } from '../engine/events/bus.js';
 import { NetClient } from '../engine/networking/NetClient.js';
+import { VoiceChat } from '../engine/networking/VoiceChat.js';
 import { Predictor, TickClock } from '../engine/networking/Prediction.js';
 import { Interpolator } from '../engine/networking/Interpolator.js';
 import { PerfMonitor } from '../engine/optimization/PerfMonitor.js';
@@ -23,12 +24,13 @@ import { inPair, mark, other, whyNot } from '@tb/shared/sim/partner.js';
 import { PARTNER, PARTNER_KINDS, PARTNER_RULES, PARTNER_WHY } from '@tb/shared/constants/partner.js';
 import { HudFeed } from './progression/HudFeed.js';
 import { Soundscape } from './progression/Soundscape.js';
+import { Dialogue } from './progression/Dialogue.js';
 
 const MAX_STEPS = 6;
 
 /** Top-level engine controller. React talks to it through stores and a handful of methods; it never renders through React. */
 export class Game {
-  constructor(canvas) { this.canvas = canvas; this.net = new NetClient(bus, () => this.world.loadTravellers()); this.off = []; this.time = 0; this.acc = 0; this.last = 0; this.session = null; this.perf = new PerfMonitor(); this.hudFeed = new HudFeed(this); }
+  constructor(canvas) { this.canvas = canvas; this.net = new NetClient(bus, () => this.world.loadTravellers()); this.off = []; this.chat = new VoiceChat(this.net, bus); this.time = 0; this.acc = 0; this.last = 0; this.session = null; this.perf = new PerfMonitor(); this.hudFeed = new HudFeed(this); }
 
   async boot() {
     app.set({ screen: 'boot', error: null, loading: { done: 0, total: 1, label: 'Waking the renderer' } });
@@ -38,7 +40,7 @@ export class Game {
   }
   async loadWorld() {
     const g = settings.get().graphics; this.world?.dispose(); const w = new ChapterWorld('forgotten-forest', this.assets, this.renderer, g); await w.load((label) => app.set({ loading: { ...app.get().loading, stage: label } })); this.world = w; this.rig.camera = this.camera; this.menuCamera(0); w.vegetation.prewarm(this.camera); w.atmosphere.update(1, this.camera.position, 0);
-    this.renderer.configure(w.scene, this.camera, g); app.set({ loading: { ...app.get().loading, stage: 'Preparing shaders' } }); await this.renderer.warm(w.scene, this.camera); this.sound = new Soundscape(w.level);
+    this.renderer.configure(w.scene, this.camera, g); app.set({ loading: { ...app.get().loading, stage: 'Preparing shaders' } }); await this.renderer.warm(w.scene, this.camera); this.sound = new Soundscape(w.level); this.dialogue ??= new Dialogue(this);
   }
   bind() {
     const on = (t, f) => this.off.push(bus.on(t, f)), ev = (t, e, f) => { t.addEventListener(e, f); this.off.push(() => t.removeEventListener(e, f)); };
@@ -51,6 +53,7 @@ export class Game {
 
   // ---------------------------------------------------------------- session
   onState(s) {
+    this.chat.presence([...s.players].some(([id, p]) => id !== this.net.room?.sessionId && p.connected));
     if (s.phase === 'lobby') { if (this.session) this.endSession(); if (app.get().screen !== 'lobby') { app.set({ screen: 'lobby', paused: false }); audio.playMusic('menu'); } return; }
     if (!this.session && s.entities.size >= this.world.level.entities.length) this.beginSession(s); const S = this.session; if (!S) return;
     const now = performance.now(); if (s.tick !== S.lastTick) { S.lastTick = s.tick; S.director.read(s.pair, s.tick); S.predictor.pair = S.director.now ?? null; for (const [id, p] of s.players) { const track = () => ({ interp: new Interpolator(this.world.level, s.entities), out: {} }); if (id !== S.me && !S.remote.has(id)) S.remote.set(id, track()); (id === S.me ? (S.mirror ??= track()) : S.remote.get(id)).interp.push(p, s.tick, now); } } // our own snapshots matter too, while someone carries us
@@ -58,9 +61,9 @@ export class Game {
   beginSession(s) {
     const level = this.world.level, me = this.net.room.sessionId, physics = new PhysicsWorld(level, s.entities), helper = Object.create(PuzzleSystem.prototype); Object.assign(helper, { level, states: s.entities, tick: s.tick, canSee: (a, b, m) => physics.canSee(a, b, m) }); // read-only use of the same targeting rules the server applies
     this.session = { state: s, me, char: s.players.get(me).char, physics, helper, clock: new TickClock(), predictor: new Predictor(physics, this.net.sendInputs, me), director: new PairDirector(), views: new Map(), remote: new Map(), local: {}, lastTick: -1, cine: null, flags: {} }; this.startSide = s.players.get(me).char === 'luna' ? -1 : 1;
-    this.rig.yaw = 0; this.rig.ready = false; app.set({ screen: 'playing', paused: false, modal: null }); hud.set({ subtitle: null, toast: null, cinematic: null, memories: 0 }); this.hudFeed.reset(this.session); audio.playMusic('explore'); this.renderer.grade.fade.value = 1; this.fadeTo = 0; history.replaceState(null, '', `/play/${this.net.room.roomId}`);
+    this.rig.yaw = 0; this.rig.ready = false; app.set({ screen: 'playing', paused: false, modal: null }); hud.set({ subtitle: null, toast: null, cinematic: null, memories: 0 }); this.hudFeed.reset(this.session); this.dialogue.begin(); audio.playMusic('explore'); this.renderer.grade.fade.value = 1; this.fadeTo = 0; history.replaceState(null, '', `/play/${this.net.room.roomId}`);
   }
-  endSession() { const S = this.session; if (!S) return; this.session = null; this.world.atmosphere.set('morning', 'clear'); S.views.forEach((v) => v.dispose()); S.physics.dispose(); this.input.setEnabled(false); this.sound.stop(); this.fadeTo = 0; hud.set({ cinematic: null, subtitle: null, prompts: [], partner: null, partnerMenu: null, partnerAsk: null, partnerNow: null }); }
+  endSession() { const S = this.session; if (!S) return; this.session = null; this.dialogue.end(); this.world.atmosphere.set('morning', 'clear'); S.views.forEach((v) => v.dispose()); S.physics.dispose(); this.input.setEnabled(false); this.sound.stop(); this.fadeTo = 0; hud.set({ cinematic: null, subtitle: null, prompts: [], partner: null, partnerMenu: null, partnerAsk: null, partnerNow: null }); }
   onClosed({ expected }) { this.endSession(); history.replaceState(null, '', '/'); app.set({ screen: 'menu', paused: false, modal: null, notice: expected ? null : 'The connection to your adventure ended. Your progress is saved under Continue.' }); audio.playMusic('menu'); }
   onAck(a) { const S = this.session; if (!S) return; S.clock.sync(a[1], this.net.rtt, a[3]); this.syncFloes(S); const first = S.predictor.generation < 0, gen = S.predictor.generation; S.predictor.reconcile(a); if (first || gen !== S.predictor.generation) { const p = S.predictor.sim; this.rig.snap(p.x, p.y, p.z, this.facingYaw(p)); } }
   facingYaw(p) { const v = this.world.level.terrain, ahead = v.valley(p.z - 14); return Math.atan2(p.x - ahead.x * 0.5 - p.x * 0.5, 14); }
@@ -69,7 +72,7 @@ export class Game {
   onAction(a) {
     if (a === 'pause' && hud.get().partnerMenu) return this.closePartnerMenu();
     if (a === 'pause') { if (app.get().screen === 'playing' && !hud.get().cinematic) this.setPaused(!app.get().paused); else if (hud.get().cinematic) this.skip(); return; } const S = this.session; if (!S || app.get().paused) return;
-    if (a === 'coop') return this.partnerKey(S); if (a === 'decline' || a === 'back') { const q = S.director.now; if (hud.get().partnerMenu) this.closePartnerMenu(); else if (q?.phase === 'ask' && q.b === S.me) this.answerPartner(false); else if (inPair(q, S.me)) this.stopPartner(); if (a === 'decline') return; }
+    if (a === 'mic') return this.chat.state.status === 'off' ? this.hudFeed.toast('Voice chat is in the pause menu') : this.chat.mute(); if (a === 'coop') return this.partnerKey(S); if (a === 'decline' || a === 'back') { const q = S.director.now; if (hud.get().partnerMenu) this.closePartnerMenu(); else if (q?.phase === 'ask' && q.b === S.me) this.answerPartner(false); else if (inPair(q, S.me)) this.stopPartner(); if (a === 'decline') return; }
     if (a === 'objectives') hud.set({ objectivesOpen: !hud.get().objectivesOpen }); else if (a === 'emotes') { hud.set({ emoteOpen: !hud.get().emoteOpen }); if (hud.get().emoteOpen) this.input.unlock(); } else if (a === 'ping') this.ping(); if (hud.get().cinematic && ['jump', 'interact', 'back'].includes(a)) this.skip();
   }
   // ---------------------------------------------------------------- together
@@ -102,7 +105,7 @@ export class Game {
   onEvent(e) {
     const S = this.session; if (!S) return; const w = this.world, at = (id) => { const x = w.level.byId.get(id); return x ? new THREE.Vector3(...S.helper.posOf(x, S.clock.tick)) : null; }, v = S.views.get(e.by), p = v?.root.position, mine = e.by === S.me, arr = (q) => q && [q.x, q.y + 1, q.z], play = (n, q, o) => audio.play(`effects/${n}`, { pos: arr(q), ...o });
     switch (e.type) {
-      case 'partner': this.onPartner(e, mine); break;
+      case 'partner': this.onPartner(e, mine); break; case 'voice': this.dialogue.hear(e); break;
       case 'cast': { v?.cast(e.pos ? new THREE.Vector3(...e.pos) : at(e.id), e.ok); const hue = HUE[e.char], t = e.pos ? new THREE.Vector3(...e.pos) : at(e.id); if (v) w.bursts.fire(v.hand(), { color: hue.light, speed: 2.2, size: 0.1 }); if (t && e.ok) { w.bursts.fire(t.clone().setY(t.y + 0.6), { color: hue.core, speed: 5, size: 0.2, life: 1.2 }); const x = w.level.byId.get(e.id); play({ freeze: 'freeze', crystal: 'crystal', grow: 'grow', power: 'power', reveal: 'reveal', slow: 'reveal' }[x?.verb] ?? 'freeze', t, { volume: 0.9 }); } else { play('fizzle', p, { volume: 0.35 }); if (mine && e.far) this.hudFeed.toast('Too far away. Get closer to use that.'); } if (mine) this.rig.kick(0.18); break; }
       case 'on': { const x = w.level.byId.get(e.id); if (x?.type === 'plate') play('plateDown', at(e.id)); else if (x?.type === 'mover') play('gate', at(e.id)); break; }
       case 'interact': v?.animator.play('interact', { speed: 1.3 }); play('lever', p); break; case 'pickup': v?.animator.play('pickup', { speed: 1.6 }); play('pickup', p); break; case 'drop': play('plateDown', p, { volume: 0.5 }); break;
@@ -111,7 +114,7 @@ export class Game {
       case 'solved': audio.play('effects/solved', { volume: 0.7, jitter: 0 }); this.hudFeed.toast(e.name, 'solved'); if (/Gate|Lift|Court/.test(e.name)) { play('rumble', null, { volume: 0.5 }); this.rig.kick(0.5); } break; case 'checkpoint': audio.play('effects/checkpoint', { volume: 0.5, jitter: 0 }); this.hudFeed.toast('Checkpoint. Your adventure is saved.'); break;
       case 'respawn': play('respawn', p, { volume: 0.6 }); if (mine) { this.renderer.grade.fade.value = 1; this.fadeTo = 0; } else this.hudFeed.say(e.by, 'fell, and is back at the lantern', true); break;
       case 'emote': v?.emote(e.name, this.companion(S, v)); play('emote', p, { volume: 0.5 }); break; case 'say': this.hudFeed.say(e.by, QUICK_MESSAGES[e.n]); play('ping', null, { volume: 0.4 }); break; case 'mark': this.hudFeed.mark(e.by, e.pos); play('ping', new THREE.Vector3(...e.pos)); break;
-      case 'story': this.hudFeed.story(w.level.byId.get(e.id).lines); break; case 'cinematicEnd': S.voted = false; if (e.id === 'ending') app.set({ modal: 'complete' }); break; case 'skipVote': hud.set({ cinematic: hud.get().cinematic && { ...hud.get().cinematic, votes: e.votes } }); break;
+      case 'cinematicEnd': S.voted = false; if (e.id === 'ending') app.set({ modal: 'complete' }); break; case 'skipVote': hud.set({ cinematic: hud.get().cinematic && { ...hud.get().cinematic, votes: e.votes } }); break;
     }
   }
 
@@ -155,12 +158,12 @@ export class Game {
           w.bursts.fire((this.splashPoint ??= new THREE.Vector3()).set(st.x, water.level, st.z), { color: '#a1d9df', up: 1.5, speed: 2, gravity: 6, life: 0.5, size: 0.065 });
         }
       }
-      if (v.footstep) audio.footstep(water ? 'water' : st.surface === 'terrain' ? 'grass' : st.surface, [st.x, st.y, st.z], Math.hypot(st.vx, st.vz), id === S.me ? 0.8 : 0.6); if (st.jumped) audio.play('effects/jump', { pos: [st.x, st.y, st.z], volume: 0.3 }); if (st.landed > 5) { audio.play('effects/land', { pos: [st.x, st.y, st.z], volume: Math.min(0.8, st.landed * 0.05) }); if (id === S.me && st.landed > 13) this.rig.kick(0.35); } const wet = !!water; if (wet && !v.wet) audio.play('effects/splash', { pos: [st.x, st.y, st.z], volume: 0.6 }); v.wet = wet;
+      if (v.footstep) audio.footstep(water ? 'water' : st.surface === 'terrain' ? 'grass' : st.surface, [st.x, st.y, st.z], Math.hypot(st.vx, st.vz), id === S.me ? 0.8 : 0.6); if (st.jumped && !seat) { audio.play('effects/jump', { pos: [st.x, st.y, st.z], volume: 0.3 }); this.dialogue.effort(Math.hypot(st.vx, st.vz) > 6.6 ? 'leap' : 'jump', p.char); } if (st.landed > 13.5 && !seat) this.dialogue.effort('landHard', p.char); if (st.landed > 5) { audio.play('effects/land', { pos: [st.x, st.y, st.z], volume: Math.min(0.8, st.landed * 0.05) }); if (id === S.me && st.landed > 13) this.rig.kick(0.35); } const wet = !!water; if (wet && !v.wet) audio.play('effects/splash', { pos: [st.x, st.y, st.z], volume: 0.6 }); v.wet = wet;
     }
-    dir.eye = this.camera.position; dir.contacts(dt, S.views); this.sparkle(S, dir); this.partnerHud(S); if (!cine) this.reframe(S, dir, loc, dt, Math.abs(inp.look[0]) + Math.abs(inp.look[1]) > 0.004);
+    this.dialogue.update(); this.chat.update(S.views.get(S.me), S.views.get(mateId)); dir.eye = this.camera.position; dir.contacts(dt, S.views); this.sparkle(S, dir); this.partnerHud(S); if (!cine) this.reframe(S, dir, loc, dt, Math.abs(inp.look[0]) + Math.abs(inp.look[1]) > 0.004);
     for (const [id, v] of S.views) if (!s.players.has(id)) { v.dispose(); S.views.delete(id); S.remote.delete(id); }
     // camera
-    if (cine) this.cinematic(S, s, dt); else { if (S.cine) { S.cine = null; hud.set({ cinematic: null }); if (S.voted) S.voted = false; this.rig.startBlend(); audio.playMusic('explore'); } const speed = Math.hypot(loc.vx, loc.vz); this.rig.follow(dt, this.focusOf(S, dir, loc), (o, d, m) => S.physics.probe(o, d, m), { moving: THREE.MathUtils.clamp((speed - 5.6) / 2.2, 0, 1), frame: this.frameTarget(S, loc) }); } this.camera.updateMatrixWorld();
+    if (cine) this.cinematic(S, s, dt); else { if (S.cine) { S.cine = null; this.dialogue.stopNarration(); hud.set({ cinematic: null }); if (S.voted) S.voted = false; this.rig.startBlend(); audio.playMusic('explore'); } const speed = Math.hypot(loc.vx, loc.vz); this.rig.follow(dt, this.focusOf(S, dir, loc), (o, d, m) => S.physics.probe(o, d, m), { moving: THREE.MathUtils.clamp((speed - 5.6) / 2.2, 0, 1), frame: this.frameTarget(S, loc) }); } this.camera.updateMatrixWorld();
     for (const v of S.views.values()) { const c = this.camera.position, r = v.root.position, d = Math.hypot(c.x - r.x, c.y - r.y - 1.25, c.z - r.z); v.model.visible = cine || d > (v.model.visible ? 0.95 : 1.1); } // a camera squeezed against a rock should not end up inside someone's head
     w.update(dt, this.camera, S.views.get(S.me)?.root.position ?? this.camera.position, { states: s.entities, tick, time: this.time, mine: S.char, checkpoint: s.checkpoint, floes: s.floes, carrier: (id) => S.views.get(id)?.carryPoint(this.carryAt ??= new THREE.Vector3()) }); this.sound.update(this.camera, s, tick, cave, loc); this.hudFeed.update(dt, now, S, loc, inp.device);
   }
@@ -181,10 +184,10 @@ export class Game {
   frameTarget(S, p) { const o = this.world.level.objectives[S.state.objective], f = o?.focus?.[S.char], e = f && this.world.level.byId.get(f); if (!e) return null; const q = S.helper.posOf(e, S.clock.tick), d = Math.hypot(q[0] - p.x, q[2] - p.z); return d < 13 && d > 3.5 ? q : null; }
   cinematic(S, s, dt) {
     const c = this.world.level.cinematics[s.cinematic]; let t = Math.max(0, (S.clock.ready ? S.clock.tick : s.tick) - s.cinematicStart) / TICK_RATE, i = 0; while (i < c.shots.length - 1 && t > c.shots[i].duration) t -= c.shots[i++].duration; const shot = c.shots[i], key = `${s.cinematic}:${i}`, cut = S.cine !== key && (i > 0 || s.cinematic === 'intro' || s.cinematic === 'ending');
-    if (S.cine !== key) { if (!S.cine) { hud.set({ cinematic: { id: s.cinematic, votes: 0, voted: false } }); if (!cut) this.rig.startBlend(); audio.playMusic(['intro', 'ending'].includes(s.cinematic) ? 'cinematic' : 'puzzle'); } if (shot.caption) this.hudFeed.caption(shot.caption, shot.duration); S.cine = key; } this.rig.cinematic(dt, shot, Math.min(1, t / shot.duration), cut);
+    if (S.cine !== key) { if (!S.cine) { hud.set({ cinematic: { id: s.cinematic, votes: 0, voted: false } }); if (!cut) this.rig.startBlend(); audio.playMusic(['intro', 'ending'].includes(s.cinematic) ? 'cinematic' : 'puzzle'); } if (shot.caption) { this.hudFeed.caption(shot.caption, shot.duration); this.dialogue.narrate(s.cinematic, i); } S.cine = key; } this.rig.cinematic(dt, shot, Math.min(1, t / shot.duration), cut);
   }
 
   botView(S, tick) { const st = S.state.entities, lvl = this.world.level, partner = [...S.state.players].find(([id]) => id !== S.me)?.[1] ?? { x: 0, y: 0, z: 0 }; return { me: S.predictor.sim, partner, level: lvl, on: (id) => st.get(id).on, carrying: () => S.predictor.sim.carrying, held: (id) => !!st.get(id).holder, order: () => st.get('runeSeq').order.split(','), moverAt: (id, end) => Math.abs(moverS(lvl.byId.get(id), st.get(id), tick) - end) < 0.04, near: (id, o, tol) => { const m = lvl.byId.get(id); return Math.abs(m.a[0] + (m.b[0] - m.a[0]) * moverS(m, st.get(id), tick) - (m.a[0] + m.b[0]) / 2 - o) < tol; } }; }
-  dispose() { this.stop(); this.off.forEach((f) => f()); this.endSession(); this.net.leave(); this.input?.dispose(); this.world?.dispose(); this.renderer?.three.dispose(); }
+  dispose() { this.chat.dispose(); this.stop(); this.off.forEach((f) => f()); this.endSession(); this.net.leave(); this.input?.dispose(); this.world?.dispose(); this.renderer?.three.dispose(); }
 }
 const refusal = (id) => ({ basinIce: 'The pool is too low. It needs to fill first.', heartMachine: 'The engine will not catch while the stone spins so fast.', ringSlow: 'Nothing happens yet. Break the first seal.', obMoon: 'The stone does not answer. The runes must be visible.', obSun: 'The stone does not answer. The runes must be visible.', obLeaf: 'The stone does not answer. The runes must be visible.', obWave: 'The stone does not answer. The runes must be visible.' })[id] ?? 'Not yet. Something else has to happen first.';

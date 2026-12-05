@@ -293,9 +293,9 @@
   ],
   "cinematics": [
     { "id": "intro", "zone": "arrival", "pos": [0, 0, 0], "shots": [
-      { "duration": 6.5, "from": [0, 52, 46], "to": [6, 34, 22], "look": [4, 6, -60], "lookTo": [6, 4, -50], "caption": "There was one world. Then there was a machine that asked: what if there were two?" },
-      { "duration": 5.5, "from": [-21, 3.2, 12], "to": [-17.5, 2.0, 15.5], "look": [-14, 1.2, 20], "caption": "Luna woke to the sound of water, and the cold in her fingers." },
-      { "duration": 5.5, "from": [21, 3.2, 12], "to": [17.5, 2.0, 15.5], "look": [14, 1.2, 20], "caption": "Sol woke to the smell of moss, and the warmth in his." } ] },
+      { "duration": 6.5, "from": [0, 52, 46], "to": [6, 34, 22], "look": [4, 6, -60], "lookTo": [6, 4, -50], "caption": "There was one world. Then there was a machine that asked: what if there were two?", "voice": "luna" },
+      { "duration": 5.5, "from": [-21, 3.2, 12], "to": [-17.5, 2.0, 15.5], "look": [-14, 1.2, 20], "caption": "Luna woke to the sound of water, and the cold in her fingers.", "voice": "sol" },
+      { "duration": 5.5, "from": [21, 3.2, 12], "to": [17.5, 2.0, 15.5], "look": [14, 1.2, 20], "caption": "Sol woke to the smell of moss, and the warmth in his.", "voice": "luna" } ] },
     { "id": "gorge", "zone": "gorge", "pos": [0, 0, 0], "shots": [
       { "duration": 4.5, "from": [17, 9, 24], "to": [11, 8, 22], "look": [-3, -2, -4] } ] },
     { "id": "falls", "zone": "falls", "pos": [0, 0, 0], "shots": [
@@ -303,10 +303,11 @@
     { "id": "glade", "zone": "glade", "pos": [0, 0, 0], "shots": [
       { "duration": 6, "from": [-15, 3, 24], "to": [-8, 9, 18], "look": [0, 9, -16] } ] },
     { "id": "ending", "zone": "glade", "pos": [0, 0, 0], "shots": [
-      { "duration": 5.5, "from": [5.5, 2.2, 0], "to": [3.5, 1.8, -2.5], "look": [0, 1.3, -8], "caption": "Cold hand. Warm hand. One light." },
-      { "duration": 7, "from": [0, 4, 4], "to": [-12, 14, 14], "look": [0, 9, -16], "caption": "The forest remembered its name, and said it aloud in leaves." },
-      { "duration": 7, "from": [22, 30, 30], "to": [0, 62, 64], "look": [0, 12, -30], "caption": "Somewhere past the hills, a clock that had been silent began to tick." } ] }
+      { "duration": 5.5, "from": [5.5, 2.2, 0], "to": [3.5, 1.8, -2.5], "look": [0, 1.3, -8], "caption": "Cold hand. Warm hand. One light.", "voice": "luna" },
+      { "duration": 7, "from": [0, 4, 4], "to": [-12, 14, 14], "look": [0, 9, -16], "caption": "The forest remembered its name, and said it aloud in leaves.", "voice": "sol" },
+      { "duration": 7, "from": [22, 30, 30], "to": [0, 62, 64], "look": [0, 12, -30], "caption": "Somewhere past the hills, a clock that had been silent began to tick.", "voice": "luna" } ] }
   ],
+  "voiceMoods": {"storyWake.0":"scared","storyWake.1":"warm","storyMeet.0":"wow","storyMeet.1":"soft","storyMeet.2":"warm","storyGate.0":"calm","storyGate.1":"tease","storyGorge.0":"calm","storyGorge.1":"tease","storyRuins.0":"soft","storyRuins.1":"warm","storyFalls.0":"wow","storyFalls.1":"soft","storyBasin.0":"calm","storyBasin.1":"warm","storyBasin.2":"tease","storyGlade.0":"soft","storyGlade.1":"warm"},
   "waterfalls": [{"pos":[18,18.94,27.2],"width":10,"height":24.54,"bow":1.6},{"pos":[27,21.57,27.2],"width":5,"height":27.17,"bow":1.6},{"pos":[-31,21.24,27.2],"width":7,"height":26.84,"bow":1.6}],
   "mist": [{"pos":[18,-4.5,30.5],"area":[6,0.5,2],"count":60,"size":4.5,"opacity":0.24},{"pos":[27,-4.5,30.5],"area":[3,0.5,2],"count":60,"size":4.5,"opacity":0.24},{"pos":[-31,-4.5,30.5],"area":[4.2,0.5,2],"count":60,"size":4.5,"opacity":0.24},{"pos":[14,5.1,81],"area":[14,0.1,6],"count":40,"size":4,"opacity":0.1,"velocity":[-1,0.2,0],"life":6},{"pos":[-6,-5,42],"area":[16,0.5,10],"count":40,"size":7,"opacity":0.16,"life":8}],
   "shafts": [[-12,4.01,188,6],[14,4.15,180,5],[-4,5.22,140,7],[6,5.46,126,6],[16,6.4,108,6],[18,6.42,70,5],[-10,8,18,6],[0,19.98,-10,7],[10,20.02,-30,6],[2,20.02,-40,5],[8,37,-170,8],[-10,37.02,-164,7],[-6,37.46,-184,9]],

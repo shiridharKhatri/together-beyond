@@ -22,7 +22,7 @@ const COLLIDERS = [{ bone: 'hips', offset: [0, 0.02, -0.03], r: 0.35 }, { bone: 
 // part: which bones a clip drives while walking. stay: needs the character to stand still. from/to: portion of the clip used.
 const ACTIONS = {
   idleLook: { stay: true, in: 0.4, out: 0.4 }, land: { from: 0.2, to: 0.85, in: 0.03, out: 0.22, stay: true }, interact: { in: 0.12, out: 0.25 }, pickup: { to: 0.6, in: 0.1, out: 0.2 }, spell: { in: 0.06, out: 0.2 },
-  sitUp: { in: 0.06, out: 0.25, stay: true }, wave: { in: 0.18, out: 0.28 }, cheer: { in: 0.14, out: 0.25 }, dance: { in: 0.25, out: 0.2, loop: true, stay: true }, sitDown: { in: 0.15, out: 0.15, stay: true, next: 'sit' }, sit: { in: 0.02, out: 0.3, loop: true, stay: true }, wake: { from: 0.1, in: 0.01, out: 0.25, stay: true }, flinch: { in: 0.05, out: 0.2 },
+  sitUp: { in: 0.06, out: 0.25, stay: true }, laughing: { in: 0.14, out: 0.3 }, wave: { in: 0.18, out: 0.28 }, cheer: { in: 0.14, out: 0.25 }, dance: { in: 0.25, out: 0.2, loop: true, stay: true }, sitDown: { in: 0.15, out: 0.15, stay: true, next: 'sit' }, sit: { in: 0.02, out: 0.3, loop: true, stay: true }, wake: { from: 0.1, in: 0.01, out: 0.25, stay: true }, flinch: { in: 0.05, out: 0.2 },
 };
 
 /** Pure locomotion state from simulation values. Shared by local and remote characters, and unit tested. */
@@ -135,6 +135,7 @@ export class CharacterAnimator {
     if (at) { const dx = at.x - s.x, dz = at.z - s.z, flat = Math.hypot(dx, dz); if (flat > 0.35) { let d = Math.atan2(dx, dz) - s.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); if (Math.abs(d) < 2) { eye = 1; yaw = clamp(d, -1.15, 1.15); pitch = clamp(-Math.atan2(at.y - s.y - 1.25, flat), -0.5, 0.45); } } }
     else if (!choreographed && this.group === 'ground' && s.speed > 1) yaw = clamp(s.turn * 0.12, -0.5, 0.5); // look into the turn
     const k = s.mode === MODE.SWIM ? 0.5 : busy; g.yaw = damp(g.yaw, yaw * k, 7, dt); g.pitch = damp(g.pitch, pitch * k, 7, dt); g.eye[0] = clamp((yaw - g.yaw * 0.85) * 1.7, -1, 1) * (eye || 0.6); g.eye[1] = clamp(-(pitch - g.pitch * 0.85) * 1.7, -1, 1) * eye;
+    const sp = this.talking = damp(this.talking ?? 0, this.speech ?? 0, 14, dt), slow = this.chat = damp(this.chat ?? 0, (this.speech ?? 0) > 0.03 ? 1 : 0, 3, dt); if (slow > 0.02) { const t = this.time; this.tilt('head', -sp * 0.1 + Math.sin(t * 3.1) * 0.035 * slow, Math.sin(t * 1.7) * 0.06 * slow, Math.sin(t * 2.3) * 0.05 * slow, s.yaw); this.tilt('chest', -sp * 0.025, 0, 0, s.yaw); } // nod along with one's own words
     if (Math.abs(g.yaw) + Math.abs(g.pitch) > 0.01) { this.tilt('chest', g.pitch * 0.12, g.yaw * 0.22, 0, s.yaw); this.tilt('head', g.pitch * 0.75, g.yaw * 0.6, 0, s.yaw); }
   }
   /** Where a carried thing sits in the character's own frame (metres): against the belly, clear of the chin. */

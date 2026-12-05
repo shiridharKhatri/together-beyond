@@ -23,6 +23,7 @@ Open http://localhost:5173 in two windows. Keep both visible: browsers pause hid
 | Interact | E | X |
 | Together: partner menu, accept, let go | F | Y |
 | Decline or let go | X | B |
+| Mute my microphone (voice chat) | V | Pause menu |
 | Mark a place, messages and emotes | G, B | D-pad up, down |
 | Objective detail, pause | Tab, Esc | View, Menu |
 
@@ -50,3 +51,19 @@ Development pages, only in `npm run dev`: `/?editor` places props, blocks and tr
 - `scripts/` acquires and builds assets.
 
 More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Current state, measurements and known gaps are in [BUILD_STATUS.md](BUILD_STATUS.md). Asset sources are in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+
+## Voices
+
+Luna and Sol are fully voiced. Every line is recorded ahead of time on your own computer with [Kokoro TTS](https://huggingface.co/hexgrad/Kokoro-82M); players download only small MP3 packs.
+
+```bash
+npm run voices
+```
+
+Add or change lines in `shared/dialogue/lines.js` and run that again: only what changed is recorded. The first run sets up Kokoro inside `.asset-cache` (about 1 GB) and needs `ffmpeg` plus either `uv` or Python 3.10 to 3.12. Then run `npm run assets:manifest`.
+
+- `npm run voices -- --say "Hello there|happy" --who sol` tries a line without adding it.
+- `npm run voices -- --check` listens back with a speech recogniser and lists doubtful takes.
+- Voices and moods are tuned in `scripts/voice/voices.json`.
+
+**Voice chat** is optional and off until each player turns it on from the lobby or the pause menu. It needs https or localhost.

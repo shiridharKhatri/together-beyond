@@ -1,0 +1,15 @@
+{
+  "version": 3,
+  "model": { "repo": "hexgrad/Kokoro-82M", "revision": "f3ff3571791e39611d31c381e3a41a3af07b4987", "license": "Apache-2.0", "files": { "config.json": "5abb01e2403b072bf03d04fde160443e209d7a0dad49a423be15196b9b43c17f", "kokoro-v1_0.pth": "496dba118d1a58f5f3db2efc88dbdc216e0483fc89fe6e47ee1f2c53f18ad1e4" } },
+  "packages": ["kokoro==0.9.4", "misaki[en]==0.9.4", "torch==2.15.0", "transformers==5.26.0", "numpy==2.5.5", "soundfile==0.14.0", "faster-whisper==1.2.1", "en_core_web_sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl"],
+  "voices": {
+    "luna": { "blend": { "af_heart": 0.7, "af_bella": 0.3 }, "lang": "a", "pitch": 3.2, "range": 1.22, "size": 1.6, "speed": 1.0, "base": 204 },
+    "sol": { "blend": { "am_puck": 0.55, "am_fenrir": 0.45 }, "lang": "a", "pitch": 5.2, "range": 1.2, "size": 2.0, "speed": 1.04, "base": 128 }
+  },
+  "moods": {
+    "calm": {}, "warm": { "pitch": 0.3, "range": 1.05, "speed": 0.96 }, "soft": { "pitch": -0.5, "range": 0.92, "speed": 0.88, "energy": 0.9 },
+    "happy": { "pitch": 1.2, "range": 1.2, "speed": 1.03, "energy": 1.05 }, "excited": { "pitch": 2.4, "range": 1.36, "speed": 1.1, "energy": 1.12 }, "proud": { "pitch": 0.6, "range": 1.18, "speed": 0.97, "energy": 1.06 },
+    "tease": { "pitch": 0.5, "range": 1.34, "speed": 0.96 }, "wow": { "pitch": 2, "range": 1.42, "speed": 0.94 }, "scared": { "pitch": 2.8, "range": 1.28, "speed": 1.14, "energy": 1.12 },
+    "sad": { "pitch": -1.2, "range": 0.85, "speed": 0.88, "energy": 0.9 }, "effort": { "pitch": 1, "range": 1.15, "speed": 1.04, "energy": 1.15 }, "shy": { "pitch": 0.9, "range": 1.1, "speed": 0.92, "energy": 0.88 }, "sleepy": { "pitch": -1, "range": 0.8, "speed": 0.82, "energy": 0.85 }
+  }
+}

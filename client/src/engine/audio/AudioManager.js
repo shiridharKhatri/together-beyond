@@ -4,17 +4,21 @@ const BASE = '/assets/audio/';
 const VARIANTS = { grass: 4, stone: 4, wood: 4, water: 3 };
 export const FOOT = { terrain: 'grass', grass: 'grass', stone: 'stone', ice: 'stone', wood: 'wood', water: 'water', mud: 'water' };
 
-/** Web Audio graph: master -> five buses. Voices are pooled by a hard cap, positional, and rate-limited per sound. */
+/** Web Audio graph: master -> six buses. Voices are pooled by a hard cap, positional, and rate-limited per sound. */
 export class AudioManager {
   constructor() { this.buffers = new Map(); this.voices = 0; this.last = new Map(); this.loops = new Map(); this.music = null; this.unsub = settings.subscribe(() => this.applyVolumes()); }
   /** Browsers only allow sound after a gesture; call this from one. */
   unlock() {
     if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
     const C = window.AudioContext ?? window.webkitAudioContext; if (!C) return; this.ctx = new C(); this.master = this.ctx.createGain(); const comp = this.ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 3; this.master.connect(comp).connect(this.ctx.destination);
-    this.bus = {}; for (const b of ['music', 'ambience', 'effects', 'ui']) { this.bus[b] = this.ctx.createGain(); this.bus[b].connect(this.master); } this.applyVolumes(); if (this.wanted) { const w = this.wanted; this.wanted = null; this.playMusic(w); }
+    this.bus = {}; for (const b of ['music', 'ambience', 'effects', 'ui', 'voice']) { this.bus[b] = this.ctx.createGain(); if (b === 'music' || b === 'ambience') { const d = (this.ducks ??= {})[b] = this.ctx.createGain(); this.bus[b].connect(d).connect(this.master); } else this.bus[b].connect(this.master); } this.applyVolumes(); if (this.wanted) { const w = this.wanted; this.wanted = null; this.playMusic(w); }
     document.addEventListener('visibilitychange', () => { if (this.ctx) this.master.gain.setTargetAtTime(document.hidden ? 0 : settings.get().audio.master, this.ctx.currentTime, 0.2); });
   }
-  applyVolumes() { if (!this.ctx) return; const a = settings.get().audio, t = this.ctx.currentTime; this.master.gain.setTargetAtTime(a.master, t, 0.05); for (const b in this.bus) this.bus[b].gain.setTargetAtTime(a[b], t, 0.05); }
+  applyVolumes() { if (!this.ctx) return; const a = settings.get().audio, t = this.ctx.currentTime; this.master.gain.setTargetAtTime(a.master, t, 0.05); for (const b in this.bus) this.bus[b].gain.setTargetAtTime(b === 'voice' && settings.get().voiceMuted ? 0 : a[b], t, 0.05); }
+  /** Lower music and ambience a little while someone is talking. */
+  duck(on) { if (!this.ctx || this.ducked === on) return; this.ducked = on; const t = this.ctx.currentTime; this.ducks.music.gain.setTargetAtTime(on ? 0.5 : 1, t, on ? 0.12 : 0.6); this.ducks.ambience.gain.setTargetAtTime(on ? 0.68 : 1, t, on ? 0.12 : 0.6); }
+  /** A stone room, built from decaying noise the first time someone speaks in a cave. */
+  echo() { if (this.room) return this.room; const c = this.ctx, n = Math.round(c.sampleRate * 1.5), b = c.createBuffer(2, n, c.sampleRate); for (let k = 0; k < 2; k++) { const d = b.getChannelData(k); let low = 0; for (let i = 0; i < n; i++) { const t = i / n; low += ((Math.random() * 2 - 1) - low) * (0.5 - t * 0.35); d[i] = low * (1 - t) ** 3.2 * (i < 400 ? i / 400 : 1); } } this.room = c.createConvolver(); this.room.buffer = b; this.room.connect(this.bus.voice); return this.room; }
   load(path) { if (!this.buffers.has(path)) this.buffers.set(path, fetch(BASE + path + '.mp3').then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then((b) => this.ctx.decodeAudioData(b)).catch((e) => { console.warn('sound missing', path, e); return null; })); return this.buffers.get(path); }
   listener(camera) { if (!this.ctx) return; const l = this.ctx.listener, p = camera.position, e = camera.matrixWorld.elements; if (l.positionX) { const t = this.ctx.currentTime, s = (a, v) => a.setTargetAtTime(v, t, 0.02); s(l.positionX, p.x); s(l.positionY, p.y); s(l.positionZ, p.z); s(l.forwardX, -e[8]); s(l.forwardY, -e[9]); s(l.forwardZ, -e[10]); s(l.upX, e[4]); s(l.upY, e[5]); s(l.upZ, e[6]); } else { l.setPosition(p.x, p.y, p.z); l.setOrientation(-e[8], -e[9], -e[10], e[4], e[5], e[6]); } }
   panner(pos, { ref = 3, max = 60, roll = 1.2 } = {}) { const n = this.ctx.createPanner(); n.panningModel = 'equalpower'; n.distanceModel = 'inverse'; n.refDistance = ref; n.maxDistance = max; n.rolloffFactor = roll; if (n.positionX) { n.positionX.value = pos[0]; n.positionY.value = pos[1]; n.positionZ.value = pos[2]; } else n.setPosition(...pos); return n; }
