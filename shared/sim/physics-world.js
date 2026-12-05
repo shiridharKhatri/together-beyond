@@ -96,6 +96,29 @@ export class PhysicsWorld {
     s.collider.setEnabled(on); this.dirty = true;
   }
 
+  /**
+   * Something solid can appear where a character stands: a mushroom grows, a vine rises, water freezes into a floe.
+   * Only those switchable shapes count as trapping; the new spot must be clear of everything.
+   * The character controller cannot leave a shape it starts inside, so a trapped character is moved to the nearest
+   * free spot: first straight up (onto ice or a low cap), then outward in widening rings, at its own height or on the
+   * ground there. Deterministic, so the server and both clients agree. Returns true when it moved the character.
+   */
+  unstick(s, centreY, radius, height) {
+    const key = `${radius}:${height}`, shape = (this.probes ??= {})[key] ??= new RAPIER.Capsule(Math.max(0.05, height / 2 - radius), Math.max(0.05, radius - 0.05)), P = (this.probeAt ??= { x: 0, y: 0, z: 0 });
+    const appears = (this.appearing ??= new Set([...this.solids.filter((x) => x.def.when).map((x) => x.collider.handle), ...this.floes.map((x) => x.collider.handle)]));
+    const trapped = (x, y, z) => { P.x = x; P.y = y + centreY; P.z = z; return !!this.world.intersectionWithShape(P, ROUND, shape, undefined, PLAYER_GROUPS, undefined, undefined, (c) => appears.has(c.handle)); };
+    const free = (x, y, z) => { P.x = x; P.y = y + centreY; P.z = z; return !this.world.intersectionWithShape(P, ROUND, shape, undefined, PLAYER_GROUPS); };
+    if (!trapped(s.x, s.y, s.z)) return false; // only things that can appear around someone: ordinary contact with ground and walls is the controller's business
+    const go = (x, y, z) => { s.x = x; s.y = y; s.z = z; s.vx = s.vz = 0; s.vy = Math.max(0, s.vy); return true; };
+    for (let up = 0.2; up <= 1.6; up += 0.2) if (free(s.x, s.y + up, s.z)) return go(s.x, s.y + up + 0.08, s.z); // a little extra so the feet rest on top, not in it
+    const t = this.level.terrain;
+    for (let r = 0.35; r <= 5; r += 0.3) for (let k = 0; k < 16; k++) {
+      const a = (k * Math.PI) / 8, x = s.x + Math.sin(a) * r, z = s.z + Math.cos(a) * r, g = t.height(x, z) + 0.02;
+      if (free(x, s.y, z)) return go(x, s.y, z); if (Math.abs(g - s.y) < 3 && free(x, g, z)) return go(x, g, z);
+    }
+    return false;
+  }
+
   groundBelow(x, y, z, max = 0.6) {
     this.ray.origin.x = x; this.ray.origin.y = y; this.ray.origin.z = z;
     const hit = this.world.castRayAndGetNormal(this.ray, max, true, undefined, PLAYER_GROUPS);

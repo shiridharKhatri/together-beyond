@@ -21,6 +21,15 @@ describe('movement', () => {
   it('cannot squeeze past a closed gate along the valley edge', () => { for (const [z, floor] of [[148, 5.2], [98, 6.4], [-50, 20]]) for (const side of [-1, 1]) { const v = level.terrain.valley(z + 3), s = place(v.x + side * (v.w - 1), z + 3, floor + 1); run(s, 60 * 14, (i) => ({ mx: side * (i % 120 < 60 ? 0.9 : 0.1), mz: -1, buttons: i % 45 < 14 ? BTN.JUMP | BTN.SPRINT : BTN.SPRINT })); expect(s.z, `gate z=${z} side ${side}`).toBeGreaterThan(z - 0.2); } });
   it('swims in deep water, floats at the surface and can climb back out', () => { const s = place(13, 132, 5.4); run(s, 160); expect(s.mode).toBe(MODE.SWIM); expect(s.y).toBeGreaterThan(3.4); expect(s.y).toBeLessThan(4.3); run(s, 60 * 6, (i) => ({ mx: -1, buttons: i % 60 < 8 ? BTN.JUMP : 0 })); expect(s.mode).toBe(MODE.WALK); expect(s.grounded || s.y > 4.8).toBe(true); });
   it('swimming against an ordinary bank hauls you out without pressing jump', () => { let out = 0; for (let k = 0; k < 24; k++) { const a = k / 24 * Math.PI * 2, s = createCharacterState([13, 4, 130]); for (let i = 0; i < 600; i++) { run(s, 1, { mx: Math.cos(a), mz: Math.sin(a) }); if (s.grounded && s.y > 4.95 && s.mode === MODE.WALK) { out++; break; } } } expect(out).toBeGreaterThanOrEqual(18); }); // the rest face a cliff or a boulder
+  it('is pushed out, never trapped, when a mushroom cap grows or a geyser freezes where it stands', () => {
+    for (const id of ['capLowSolid', 'geyserSolid']) {
+      const solid = world.solids.find((x) => x.def.id === id), st = world.states.get(id), was = st.on, [cx, , cz] = solid.def.pos, r = solid.def.half[0];
+      st.on = false; const s = place(cx + 0.2, cz + 0.1); st.on = true; run(s, 3);
+      const out = Math.hypot(s.x - cx, s.z - cz) > r + MOVE.radius - 0.05 || s.y > solid.def.pos[1] + solid.def.half[1] - 0.05; expect(out, `${id}: moved clear (${s.x.toFixed(2)}, ${s.y.toFixed(2)}, ${s.z.toFixed(2)})`).toBe(true);
+      const x = s.x, z = s.z; run(s, 60, { mx: 1 }); expect(Math.hypot(s.x - x, s.z - z), `${id}: can walk away afterwards`).toBeGreaterThan(1); st.on = was;
+    }
+  });
+  it('a swimmer is lifted onto ice that freezes around them', () => { const s = place(13, 132, 5.4); run(s, 160); expect(s.mode).toBe(MODE.SWIM); const f = { x: s.x + 0.3, y: s.y + 0.9, z: s.z }; world.setFloe(0, f); run(s, 3); const clear = s.y >= f.y + 0.16 - 0.05 || Math.abs(s.x - f.x) > 1.3 + MOVE.radius - 0.05 || Math.abs(s.z - f.z) > 1.3 + MOVE.radius - 0.05; world.setFloe(0, null); run(s, 2); expect(clear, `at ${s.y.toFixed(2)}, ice top ${(f.y + 0.16).toFixed(2)}`).toBe(true); });
   it('is independent of how steps are grouped (fixed timestep)', () => { const a = place(-14, 196), b = structuredClone(a), t0 = t; run(a, 60, { mx: 0.3, mz: -1 }); t = t0; for (let i = 0; i < 12; i++) run(b, 5, { mx: 0.3, mz: -1 }); expect([b.x, b.y, b.z]).toEqual([a.x, a.y, a.z]); });
 });
 

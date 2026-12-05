@@ -56,6 +56,7 @@ export function stepCharacter(pw, collider, s, input, tick, o = NO_OPTIONS) {
     if (Math.abs(dx) + Math.abs(dy) + Math.abs(dz) < 2) { s.x += dx; s.y += dy; s.z += dz; }
   }
   s.tick = tick; s.buttons = input.buttons;
+  if (pw.unstick(s, centreY, radius, o.height ?? MOVE.height)) s.ground = -1; // something grew or froze around us
 
   let mx = s.frozen ? 0 : input.mx, mz = s.frozen ? 0 : input.mz;
   const mag = Math.hypot(mx, mz); if (mag > 1) { mx /= mag; mz /= mag; }

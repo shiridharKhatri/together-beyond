@@ -159,7 +159,18 @@
     { "text": "Weigh down all three plates", "luna": "Light the crystal to open the alcove.", "sol": "Carry the hearthstone out to a plate.", "done": "threeSolved", "focus": { "luna": "stoneCrystal", "sol": "hearthstone" } },
     { "text": "Cross the singing river", "luna": "Freeze the current so the vine has something to hold.", "sol": "Grow the root into a bridge. It needs ice to anchor.", "done": "riverSolved", "focus": { "luna": "riverIce", "sol": "riverVine" } },
     { "text": "Cross the restless gorge", "luna": "From the pillar, slow the racing platform.", "sol": "Wake the old engine to move the ferry stone.", "done": "gorgeSolved", "focus": { "luna": "swiftSlow", "sol": "gorgeMachine" } },
-    { "text": "Climb out of the mushroom grove", "luna": "Freeze the geyser into a step.", "sol": "Grow the mushroom buds. Then wake the root at the top.", "done": "groveSolved", "focus": { "luna": "geyser", "sol": "capLow" } },
+    { "text": "Climb out of the mushroom grove", "luna": "Freeze the geyser into a step.", "sol": "Grow the mushroom buds. Then wake the root at the top.", "done": "groveSolved", "focus": { "luna": "geyser", "sol": "capLow" },
+      "steps": {
+        "sol": [
+          { "focus": "capLow", "text": "Grow the mushroom bud, then jump on the mushroom to bounce up to the shelf.", "until": { "above": "shelfA" } },
+          { "focus": "geyser", "text": "Jump across Luna's ice pillar to the higher shelf.", "needs": "geyser", "waiting": "Ask Luna to freeze the geyser, then jump across the ice pillar to the higher shelf.", "until": { "above": "shelfB" } },
+          { "focus": "capHigh", "text": "Grow the bud on the stone, then bounce up to the top of the cliff.", "until": { "above": "capHighSolid", "plus": 3 } },
+          { "focus": "cliffVine", "text": "Wake the root at the top so Luna can climb up to you." }
+        ],
+        "luna": [
+          { "focus": "geyser", "text": "Freeze the geyser into an ice step for Sol, and freeze it again when it melts." }
+        ]
+      } },
     { "text": "Wake the standing stones in the right order", "luna": "Reveal the hidden runes and keep them visible.", "sol": "Touch the stones in the order the wall shows.", "done": "ruinsSolved", "focus": { "luna": "runeWall", "sol": "runeWall" } },
     { "text": "Ride the two-hearted lift", "luna": "Stand on the lift and light the crystal.", "sol": "Stand on the lift and kindle the engine.", "done": "liftSolved", "focus": { "luna": "liftCrystal", "sol": "liftMachine" } },
     { "text": "Pass beneath the waterfall", "luna": "Freeze the falling water to part it, then freeze the pool when it is full.", "sol": "Follow Luna through, then wake the pump by the pool.", "done": "basinSolved", "focus": { "luna": "curtainIce", "sol": "basinMachine" } },
