@@ -7,7 +7,7 @@ beforeAll(async () => { const mem = new Map([['tb.settings', '{broken']]); vi.st
 describe('settings', () => {
   it('falls back to defaults when stored settings are corrupted', () => { expect(S.settings.get().version).toBe(1); expect(S.settings.get().audio.master).toBeGreaterThan(0); });
   it('presets get strictly heavier and share the same keys', () => { const order = ['low', 'medium', 'high', 'ultra'].map((k) => PRESETS[k]); for (let i = 1; i < 4; i++) { expect(order[i].pixels).toBeGreaterThanOrEqual(order[i - 1].pixels); expect(order[i].vegetation).toBeGreaterThan(order[i - 1].vegetation); expect(Object.keys(order[i])).toEqual(Object.keys(order[0])); } });
-  it('picks a preset from hardware, not from WebGPU support alone', () => { S.detectPreset({ backend: 'webgpu', adapter: 'google swiftshader' }); expect(S.settings.get().preset).toBe('low'); S.settings.set({ preset: 'auto' }); S.detectPreset({ backend: 'webgpu', adapter: 'apple metal-3' }); expect(S.settings.get().preset).toBe('high'); });
+  it('picks a preset from hardware, not from WebGPU support alone', () => { S.detectPreset({ backend: 'webgpu', adapter: 'google swiftshader' }); expect(S.settings.get().preset).toBe('very-low'); S.settings.set({ preset: 'auto' }); S.detectPreset({ backend: 'webgpu', adapter: 'apple metal-3' }); expect(S.settings.get().preset).toBe('high'); });
   it('remembers adventures and ignores junk ids', () => { S.adventures.remember({ id: 'a'.repeat(32), checkpoint: 2 }); S.adventures.remember({ id: 'nope' }); expect(S.adventures.list().map((a) => a.id)).toEqual(['a'.repeat(32)]); });
 });
 describe('input and animation', () => {

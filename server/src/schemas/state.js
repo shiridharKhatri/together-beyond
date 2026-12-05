@@ -1,4 +1,7 @@
-import { ArraySchema, MapSchema, Schema, defineTypes } from '@colyseus/schema';
+import { ArraySchema, MapSchema, Schema, type } from '@colyseus/schema';
+
+/** What defineTypes() did, without its deprecation warning: the same `type` annotation per field, so the wire format is unchanged. */
+const defineTypes = (C, fields) => { for (const f in fields) type(fields[f])(C.prototype, f); return C; };
 
 export class PlayerState extends Schema {
   constructor() { super(); Object.assign(this, { name: '', char: '', ready: false, connected: true, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, fx: 0, fz: -1, mode: 0, grounded: true, ground: -1, carrying: false, gen: 0, rtt: 0, surface: 'terrain' }); }

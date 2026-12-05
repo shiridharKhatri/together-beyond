@@ -31,6 +31,13 @@ The sparks travel along an arc from the hands to the target, the character's rim
 
 **Music for dancing.** Dancing together used to keep the forest music playing. It now cross-fades to an original salsa loop (son clave, congas, bass tumbao, piano montuno, then a marimba and a flute tune) composed in code by `scripts/compose-dance-music.py`, with no samples and no third-party material. The loop is exactly two passes of the motion-captured dance (17.9 s, 12 bars at 161 bpm) and starts from the dance's own clock, so the steps stay on the beat for both players, including someone who arrives mid-dance. When the dance ends the forest music returns. The partner test checks both: the music is within 0.12 s of the steps on both screens, and it changes back afterwards. The mix was balanced by measurement (spectrum and per-instrument energy), not by ear, so it is worth a listen.
 
+**Quick wins from the 5 December check.**
+- *Smaller download.* `npm run build` now also writes Brotli and gzip copies of the code (`scripts/precompress.mjs`), and the server sends them to browsers that accept them: 7.4 MB of code becomes 2.1 MB, and the physics engine drops from 4.3 MB to 1.2 MB.
+- *Correct CORS.* The server no longer answers every request with `Access-Control-Allow-Origin: *` plus credentials. Only an allowed page's own origin is echoed back. Checked: a foreign origin gets no header.
+- *Older PCs.* A new Very Low preset, which software rendering now starts on. While the preset is still the game's own choice, play that stays below 80% of the frame-rate target for 6 seconds steps it down one level, at most every 12 seconds, with a message. Picking a preset in Settings turns this off. Checked with the CPU slowed 8×: High, Medium, Low, then Very Low.
+- *Phone layout.* The pause menu's voice and full-screen buttons are now part of its menu instead of covering the voice chat text. Off-screen markers keep clear of the corner buttons. In the uncommitted touch work, subtitles fit between the stick and the action buttons, and the messages and pause buttons share the status row.
+- *Cleanups.* No more Colyseus `defineTypes()` deprecation warning (same `type()` annotations, same wire format), and the deploy file paths above are corrected.
+
 ## Fifth pass: voices, dialogue and voice chat (4 December 2026, Claude)
 
 **Voices.** 468 original lines (about 10.6 minutes, 4.7 MB) spoken by two voices blended from Kokoro-82M's stock English voices and reshaped: Luna at about 250 Hz, Sol at about 180 Hz. The generator steers the model's own melody, length and loudness per mood, makes the vocal tract smaller without changing timing, and builds laughs, giggles, gasps and shouts from syllables. Kokoro runs only on the developer's computer, from `.asset-cache`, with the weights pinned and checked.
@@ -164,7 +171,7 @@ Differences from the brief:
 - Running the game in two tabs of one window pauses the hidden one. This is browser behaviour.
 - Rain, fog, snow, sunset and night exist in the atmosphere system but Chapter 1 uses only clear morning, afternoon and golden hour, and the others were not reviewed visually.
 - Not implemented from the wish list: screen-space reflections, depth of field, volumetric fog, cascaded shadows, boats, texture-quality scaling (the preset field has no effect), streaming of distant decoration, switching chapters in one session, local split screen.
-- `Dockerfile`, `docker-compose.yml` and `nginx.conf` were written but never run, because the Docker daemon was off. `scripts/convert-models.py` was never run, because Blender is not installed and no current asset needs it.
+- `Dockerfile`, `deploy/docker-compose.yml` and `deploy/nginx.conf` were written but never run, because the Docker daemon was off. `scripts/convert-models.py` was never run, because Blender is not installed and no current asset needs it.
 - Ambient occlusion also darkens what lies under transparent water, because it only sees solid depth.
 - Facing direction uses trigonometry, so it can differ in the last digit between browser engines. Reconciliation absorbs it.
 - Level edits while a room is running need a server restart; rooms do not survive one, saves do.

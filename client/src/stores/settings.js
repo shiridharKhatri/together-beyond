@@ -5,7 +5,7 @@ export { PRESETS };
 export const DEFAULT_KEYS = { forward: 'KeyW', back: 'KeyS', left: 'KeyA', right: 'KeyD', jump: 'Space', sprint: 'ShiftLeft', interact: 'KeyE', ability: 'KeyQ', ability2: 'KeyR', coop: 'KeyF', decline: 'KeyX', mic: 'KeyV', fullscreen: 'KeyO', ping: 'KeyG', objectives: 'Tab', emotes: 'KeyB', pause: 'Escape' };
 const VERSION = 1, KEY = 'tb.settings';
 const DEFAULTS = {
-  version: VERSION, name: '', preset: 'auto', graphics: { ...PRESETS.high }, dynamicResolution: true, fpsTarget: 60, showPerf: false, renderer: 'auto',
+  version: VERSION, name: '', preset: 'auto', autoQuality: true, graphics: { ...PRESETS.high }, dynamicResolution: true, fpsTarget: 60, showPerf: false, renderer: 'auto',
   audio: { master: 0.8, music: 0.6, ambience: 0.8, effects: 0.9, ui: 0.6, voice: 1, chat: 1 }, chatPlaced: false, voiceMuted: false, chatter: 'all', keys: { ...DEFAULT_KEYS },
   sensitivity: 1, padSensitivity: 1, invertY: false, deadzone: 0.16, cameraDistance: 1, reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches, subtitles: true, textScale: 1, highContrast: false,
 };
@@ -23,7 +23,7 @@ export const applyPreset = (preset) => settings.set({ preset, graphics: { ...PRE
 export function detectPreset({ backend, adapter = '' }) {
   if (settings.get().preset !== 'auto') return;
   const weak = /swiftshader|llvmpipe|software|basic render/i.test(adapter), memory = navigator.deviceMemory ?? 8, apple = /apple/i.test(adapter);
-  const pick = weak ? 'low' : backend === 'webgl2' ? (memory >= 8 ? 'medium' : 'low') : apple || memory >= 8 ? 'high' : 'medium';
+  const pick = weak ? 'very-low' : backend === 'webgl2' ? (memory >= 8 ? 'medium' : 'low') : apple || memory >= 8 ? 'high' : 'medium';
   settings.set({ graphics: { ...PRESETS[pick] }, preset: pick });
 }
 // Saved adventures this browser took part in. The id is a secret only the two players hold.

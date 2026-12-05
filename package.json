@@ -24,7 +24,7 @@
     "assets": "npm run assets:download && npm run assets:prepare && npm run assets:optimize && npm run assets:manifest && npm run assets:validate",
     "voices": "node scripts/generate-voices.mjs",
     "dev": "concurrently -k -n server,client -c cyan,yellow \"npm run dev -w server\" \"npm run dev -w client\"",
-    "build": "npm run assets:validate && npm run build -w client",
+    "build": "npm run assets:validate && npm run build -w client && node scripts/precompress.mjs",
     "start": "NODE_ENV=production node server/src/index.js",
     "test": "vitest run",
     "test:e2e": "playwright test"

@@ -16,7 +16,7 @@ import { Predictor, TickClock } from '../engine/networking/Prediction.js';
 import { Interpolator } from '../engine/networking/Interpolator.js';
 import { PerfMonitor } from '../engine/optimization/PerfMonitor.js';
 import { app, hud } from '../stores/store.js';
-import { detectPreset, settings } from '../stores/settings.js';
+import { applyPreset, detectPreset, settings } from '../stores/settings.js';
 import { ChapterWorld } from './levels/ChapterWorld.js';
 import { CharacterView, HUE } from './characters/CharacterView.js';
 import { PairDirector } from './characters/PairDirector.js';
@@ -26,6 +26,7 @@ import { HudFeed } from './progression/HudFeed.js';
 import { Soundscape } from './progression/Soundscape.js';
 import { Dialogue } from './progression/Dialogue.js';
 import { PowerFX } from './effects/PowerFX.js';
+import { AutoQuality } from '../engine/optimization/AutoQuality.js';
 
 const MAX_STEPS = 6;
 
@@ -127,6 +128,7 @@ export class Game {
   frame(now) {
     const raw = now - this.last, dt = Math.min(0.1, raw / 1000); this.last = now; this.time += dt; const t0 = performance.now(); if (this.session) this.play(dt, now); else this.menu(dt); const f = this.renderer.grade.fade; f.value += ((this.fadeTo ?? 0) - f.value) * (1 - Math.exp(-dt * 3.2)); const t1 = performance.now(); this.renderer.render(); const t2 = performance.now();
     if (!document.hidden) this.renderer.adapt(raw, { target: settings.get().fpsTarget, enabled: settings.get().dynamicResolution && !this.fixedResolution }); this.perf.frame(raw, t1 - t0, t2 - t1); if (settings.get().showPerf && this.perf.due(now)) hud.set({ perf: this.perf.snapshot(this) }); else if (!settings.get().showPerf && hud.get().perf) hud.set({ perf: null }); audio.listener(this.camera);
+    if (this.session && this.running && !document.hidden && !this.busy && !app.get().paused && !hud.get().cinematic) this.lowerIfSlow(raw); else this.quality?.reset();
   }
   menuCamera(t) { const a = settings.get().reducedMotion ? 0.3 : t * 0.018, m = this.world.level.json.menuShot ?? { from: [14, 14, 104], look: [6, 9, 40], sway: 5 }; this.camera.position.set(m.from[0] + Math.sin(a) * m.sway, m.from[1] + Math.sin(a * 1.7) * 0.6, m.from[2] + Math.cos(a) * m.sway * 0.4); this.camera.lookAt(...m.look); this.camera.fov = 46; this.camera.updateProjectionMatrix(); this.camera.updateMatrixWorld(); }
   menu(dt) { this.menuCamera(this.time); this.world.update(dt, this.camera, this.camera.position, { states: this.idle ??= new PuzzleSystem(this.world.level, { seed: 1 }).states, tick: Math.floor(this.time * 60), time: this.time, mine: null, checkpoint: 0, carrier: () => null, floes: null }); }
@@ -179,6 +181,11 @@ export class Game {
       this.framed = key; const o = S.views.get(other(p, S.me))?.state; if (o && !settings.get().reducedMotion) { const here = p.phase === 'approach' ? mark(p, S.me) : loc, there = p.phase === 'approach' ? mark(p, other(p, S.me)) : o, cx = (here.x + there.x) / 2, cz = (here.z + there.z) / 2, cy = Math.max(loc.y, o.y) + 1.3, axis = p.kind === 'sit' ? p.yaw + Math.PI / 2 : p.kind === 'climb' ? p.yaw : Math.atan2(o.x - loc.x, o.z - loc.z); let best = 1e9; for (let i = -8; i < 8; i++) { const yaw = this.rig.yaw + i * Math.PI / 8, d = [Math.sin(yaw) * 0.97, 0.24, Math.cos(yaw) * 0.97], free = Math.min(S.physics.probe([cx, cy, cz], d, 4.6), S.physics.probe([here.x, loc.y + 1.5, here.z], d, 4.6)), side = Math.abs(Math.cos(yaw - axis)), front = p.kind === 'sit' ? 1 - Math.cos(yaw - p.yaw) : 0, cost = Math.max(0, 4.2 - free) * 1.6 + side * 1.1 + front * 1.4 + Math.abs(i) * 0.09; if (cost < best) { best = cost; this.aimYaw = yaw; } } }
     }
     if (looking || !p || (p.phase !== 'approach' && p.phase !== 'scene' && p.phase !== 'ready')) this.aimYaw = null; if (this.aimYaw != null) { const d = Math.atan2(Math.sin(this.aimYaw - this.rig.yaw), Math.cos(this.aimYaw - this.rig.yaw)); this.rig.yaw += d * (1 - Math.exp(-dt * 2.6)); this.rig.idle = 0; if (Math.abs(d) < 0.01) this.aimYaw = null; }
+  }
+  /** Older PCs: drop one preset when the game cannot hold the frame-rate target (see AutoQuality). */
+  lowerIfSlow(ms) {
+    const cfg = settings.get(), next = (this.quality ??= new AutoQuality()).frame(ms, { preset: cfg.preset, target: cfg.fpsTarget, auto: cfg.autoQuality !== false }); if (!next) return;
+    applyPreset(next); const name = next.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join(' '); this.hudFeed.toast(`Graphics lowered to ${name} to keep things smooth. You can change this in Settings.`); this.applyGraphics();
   }
   /** Pressing a power at nothing says what it is for, the first few times. */
   explainPower(char, slot) { const a = ABILITIES[char]?.[slot], n = (this.explained ??= {})[a?.name] ?? 0; if (!a || n >= 3 || performance.now() - (this.explainedAt ?? 0) < 6000) return; this.explained[a.name] = n + 1; this.explainedAt = performance.now(); this.hudFeed.toast(`${a.name}: ${a.does.toLowerCase()}. Aim at one and try again.`); }
