@@ -5,16 +5,17 @@ import { MODE } from '@tb/shared/constants/game.js';
 import { LightSource } from '../../engine/rendering/LightPool.js';
 import { BODY_SCALE, CharacterAnimator } from '../../engine/animation/CharacterAnimator.js';
 import { FaceRig } from './FaceRig.js';
+import { POWERS } from '../effects/PowerFX.js';
 
 export const HUE = { luna: { light: '#a9c4ff', core: '#6f8df0', ui: '#a8c0f5' }, sol: { light: '#ffc56e', core: '#e8873a', ui: '#f2b15e' } };
 
-const FLAT = { y: 0, nx: 0, up: 1, nz: 0 };
+const FLAT = { y: 0, nx: 0, up: 1, nz: 0 }, V = new THREE.Vector3();
 
 /** A rendered traveller: skinned model, face, animation, ability glow and footstep timing. Knows nothing about networking. */
 export class CharacterView {
   constructor(char, gltf, anims) {
     this.char = char; this.root = new THREE.Group(); this.root.name = char; this.model = clone(gltf.scene); this.model.scale.setScalar(BODY_SCALE); this.root.add(this.model); this.glow = uniform(0); this.yaw = 0; this.turn = 0; this.face = new FaceRig(char); this.lookAt = null; this.focus = null; this.motion = {};
-    const rim = uniform(new THREE.Color(HUE[char].light));
+    const rim = this.rim = uniform(new THREE.Color(HUE[char].light)); this.rimHome = new THREE.Color(HUE[char].light);
     this.model.traverse((o) => {
       if (!o.isMesh) return; o.frustumCulled = false; const s = o.material; if (/face/.test(s.name)) { o.material = this.face.material; o.renderOrder = 1; o.receiveShadow = true; return; }
       o.castShadow = o.receiveShadow = true; const m = new THREE.MeshStandardNodeMaterial({ name: s.name, color: s.color, map: s.map, roughness: s.roughness, metalness: 0 }), fres = pow(oneMinus(max(dot(normalWorld, normalize(cameraPosition.sub(positionWorld))), 0)), 3);
@@ -37,7 +38,7 @@ export class CharacterView {
     m.x = this.root.position.x; m.y = this.root.position.y; m.z = this.root.position.z; m.vx = s.vx; m.vy = s.vy; m.vz = s.vz; m.yaw = this.yaw; m.speed = speed; m.turn = this.turn; m.mode = s.mode; m.grounded = s.grounded; m.carrying = s.carrying; m.jumped = s.jumped; m.landed = s.landed; m.depth = depth;
     if (this.focus && (this.focus.left -= dt) <= 0) this.focus = null;
     this.animator.update(dt, m, { ground: ground ?? ((x, y) => { FLAT.y = y; return FLAT; }), look: this.focus?.at ?? look, detail, shared }); this.express(dt, s, speed);
-    this.glow.value += (0 - this.glow.value) * Math.min(1, dt * 2.2); this.light.intensity = this.glow.value * 9 + cave * 5;
+    this.glow.value += (0 - this.glow.value) * Math.min(1, dt * 2.2); if (this.glow.value < 0.05) { this.rim.value.lerp(this.rimHome, Math.min(1, dt * 4)); this.light.color.lerp(this.rimHome, Math.min(1, dt * 4)); } this.light.intensity = this.glow.value * 9 + cave * 5;
     this.footstep = this.animator.step; if (s.mode === MODE.SWIM && speed > 0.5) { const p = this.animator.phase; if (p < (this.stroke ?? p)) this.footstep = true; this.stroke = p; }
   }
   express(dt, s, speed) {
@@ -51,10 +52,13 @@ export class CharacterView {
   glance(at, seconds = 1.5) { this.focus = { at: at.clone(), left: seconds }; }
   /** World position for a carried object. Follows the body exactly, so it can never drift through the chest. */
   carryPoint(out = new THREE.Vector3()) { const H = CharacterAnimator.HOLD; this.root.updateWorldMatrix(true, false); return out.set(0, H.up, H.forward).applyMatrix4(this.root.matrixWorld); }
-  cast(at = null, ok = true) { this.glow.value = 1; this.animator.play('spell', { speed: 1.15 }); if (at) this.glance(at, 1.2); this.feel(ok ? 'focus' : 'sad', ok ? 0.7 : 1.1); }
+  /** Use a power: its own gesture, and the character's glow and light take its colour for a moment. */
+  cast(power, at = null, ok = true) { const s = POWERS[power] ?? POWERS.Frostlight; this.glow.value = ok ? 1 : 0.45; this.rim.value.set(s.rim); this.light.color.set(s.light); this.animator.play(s.clip, { speed: s.speed }); if (at) this.glance(at, 1.2); this.feel(ok ? s.mood : 'sad', ok ? 0.8 : 1.1); }
   /** World position of the mouth. */
   head(out = new THREE.Vector3()) { return out.set(0, 0.2, 0.3).applyMatrix4(this.animator.bones.head.matrixWorld); }
   hand(out = new THREE.Vector3()) { return (this.animator.bones.handr ?? this.root).getWorldPosition(out); }
+  /** Between both hands, where a power leaves from. */
+  palms(out = new THREE.Vector3()) { const b = this.animator.bones; if (!b.handl) return this.hand(out); b.handl.getWorldPosition(out); return out.add(b.handr.getWorldPosition(V)).multiplyScalar(0.5); }
   emote(name, partner = null) { const a = this.animator; if (name === 'wave') { a.play('wave'); if (partner) this.pal = { view: partner, left: 2.4, x: 0, z: 1 }; } else if (name === 'dance') a.play('dance'); else if (name === 'sit') a.play('sitDown'); else if (name === 'laugh') { a.play('laughing'); this.feel('joy', 1.4); } else if (name === 'cheer') { a.play('cheer'); this.feel('joy', 1.8); } }
   dispose() { this.face.dispose(); this.root.removeFromParent(); this.root.traverse((o) => { if (o.isMesh) o.material.dispose(); o.skeleton?.dispose(); }); }
 }

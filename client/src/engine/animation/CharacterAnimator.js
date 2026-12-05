@@ -21,7 +21,7 @@ const CHAINS = [
 const COLLIDERS = [{ bone: 'hips', offset: [0, 0.02, -0.03], r: 0.35 }, { bone: 'spine', offset: [0, 0.1, -0.02], r: 0.34 }, { bone: 'chest', offset: [0, 0.06, 0.02], r: 0.27 }, { bone: 'lowerlegl', offset: [0, 0, 0], r: 0.14 }, { bone: 'lowerlegr', offset: [0, 0, 0], r: 0.14 }];
 // part: which bones a clip drives while walking. stay: needs the character to stand still. from/to: portion of the clip used.
 const ACTIONS = {
-  idleLook: { stay: true, in: 0.4, out: 0.4 }, land: { from: 0.2, to: 0.85, in: 0.03, out: 0.22, stay: true }, interact: { in: 0.12, out: 0.25 }, pickup: { to: 0.6, in: 0.1, out: 0.2 }, spell: { in: 0.06, out: 0.2 },
+  idleLook: { stay: true, in: 0.4, out: 0.4 }, land: { from: 0.2, to: 0.85, in: 0.03, out: 0.22, stay: true }, interact: { in: 0.12, out: 0.25 }, pickup: { to: 0.6, in: 0.1, out: 0.2 }, spell: { in: 0.06, out: 0.2 }, hush: { in: 0.1, out: 0.3 }, grow: { in: 0.08, out: 0.25 }, kindle: { in: 0.05, out: 0.2 },
   sitUp: { in: 0.06, out: 0.25, stay: true }, laughing: { in: 0.14, out: 0.3 }, wave: { in: 0.18, out: 0.28 }, cheer: { in: 0.14, out: 0.25 }, dance: { in: 0.25, out: 0.2, loop: true, stay: true }, sitDown: { in: 0.15, out: 0.15, stay: true, next: 'sit' }, sit: { in: 0.02, out: 0.3, loop: true, stay: true }, wake: { from: 0.1, in: 0.01, out: 0.25, stay: true }, flinch: { in: 0.05, out: 0.2 },
 };
 

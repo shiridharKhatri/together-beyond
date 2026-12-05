@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu';
-import { DT, QUICK_MESSAGES, TICK_RATE } from '@tb/shared/constants/game.js';
+import { ABILITIES, DT, QUICK_MESSAGES, TICK_RATE } from '@tb/shared/constants/game.js';
 import { MSG } from '@tb/shared/protocol/messages.js';
 import { initPhysics, PhysicsWorld } from '@tb/shared/sim/physics-world.js';
 import { PuzzleSystem } from '@tb/shared/sim/puzzles.js';
@@ -25,6 +25,7 @@ import { PARTNER, PARTNER_KINDS, PARTNER_RULES, PARTNER_WHY } from '@tb/shared/c
 import { HudFeed } from './progression/HudFeed.js';
 import { Soundscape } from './progression/Soundscape.js';
 import { Dialogue } from './progression/Dialogue.js';
+import { PowerFX } from './effects/PowerFX.js';
 
 const MAX_STEPS = 6;
 
@@ -106,7 +107,7 @@ export class Game {
     const S = this.session; if (!S) return; const w = this.world, at = (id) => { const x = w.level.byId.get(id); return x ? new THREE.Vector3(...S.helper.posOf(x, S.clock.tick)) : null; }, v = S.views.get(e.by), p = v?.root.position, mine = e.by === S.me, arr = (q) => q && [q.x, q.y + 1, q.z], play = (n, q, o) => audio.play(`effects/${n}`, { pos: arr(q), ...o });
     switch (e.type) {
       case 'partner': this.onPartner(e, mine); break; case 'voice': this.dialogue.hear(e); break;
-      case 'cast': { v?.cast(e.pos ? new THREE.Vector3(...e.pos) : at(e.id), e.ok); const hue = HUE[e.char], t = e.pos ? new THREE.Vector3(...e.pos) : at(e.id); if (v) w.bursts.fire(v.hand(), { color: hue.light, speed: 2.2, size: 0.1 }); if (t && e.ok) { w.bursts.fire(t.clone().setY(t.y + 0.6), { color: hue.core, speed: 5, size: 0.2, life: 1.2 }); const x = w.level.byId.get(e.id); play({ freeze: 'freeze', crystal: 'crystal', grow: 'grow', power: 'power', reveal: 'reveal', slow: 'reveal' }[x?.verb] ?? 'freeze', t, { volume: 0.9 }); } else { play('fizzle', p, { volume: 0.35 }); if (mine && e.far) this.hudFeed.toast('Too far away. Get closer to use that.'); } if (mine) this.rig.kick(0.18); break; }
+      case 'cast': { const power = ABILITIES[e.char]?.[e.slot]?.name, t = e.pos ? new THREE.Vector3(...e.pos) : at(e.id); v?.cast(power, t, e.ok); if (v) (this.powers ??= new PowerFX(w.bursts)).cast(power, v.palms(), t?.clone().setY(t.y + 0.6), e.ok && !!t); if (mine && !e.ok && !e.far) this.explainPower(e.char, e.slot); if (t && e.ok) { const x = w.level.byId.get(e.id); play({ freeze: 'freeze', crystal: 'crystal', grow: 'grow', power: 'power', reveal: 'reveal', slow: 'reveal' }[x?.verb] ?? 'freeze', t, { volume: 0.9 }); } else { play('fizzle', p, { volume: 0.35 }); if (mine && e.far) this.hudFeed.toast('Too far away. Get closer to use that.'); } if (mine) this.rig.kick(0.18); break; }
       case 'on': { const x = w.level.byId.get(e.id); if (x?.type === 'plate') play('plateDown', at(e.id)); else if (x?.type === 'mover') play('gate', at(e.id)); break; }
       case 'interact': v?.animator.play('interact', { speed: 1.3 }); play('lever', p); break; case 'pickup': v?.animator.play('pickup', { speed: 1.6 }); play('pickup', p); break; case 'drop': play('plateDown', p, { volume: 0.5 }); break;
       case 'rune': play('rune', at(e.id), { rate: 1 + e.n * 0.12, jitter: 0 }); break; case 'wrong': play('wrong'); this.hudFeed.toast('The stones fall silent. Start the order again.'); break; case 'thaw': play('thaw', new THREE.Vector3(...e.pos), { volume: 0.6 }); break;
@@ -165,6 +166,7 @@ export class Game {
     // camera
     if (cine) this.cinematic(S, s, dt); else { if (S.cine) { S.cine = null; this.dialogue.stopNarration(); hud.set({ cinematic: null }); if (S.voted) S.voted = false; this.rig.startBlend(); audio.playMusic('explore'); } const speed = Math.hypot(loc.vx, loc.vz); this.rig.follow(dt, this.focusOf(S, dir, loc), (o, d, m) => S.physics.probe(o, d, m), { moving: THREE.MathUtils.clamp((speed - 5.6) / 2.2, 0, 1), frame: this.frameTarget(S, loc) }); } this.camera.updateMatrixWorld();
     for (const v of S.views.values()) { const c = this.camera.position, r = v.root.position, d = Math.hypot(c.x - r.x, c.y - r.y - 1.25, c.z - r.z); v.model.visible = cine || d > (v.model.visible ? 0.95 : 1.1); } // a camera squeezed against a rock should not end up inside someone's head
+    this.powers?.update(dt);
     w.update(dt, this.camera, S.views.get(S.me)?.root.position ?? this.camera.position, { states: s.entities, tick, time: this.time, mine: S.char, checkpoint: s.checkpoint, floes: s.floes, carrier: (id) => S.views.get(id)?.carryPoint(this.carryAt ??= new THREE.Vector3()) }); this.sound.update(this.camera, s, tick, cave, loc); this.hudFeed.update(dt, now, S, loc, inp.device);
   }
   /** The camera watches both of them during a shared moment, and makes room overhead for a rider. */
@@ -176,6 +178,8 @@ export class Game {
     }
     if (looking || !p || (p.phase !== 'approach' && p.phase !== 'scene' && p.phase !== 'ready')) this.aimYaw = null; if (this.aimYaw != null) { const d = Math.atan2(Math.sin(this.aimYaw - this.rig.yaw), Math.cos(this.aimYaw - this.rig.yaw)); this.rig.yaw += d * (1 - Math.exp(-dt * 2.6)); this.rig.idle = 0; if (Math.abs(d) < 0.01) this.aimYaw = null; }
   }
+  /** Pressing a power at nothing says what it is for, the first few times. */
+  explainPower(char, slot) { const a = ABILITIES[char]?.[slot], n = (this.explained ??= {})[a?.name] ?? 0; if (!a || n >= 3 || performance.now() - (this.explainedAt ?? 0) < 6000) return; this.explained[a.name] = n + 1; this.explainedAt = performance.now(); this.hudFeed.toast(`${a.name}: ${a.does.toLowerCase()}. Aim at one and try again.`); }
   /** Small flourishes at the right instant of a moment, once each. */
   sparkle(S, dir) {
     const p = dir.pair; if (p?.phase !== 'scene') return; const a = S.views.get(p.a), b = S.views.get(p.b), beat = { hug: 1.5, kiss: 1.35, highfive: 0.5, celebrate: 0.66 }[p.kind], key = `${p.kind}:${p.t0}`; if (!beat || !a || !b || dir.t < beat || dir.fired === key || dir.t > beat + 0.6) return; dir.fired = key;

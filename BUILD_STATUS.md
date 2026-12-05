@@ -1,6 +1,6 @@
 # Build status
 
-Last updated 4 December 2026. Chapter 1 is playable from beginning to ending by two people over a private room. Chapters 2 to 5 are listed in the menu and not built.
+Last updated 5 December 2026. Chapter 1 is playable from beginning to ending by two people over a private room. Chapters 2 to 5 are listed in the menu and not built.
 
 ## Working
 
@@ -11,6 +11,19 @@ Last updated 4 December 2026. Chapter 1 is playable from beginning to ending by 
 - Opening and ending cinematics plus three scenic ones, with captions and two-player skip voting
 - WebGPU and WebGL 2 renderers, four presets, dynamic resolution, graphics, sound, key binding and comfort settings
 - Level editor (`/?editor`) and asset gallery (`/?gallery`) in development
+
+## Sixth pass: four powers that look and feel different (5 December 2026, Claude)
+
+Reported: Greenheart and Kindle (and Luna's two) looked the same, with one glow and no hint of what each was for. Cause: every cast played the same `spell` gesture with one burst in the character's colour. Now each power has its own gesture, colour, particles and HUD line:
+
+| Power | What it does | Gesture | Look |
+|---|---|---|---|
+| Frostlight (Luna, Q) | Freezes water and lights crystals | Two-handed cast | Fast icy specks that fall |
+| Stillness (Luna, R) | Reveals hidden runes and slows moving things | Raised palm, held | Slow lilac rings that hang in the air |
+| Greenheart (Sol, Q) | Grows roots, vines and giant mushrooms | Crouch, then sweep both hands up | Green sparks spiralling upwards |
+| Kindle (Sol, R) | Wakes old engines and standing stones | Wind-up and punch | Orange embers and a bright flash |
+
+The sparks travel along an arc from the hands to the target, the character's rim light takes the power's colour for a moment, and the HUD shows what each power does under its name. Using a power with nothing in reach says what it is for (three times per power). Checked by screenshots in the browser; 125 unit tests pass. Also fixed: a `//` comment inside a shader line had hidden the sparks' size and colour, which drew them as large flat squares.
 
 ## Fifth pass: voices, dialogue and voice chat (4 December 2026, Claude)
 

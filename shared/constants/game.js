@@ -21,12 +21,12 @@ export const MOVE = {
 // Which ability each character casts on each button. Neither set overlaps the other.
 export const ABILITIES = {
   luna: {
-    primary: { verbs: ['freeze', 'crystal'], name: 'Frostlight', cooldown: 0.8, range: 4.5 },
-    secondary: { verbs: ['reveal', 'slow'], name: 'Stillness', cooldown: 1.5, range: 4.5 },
+    primary: { verbs: ['freeze', 'crystal'], name: 'Frostlight', does: 'Freezes water and lights crystals', cooldown: 0.8, range: 4.5 },
+    secondary: { verbs: ['reveal', 'slow'], name: 'Stillness', does: 'Reveals hidden runes and slows moving things', cooldown: 1.5, range: 4.5 },
   },
   sol: {
-    primary: { verbs: ['grow'], name: 'Greenheart', cooldown: 0.8, range: 4.5 },
-    secondary: { verbs: ['power', 'move'], name: 'Kindle', cooldown: 1.0, range: 4.5 },
+    primary: { verbs: ['grow'], name: 'Greenheart', does: 'Grows roots, vines and giant mushrooms', cooldown: 0.8, range: 4.5 },
+    secondary: { verbs: ['power', 'move'], name: 'Kindle', does: 'Wakes old engines and standing stones', cooldown: 1.0, range: 4.5 },
   },
 };
 export const FLOE = { max: 3, life: 10, half: [1.3, 0.16, 1.3], reach: 5.5 };

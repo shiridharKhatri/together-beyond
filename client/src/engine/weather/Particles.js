@@ -42,14 +42,14 @@ export function emitter({ count = 60, size = 1.2, life = 3, area = [2, 0.2, 1], 
 
 /** Pool of short bursts for ability casts, landings and pickups. Fixed size, so it can never grow. */
 export class Bursts {
-  constructor(scene, slots = 12, each = 26) {
+  constructor(scene, slots = 28, each = 26) {
     this.pool = Array.from({ length: slots }, (_, k) => {
       const m = new THREE.SpriteNodeMaterial({ transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending }), g = quad.clone(), r = rng(k * 31 + 7), d = new Float32Array(each * 4); for (let i = 0; i < d.length; i++) d[i] = r(); g.setAttribute('seed', new THREE.InstancedBufferAttribute(d, 4));
-      const u = { age: uniform(9), color: uniform(new THREE.Color()), speed: uniform(3), up: uniform(1), gravity: uniform(2), size: uniform(0.14), life: uniform(0.9) }, a = attribute('seed', 'vec4'), th = a.x.mul(6.283), ph = a.y.mul(2).sub(1), dir = vec3(cos(th).mul(oneMinus(ph.mul(ph)).sqrt()), ph.add(u.up), sin(th).mul(oneMinus(ph.mul(ph)).sqrt())), t = u.age, k2 = clamp(t.div(u.life), 0, 1); m.positionNode = dir.mul(u.speed).mul(a.z.mul(0.7).add(0.3)).mul(oneMinus(oneMinus(k2).pow(3)).mul(0.45)).add(vec3(0, t.mul(t).mul(-0.5).mul(u.gravity), 0)); m.scaleNode = vec2(u.size.mul(a.w.mul(0.8).add(0.5)).mul(oneMinus(k2))); m.colorNode = vec4(vec3(u.color).mul(1.6), soft().mul(oneMinus(k2)));
+      const u = { age: uniform(9), color: uniform(new THREE.Color()), speed: uniform(3), up: uniform(1), gravity: uniform(2), size: uniform(0.14), life: uniform(0.9), swirl: uniform(0), flat: uniform(0) }, a = attribute('seed', 'vec4'), t = u.age, k2 = clamp(t.div(u.life), 0, 1), th = a.x.mul(6.283).add(u.swirl.mul(k2).mul(a.z.add(0.5))), ph = a.y.mul(2).sub(1).mul(oneMinus(u.flat)), dir = vec3(cos(th).mul(oneMinus(ph.mul(ph)).sqrt()), ph.add(u.up), sin(th).mul(oneMinus(ph.mul(ph)).sqrt())); m.positionNode = dir.mul(u.speed).mul(a.z.mul(0.7).add(0.3).mul(oneMinus(u.flat.mul(0.6)))).mul(oneMinus(oneMinus(k2).pow(3)).mul(0.45)).add(vec3(0, t.mul(t).mul(-0.5).mul(u.gravity), 0)); m.scaleNode = vec2(u.size.mul(a.w.mul(0.8).add(0.5)).mul(oneMinus(k2))); m.colorNode = vec4(vec3(u.color).mul(1.6), soft().mul(oneMinus(k2))); /* swirl turns each spark round the centre as it flies; flat spreads them into a ring */
       const mesh = identity(new THREE.InstancedMesh(g, m, each)); mesh.frustumCulled = false; mesh.visible = false; mesh.renderOrder = 8; mesh.userData.u = u; scene.add(mesh); return mesh;
     }); this.next = 0;
   }
-  fire(pos, { color = '#ffffff', speed = 3, up = 0.6, gravity = 2, size = 0.14, life = 0.9 } = {}) { const m = this.pool[this.next++ % this.pool.length], u = m.userData.u; m.position.copy(pos); m.visible = true; u.age.value = 0; u.color.value.set(color); Object.entries({ speed, up, gravity, size, life }).forEach(([k, v]) => { u[k].value = v; }); }
+  fire(pos, { color = '#ffffff', speed = 3, up = 0.6, gravity = 2, size = 0.14, life = 0.9, swirl = 0, flat = 0 } = {}) { const m = this.pool[this.next++ % this.pool.length], u = m.userData.u; m.position.copy(pos); m.visible = true; u.age.value = 0; u.color.value.set(color); Object.entries({ speed, up, gravity, size, life, swirl, flat }).forEach(([k, v]) => { u[k].value = v; }); }
   update(dt) { for (const m of this.pool) if (m.visible) { const u = m.userData.u; u.age.value += dt; if (u.age.value > u.life.value) m.visible = false; } }
 }
 
