@@ -1,0 +1,10 @@
+/* Full screen and voice chat buttons. Fixed in the top-right corner on menus, in the lobby and when paused; inside the HUD's status row while playing. */
+.quickbar { position: fixed; right: max(3vw, 18px); top: 22px; z-index: 30; display: flex; gap: 8px; }
+.quickbar.inline { position: static; }
+.quick { pointer-events: auto; display: inline-flex; align-items: center; gap: .45em; padding: .35em .6em; color: var(--paper); font: 600 .9em var(--sans); background: rgb(15 26 24 / .72); border: 1px solid rgb(245 238 221 / .4); border-radius: 6px; cursor: pointer; text-shadow: none; }
+.quick:hover:enabled { background: rgb(245 238 221 / .16); } .quick:focus-visible { outline: 2px solid var(--glow); outline-offset: 2px; }
+.quick kbd { min-width: 1.5em; height: 1.5em; font-size: .78em; box-shadow: none; }
+.quick.voice.off { color: var(--paper-2); } .quick.voice.live { color: var(--glow); border-color: var(--glow); } .quick.voice.waiting, .quick.voice.connecting { border-color: var(--glow); }
+.quick:disabled { opacity: .6; cursor: default; }
+.quickbar.inline .quick span { display: none; }
+@media (max-width: 700px), (pointer: coarse) { .quick span, .quick kbd { display: none; } .quick { min-width: 44px; min-height: 44px; justify-content: center; } }

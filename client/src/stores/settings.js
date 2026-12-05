@@ -2,7 +2,7 @@ import { createStore } from './store.js';
 import { PRESETS } from './presets.js';
 
 export { PRESETS };
-export const DEFAULT_KEYS = { forward: 'KeyW', back: 'KeyS', left: 'KeyA', right: 'KeyD', jump: 'Space', sprint: 'ShiftLeft', interact: 'KeyE', ability: 'KeyQ', ability2: 'KeyR', coop: 'KeyF', decline: 'KeyX', mic: 'KeyV', ping: 'KeyG', objectives: 'Tab', emotes: 'KeyB', pause: 'Escape' };
+export const DEFAULT_KEYS = { forward: 'KeyW', back: 'KeyS', left: 'KeyA', right: 'KeyD', jump: 'Space', sprint: 'ShiftLeft', interact: 'KeyE', ability: 'KeyQ', ability2: 'KeyR', coop: 'KeyF', decline: 'KeyX', mic: 'KeyV', fullscreen: 'KeyO', ping: 'KeyG', objectives: 'Tab', emotes: 'KeyB', pause: 'Escape' };
 const VERSION = 1, KEY = 'tb.settings';
 const DEFAULTS = {
   version: VERSION, name: '', preset: 'auto', graphics: { ...PRESETS.high }, dynamicResolution: true, fpsTarget: 60, showPerf: false, renderer: 'auto',

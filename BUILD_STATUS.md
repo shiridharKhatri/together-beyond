@@ -25,6 +25,10 @@ Reported: Greenheart and Kindle (and Luna's two) looked the same, with one glow 
 
 The sparks travel along an arc from the hands to the target, the character's rim light takes the power's colour for a moment, and the HUD shows what each power does under its name. Using a power with nothing in reach says what it is for (three times per power). Checked by screenshots in the browser; 125 unit tests pass. Also fixed: a `//` comment inside a shader line had hidden the sparks' size and colour, which drew them as large flat squares.
 
+**Full screen and voice chat in one press.** A small bar in the top-right corner on the menus, in the lobby, when paused and in the HUD while playing: Full screen (O, Esc to leave) and Voice on/off (V). V used to only mute, and turning voice chat on meant finding it in the pause menu; muting is still there. Both checked with two browsers: O enters full screen, Esc leaves, V brings both players to "live" and turns it off again.
+
+**Settings use the whole screen.** On screens 1100 px and wider the settings sit in two columns instead of one narrow strip, with the quality buttons beside their label. The narrow layout is unchanged.
+
 ## Fifth pass: voices, dialogue and voice chat (4 December 2026, Claude)
 
 **Voices.** 468 original lines (about 10.6 minutes, 4.7 MB) spoken by two voices blended from Kokoro-82M's stock English voices and reshaped: Luna at about 250 Hz, Sol at about 180 Hz. The generator steers the model's own melody, length and loudness per mood, makes the vocal tract smaller without changing timing, and builds laughs, giggles, gasps and shouts from syllables. Kokoro runs only on the developer's computer, from `.asset-cache`, with the weights pinned and checked.

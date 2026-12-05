@@ -11,4 +11,3 @@ export function VoiceChatPanel({ game }) {
       : <><p role="status">{SAY[c.status].replace('your partner', partner)}{c.status === 'live' && c.partnerMuted ? `. ${partner} is muted` : ''}.</p><div className="row-buttons"><Button icon={c.muted ? MicOff : Mic} aria-pressed={c.muted} onClick={() => game.chat.mute()}>{c.muted ? 'Unmute' : 'Mute'}</Button><Button icon={PhoneOff} onClick={() => game.chat.disable()}>Turn off</Button></div></>}
     {c.error && <p className="bad" role="alert">{c.error}</p>}</section>;
 }
-export function MicBadge() { const c = useStore(app, (s) => s.chat); if (!c || c.status === 'off' || c.status === 'asking') return null; const I = c.muted ? MicOff : Mic; return <span className={`mic ${c.muted ? 'bad' : c.status}`} title={c.muted ? 'You are muted' : SAY[c.status]}><I size={17} aria-label={c.muted ? 'Microphone muted' : 'Microphone on'} /></span>; }

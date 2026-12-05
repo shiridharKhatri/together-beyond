@@ -9,12 +9,14 @@ import { HUD } from './components/HUD/HUD.jsx';
 import { PauseMenu } from './components/PauseMenu/PauseMenu.jsx';
 import { ChapterComplete } from './components/PauseMenu/ChapterComplete.jsx';
 import { ErrorScreen } from './components/LoadingScreen/ErrorScreen.jsx';
+import { QuickBar } from './components/QuickBar/QuickBar.jsx';
+import { watchFullscreen } from './engine/core/fullscreen.js';
 
 let game = null;
 export function App() {
   const canvas = useRef(null), s = useStore(app), cfg = useStore(settings);
   useEffect(() => { // one engine for the life of the page, independent of React re-renders
-    if (game) return; game = new Game(canvas.current); if (import.meta.env.DEV || new URLSearchParams(location.search).has('debug')) window.__tb = { game, app, hud, settings };
+    if (game) return; game = new Game(canvas.current); watchFullscreen(); if (import.meta.env.DEV || new URLSearchParams(location.search).has('debug')) window.__tb = { game, app, hud, settings };
     const q = new URLSearchParams(location.search), tool = import.meta.env.DEV && (q.has('editor') ? 'startEditor' : q.has('gallery') ? 'startGallery' : null);
     game.boot().then(async () => { if (tool) { app.set({ screen: 'tool' }); (await import('./engine/core/DevTools.js'))[tool](game); } }).catch((e) => { console.error(e); app.set({ error: { title: 'The adventure could not start', detail: e.message, retry: 'boot' } }); });
   }, []);
@@ -27,6 +29,7 @@ export function App() {
       {s.screen === 'playing' && <HUD game={game} />}
       {s.modal === 'pause' && <PauseMenu game={game} />}
       {s.modal === 'complete' && <ChapterComplete game={game} />}
+      {['menu', 'lobby', 'playing'].includes(s.screen) && (s.screen !== 'playing' || s.modal) && <QuickBar game={game} />}
       {s.applying && <p className="applying" role="status">Applying graphics settings</p>}
       {s.error && <ErrorScreen error={s.error} retry={() => { if (s.error.retry === 'reload') location.reload(); else { app.set({ error: null }); game.boot().catch((e) => app.set({ error: { title: 'Still no luck', detail: e.message, retry: 'reload' } })); } }} />}
     </div>

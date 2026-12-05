@@ -73,10 +73,12 @@ export class Game {
   onAction(a) {
     if (a === 'pause' && hud.get().partnerMenu) return this.closePartnerMenu();
     if (a === 'pause') { if (app.get().screen === 'playing' && !hud.get().cinematic) this.setPaused(!app.get().paused); else if (hud.get().cinematic) this.skip(); return; } const S = this.session; if (!S || app.get().paused) return;
-    if (a === 'mic') return this.chat.state.status === 'off' ? this.hudFeed.toast('Voice chat is in the pause menu') : this.chat.mute(); if (a === 'coop') return this.partnerKey(S); if (a === 'decline' || a === 'back') { const q = S.director.now; if (hud.get().partnerMenu) this.closePartnerMenu(); else if (q?.phase === 'ask' && q.b === S.me) this.answerPartner(false); else if (inPair(q, S.me)) this.stopPartner(); if (a === 'decline') return; }
+    if (a === 'mic') return this.toggleVoice(); if (a === 'coop') return this.partnerKey(S); if (a === 'decline' || a === 'back') { const q = S.director.now; if (hud.get().partnerMenu) this.closePartnerMenu(); else if (q?.phase === 'ask' && q.b === S.me) this.answerPartner(false); else if (inPair(q, S.me)) this.stopPartner(); if (a === 'decline') return; }
     if (a === 'objectives') hud.set({ objectivesOpen: !hud.get().objectivesOpen }); else if (a === 'emotes') { hud.set({ emoteOpen: !hud.get().emoteOpen }); if (hud.get().emoteOpen) this.input.unlock(); } else if (a === 'ping') this.ping(); if (hud.get().cinematic && ['jump', 'interact', 'back'].includes(a)) this.skip();
   }
   // ---------------------------------------------------------------- together
+  /** V, or the button in the corner: voice chat on or off in one press. Muting stays in the pause menu. */
+  toggleVoice() { const c = this.chat; if (c.state.status === 'asking') return; if (c.state.status === 'off') { c.enable(); this.hudFeed.toast('Voice chat on. Press V again to turn it off.'); } else { c.disable(); this.hudFeed.toast('Voice chat off'); } }
   partnerKey(S) {
     if (hud.get().cinematic || hud.get().emoteOpen) return; if (hud.get().partnerMenu) return this.closePartnerMenu(); const q = S.director.now, me = S.predictor.sim; if (q?.phase === 'ask') return q.b === S.me ? this.answerPartner(true) : undefined; if (inPair(q, S.me)) return this.stopPartner(); if (S.helper.coopNear(me)) return; // the last seal uses the same button, held
     const o = S.views.get([...S.state.players.keys()].find((id) => id !== S.me)), d = o?.state ? Math.hypot(o.state.x - me.x, o.state.z - me.z) : 99; if (d > PARTNER_RULES.catchReach) return this.hudFeed.toast(d < 25 ? 'Come a little closer to each other' : 'Your partner is too far away'); this.input.unlock(); hud.set({ partnerMenu: this.partnerOptions(S) });
