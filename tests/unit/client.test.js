@@ -16,6 +16,6 @@ describe('input and animation', () => {
 });
 describe('assets', () => {
   const m = JSON.parse(readFileSync('ASSET_MANIFEST.json', 'utf8'));
-  it('every shipped asset has a source, licence and checksum', () => { expect(m.assets.length).toBeGreaterThan(70); for (const a of m.assets) { expect(a.license, a.id).toMatch(/CC0|Apache/); expect([a.sourceUrl].flat()[0], a.id).toMatch(/^https:\/\//); expect(a.sha256).toMatch(/^[a-f0-9]{64}$/); } });
+  it('every shipped asset has a source, licence and checksum', () => { expect(m.assets.length).toBeGreaterThan(70); for (const a of m.assets) { expect(a.license, a.id).toMatch(/CC0|Apache|LicenseRef-Original/); expect([a.sourceUrl].flat()[0], a.id).toMatch(/^https:\/\//); expect(a.sha256).toMatch(/^[a-f0-9]{64}$/); } });
   it('files on disk match the manifest and the level', () => { expect(execFileSync('node', ['scripts/validate-assets.mjs']).toString()).toContain('assets valid'); });
 });

@@ -6,7 +6,7 @@ import { describe, makeIO } from './inspect-model.mjs';
 
 const problems = [], bad = (m) => problems.push(m), manifest = await readJson(path.join(ROOT, 'ASSET_MANIFEST.json'), null);
 if (!manifest) { console.error('ASSET_MANIFEST.json is missing. Run: npm run assets'); process.exit(1); }
-const FIELDS = ['id', 'name', 'author', 'sourceUrl', 'license', 'attribution', 'localPath', 'format', 'size', 'sha256', 'optimization'], OK = new Set(['CC0-1.0', 'CC-BY-4.0', 'Apache-2.0', 'MIT', 'OFL-1.1', 'CC0-1.0 AND LicenseRef-CMU-mocap' /* free to copy, modify and redistribute, see THIRD_PARTY_LICENSES.md */]), ids = new Set();
+const FIELDS = ['id', 'name', 'author', 'sourceUrl', 'license', 'attribution', 'localPath', 'format', 'size', 'sha256', 'optimization'], OK = new Set(['LicenseRef-Original' /* made for this project, no third-party terms */, 'CC0-1.0', 'CC-BY-4.0', 'Apache-2.0', 'MIT', 'OFL-1.1', 'CC0-1.0 AND LicenseRef-CMU-mocap' /* free to copy, modify and redistribute, see THIRD_PARTY_LICENSES.md */]), ids = new Set();
 for (const a of manifest.assets) {
   for (const f of FIELDS) if (a[f] === undefined || a[f] === null || a[f] === '') bad(`${a.localPath}: missing ${f}`);
   if (ids.has(a.id)) bad(`duplicate id ${a.id}`); ids.add(a.id); if (!OK.has(a.license)) bad(`${a.localPath}: licence ${a.license} is not on the allowed list`);

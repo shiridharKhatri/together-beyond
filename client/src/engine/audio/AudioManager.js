@@ -38,9 +38,10 @@ export class AudioManager {
     const s = this.ctx.createBufferSource(); s.buffer = b; s.loop = true; e.g = this.ctx.createGain(); e.g.gain.value = 0; e.g.gain.setTargetAtTime(e.volume, this.ctx.currentTime, 0.9); e.s = s; let out = s.connect(e.g); if (pos) { e.pan = this.panner(pos, { ref, max, roll }); out = out.connect(e.pan); } out.connect(this.bus[bus]); s.start(0, Math.random() * b.duration);
   }
   stopLoops() { for (const l of this.loops.values()) { l.g?.gain.setTargetAtTime(0, this.ctx.currentTime, 0.3); l.s?.stop(this.ctx.currentTime + 1.5); } this.loops.clear(); }
-  async playMusic(name, fade = 2.5) {
+  /** Cross-fades to a looping track. `at` starts it that many seconds in, or waits if negative (kept in step however long the file takes to load). */
+  async playMusic(name, fade = 2.5, at = 0) {
     if (!this.ctx) { this.wanted = name; return; } if (this.track === name) return; this.track = name; const t = this.ctx.currentTime; if (this.music) { const m = this.music; m.g.gain.setTargetAtTime(0, t, fade / 3); m.s.stop(t + fade * 2); this.music = null; } if (!name) return;
-    const b = await this.load(`music/${name}`); if (!b || this.track !== name) return; const s = this.ctx.createBufferSource(), g = this.ctx.createGain(); s.buffer = b; s.loop = true; g.gain.value = 0; g.gain.setTargetAtTime(1, this.ctx.currentTime, fade / 3); s.connect(g).connect(this.bus.music); s.start(); this.music = { s, g };
+    const b = await this.load(`music/${name}`); if (!b || this.track !== name) return; const s = this.ctx.createBufferSource(), g = this.ctx.createGain(); s.buffer = b; s.loop = true; g.gain.value = 0; g.gain.setTargetAtTime(1, this.ctx.currentTime, fade / 3); s.connect(g).connect(this.bus.music); const now = this.ctx.currentTime, off = at + now - t; if (off < 0) s.start(now - off); else s.start(0, off % b.duration); this.music = { s, g, name, began: now - off }; // a negative `at` waits; began is when the loop's first beat was or will be
   }
   dispose() { this.unsub(); this.ctx?.close(); this.ctx = null; }
 }

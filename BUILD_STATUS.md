@@ -29,6 +29,8 @@ The sparks travel along an arc from the hands to the target, the character's rim
 
 **Settings use the whole screen.** On screens 1100 px and wider the settings sit in two columns instead of one narrow strip, with the quality buttons beside their label. The narrow layout is unchanged.
 
+**Music for dancing.** Dancing together used to keep the forest music playing. It now cross-fades to an original salsa loop (son clave, congas, bass tumbao, piano montuno, then a marimba and a flute tune) composed in code by `scripts/compose-dance-music.py`, with no samples and no third-party material. The loop is exactly two passes of the motion-captured dance (17.9 s, 12 bars at 161 bpm) and starts from the dance's own clock, so the steps stay on the beat for both players, including someone who arrives mid-dance. When the dance ends the forest music returns. The partner test checks both: the music is within 0.12 s of the steps on both screens, and it changes back afterwards. The mix was balanced by measurement (spectrum and per-instrument energy), not by ear, so it is worth a listen.
+
 ## Fifth pass: voices, dialogue and voice chat (4 December 2026, Claude)
 
 **Voices.** 468 original lines (about 10.6 minutes, 4.7 MB) spoken by two voices blended from Kokoro-82M's stock English voices and reshaped: Luna at about 250 Hz, Sol at about 180 Hz. The generator steers the model's own melody, length and loudness per mood, makes the vocal tract smaller without changing timing, and builds laughs, giggles, gasps and shouts from syllables. Kokoro runs only on the developer's computer, from `.asset-cache`, with the weights pinned and checked.

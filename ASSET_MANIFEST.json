@@ -1114,6 +1114,20 @@
       "optimization": "trimmed, loudness-normalised, MP3"
     },
     {
+      "id": "audio-music-dance",
+      "name": "Dancing together (salsa loop)",
+      "author": "Together Beyond (original composition)",
+      "sourceUrl": "https://github.com/shiridharKhatri/together-beyond/blob/main/scripts/compose-dance-music.py",
+      "downloadUrl": null,
+      "license": "LicenseRef-Original",
+      "attribution": "Composed and synthesised in code for this project (no samples, no third-party material). Rebuild: python3 scripts/compose-dance-music.py, then -3.6 dB and lame -b 160.",
+      "localPath": "client/public/assets/audio/music/dance.mp3",
+      "format": "mp3",
+      "size": 359444,
+      "sha256": "79c234869e02dd55c1a425b938fabf27fbf2117c8a35393ca283ff1e4eed61c4",
+      "optimization": "160 kbps stereo MP3, -18 LUFS, loops seamlessly at 17.9 s"
+    },
+    {
       "id": "audio-music-explore",
       "name": "explore",
       "author": "nene",
