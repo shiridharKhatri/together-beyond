@@ -4,6 +4,7 @@ import { MSG } from '@tb/shared/protocol/messages.js';
 import { app, useStore } from '../../stores/store.js';
 import { Button } from '../ui.jsx';
 import { VoiceChatPanel } from '../VoiceChat/VoiceChat.jsx';
+import { QuickBar } from '../QuickBar/QuickBar.jsx';
 import { CharacterSelection } from '../CharacterSelection/CharacterSelection.jsx';
 
 export function Lobby({ game }) {
@@ -11,7 +12,7 @@ export function Lobby({ game }) {
   const copy = async () => { try { await navigator.clipboard.writeText(link); } catch { const i = document.getElementById('invite'); i.select(); document.execCommand('copy'); } setCopied(true); setTimeout(() => setCopied(false), 2200); };
   return (
     <main className="lobby">
-      <header><Button kind="quiet" icon={ArrowLeft} sound="back" onClick={() => game.net.leave()}>Leave</Button><div className="invite"><label htmlFor="invite">{other ? 'Room' : 'Send this link to your partner'}</label><input id="invite" readOnly value={link} onFocus={(e) => e.target.select()} /><Button icon={copied ? Check : Copy} onClick={copy}>{copied ? 'Copied' : 'Copy link'}</Button><output className="code" aria-label="Room code">{room.code}</output></div></header>
+      <header><Button kind="quiet" icon={ArrowLeft} sound="back" onClick={() => game.net.leave()}>Leave</Button><div className="invite"><label htmlFor="invite">{other ? 'Room' : 'Send this link to your partner'}</label><input id="invite" readOnly value={link} onFocus={(e) => e.target.select()} /><Button icon={copied ? Check : Copy} onClick={copy}>{copied ? 'Copied' : 'Copy link'}</Button><output className="code" aria-label="Room code">{room.code}</output></div><QuickBar game={game} inline /></header>
       <CharacterSelection game={game} players={room.players} me={me} onChoose={(c) => game.net.send(MSG.CHOOSE, c)} />
       {other && <details className="lobby-voice"><summary>Voice chat</summary><VoiceChatPanel game={game} /></details>}
       <footer>

@@ -20,7 +20,7 @@ input[role='switch'] { appearance: none; width: 46px; height: 26px; border-radiu
 @media (max-width: 700px) { .characters { gap: 2vw; } .char ul { display: none; } .row input[type='range'] { width: 8em; } .menu { background: rgb(10 20 18 / .7); } .segmented { flex-wrap: wrap; } }
 
 .voice-chat { width: min(100%, 25em); display: grid; gap: .7em; justify-items: start; } .voice-chat h3 { display: flex; align-items: center; gap: .5em; font-size: 1.25em; } .voice-chat p { color: var(--paper-2); } .voice-chat .bad { color: var(--bad); } .row-buttons { display: flex; gap: .6em; }
-.pause .voice-chat { margin-left: auto; align-self: flex-end; } .lobby-voice { position: absolute; right: max(3vw, 18px); top: 84px; text-align: right; z-index: 2; } .lobby-voice summary { cursor: pointer; padding: .5em 0; list-style-position: inside; } .lobby-voice .voice-chat { text-align: left; background: rgb(12 23 20 / .9); border-radius: 6px; padding: 1.1em 1.3em; width: min(86vw, 24em); }
+.pause .voice-chat { margin-left: auto; align-self: flex-end; } .lobby-voice { grid-row: 2; grid-column: 1; justify-self: end; align-self: start; position: relative; text-align: right; z-index: 2; } /* just under the header however tall it wraps, over the characters */ .lobby-voice summary { cursor: pointer; padding: .5em 0; list-style-position: inside; } .lobby-voice .voice-chat { text-align: left; background: rgb(12 23 20 / .9); border-radius: 6px; padding: 1.1em 1.3em; width: min(86vw, 24em); }
 /* Wide screens: settings in two columns, so the page is used instead of one narrow strip on the left. The quality buttons, notes and key list span both. */
 @media (min-width: 1100px) {
   .menu.wide > .settings, .pause .sheet { width: min(100%, 92em); }
