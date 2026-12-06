@@ -1175,6 +1175,12 @@
    ]
   }
  ],
+ "look": {
+  "snow": 1,
+  "trees": "alpine",
+  "grass": 0.25,
+  "snowfall": 0.55
+ },
  "voiceMoods": {},
  "waterfalls": [],
  "mist": [],
@@ -1202,11 +1208,11 @@
  "skies": [
   [
    0,
-   "morning",
+   "alpine",
    "clear"
   ],
   [
-   6,
+   7,
    "afternoon",
    "clear"
   ],

@@ -90,9 +90,10 @@ const level = {
   schema: 1, id: 'frozen-peaks', version: 1, title: 'The Frozen Peaks',
   terrain: { seed: 9241, minX: -90, maxX: 90, minZ: -500, maxZ: 500, cell: 1, killY: -14, endMaxZ: 478, endMinZ: -478, valley, features },
   zones, clearings: [[0, 452, 8], [0, 318, 9], [0, -420, 12]], trails, entities, objectives, barriers, blocks, statics, cinematics,
+  look: { snow: 1, trees: 'alpine', grass: 0.25, snowfall: 0.55 },
   voiceMoods: {}, waterfalls: [], mist: [], shafts: [],
   menuShot: { from: [-10, 14, 470], look: [0, 10, 400], sway: 1.2 }, lobbyShot: { pos: [0, 6, 458] },
-  skies: [[0, 'morning', 'clear'], [6, 'afternoon', 'clear'], [10, 'golden', 'clear'], [12, 'sunset', 'clear']],
+  skies: [[0, 'alpine', 'clear'], [7, 'afternoon', 'clear'], [10, 'golden', 'clear'], [12, 'sunset', 'clear']],
 };
 writeFileSync(OUT, JSON.stringify(level, null, 1) + '\n');
 console.log(`wrote ${path.relative(process.cwd(), OUT)}: ${entities.length} entities, ${objectives.length} objectives`);

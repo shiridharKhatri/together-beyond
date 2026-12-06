@@ -4,6 +4,7 @@ import { env, fogAmount, fogColor, noiseTex, smoothstep } from '../rendering/sha
 
 export const TIMES = { // sun direction, sun colour, sun power, sky top, horizon, haze near, haze far, ambient, hdri
   morning: { dir: [0.5, 0.5, 0.42], sun: '#ffe4bb', power: 5.2, top: '#1f6cc0', mid: '#93cdea', near: '#a9cbbd', far: '#a7cbe0', sky: '#c7e0ee', ground: '#8a945c', ambient: 2.1, hdri: 0.62 },
+  alpine: { dir: [0.45, 0.55, 0.42], sun: '#fff3e4', power: 4.1, top: '#2c6dbf', mid: '#a9c9e6', near: '#b2c3d3', far: '#a6bfd8', sky: '#d2e2f1', ground: '#77828c', ambient: 1.6, hdri: 0.52 }, // cold, clear mountain light
   afternoon: { dir: [0.35, 0.85, 0.3], sun: '#fff1d6', power: 5, top: '#2f78c4', mid: '#a6d2ea', near: '#b6cfd2', far: '#a9cbe0', sky: '#cfe6f6', ground: '#848d58', ambient: 1.9, hdri: 0.62 },
   golden: { dir: [0.72, 0.3, 0.3], sun: '#ffc178', power: 5, top: '#4b79ab', mid: '#f0d0a4', near: '#d6c7a2', far: '#d9c3a9', sky: '#cfd6e6', ground: '#857a4a', ambient: 1.5, hdri: 0.48 },
   sunset: { dir: [0.85, 0.14, 0.2], sun: '#ff9257', power: 3.6, top: '#3a4b86', mid: '#f0a37b', near: '#b98f86', far: '#c59a93', sky: '#9aa2cf', ground: '#4f4636', ambient: 0.7, hdri: 0.28 },

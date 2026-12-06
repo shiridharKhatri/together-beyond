@@ -7,7 +7,7 @@ import { env, groundTint, noiseTex, rgb, windOffset, smoothstep } from '../rende
 const CELL = 12, SHADOW_LAYER = 2, M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), S = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), C = new THREE.Color(), N = new THREE.Vector3(), E = new THREE.Vector3();
 
 /** Foliage shading: wrapped light, back-lit translucency toward the sun, tip brightening, per-instance hue drift, wind. */
-function foliageMaterial(src, { wind = 0.2, height = 6, leaf = true, name, tint = '#ffffff', ground = false, flat = null }) {
+function foliageMaterial(src, { wind = 0.2, height = 6, leaf = true, name, tint = '#ffffff', ground = false, flat = null, snow = 0 }) {
   const m = new THREE.MeshStandardNodeMaterial({ name, side: leaf ? THREE.DoubleSide : THREE.FrontSide }); m.roughness = 0.85; m.metalness = 0;
   const map = src.map; if (map) map.anisotropy = 4;
   const t = map ? texture(map, uv()) : vec4(vec3(src.color), 1), col = attribute('iColor', 'vec3');
@@ -16,6 +16,7 @@ function foliageMaterial(src, { wind = 0.2, height = 6, leaf = true, name, tint 
   const v = texture(noiseTex, positionWorld.xz.mul(0.09).add(positionWorld.y.mul(0.07))).g.mul(0.5).add(0.76);
   let base = (flat ? rgb(flat) : t.rgb).mul(vec3(...(flat ? [1, 1, 1] : Array.isArray(tint) ? tint : new THREE.Color(tint).toArray()))).mul(col).mul(shade).mul(leaf ? v : float(1));
   if (ground) base = mix(groundTint(positionWorld.xz).mul(0.9), base, smoothstep(0, 0.45, h));
+  if (snow) base = mix(base, vec3(0.78, 0.82, 0.88), smoothstep(0.35, 0.85, normalWorld.y).mul(snow)); /* snow settles on whatever faces the sky */
   m.colorNode = vec4(base, leaf ? t.a : 1);
   if (src.normalMap) { m.normalMap = src.normalMap; }
   if (leaf) {
@@ -66,9 +67,9 @@ function bladeClump(distant = false) {
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); g.setIndex(idx); return g;
 }
-function bladeMaterial() {
+function bladeMaterial(snowy = false) {
   const m = new THREE.MeshStandardNodeMaterial({ name: 'grass-blades', side: THREE.DoubleSide }); m.roughness = 0.9;
-  const h = uv().y, col = attribute('iColor', 'vec3'), g = groundTint(positionWorld.xz), tip = g.mul(1.6).add(vec3(0.03, 0.035, 0.002)), base = mix(g.mul(0.72), tip, smoothstep(0.05, 1, h)).mul(col);
+  const h = uv().y, col = attribute('iColor', 'vec3'), g = groundTint(positionWorld.xz), tip = g.mul(1.6).add(vec3(0.03, 0.035, 0.002)), base = mix(mix(g.mul(0.72), tip, smoothstep(0.05, 1, h)).mul(col), vec3(0.66, 0.71, 0.74), snowy ? 0.5 : 0); /* frosted under snow */
   m.colorNode = vec4(base, 1);
   const view = normalize(cameraPosition.sub(positionWorld)), back = pow(max(dot(view.negate(), env.sunDir), 0), 4);
   m.emissiveNode = base.mul(vec3(env.sunColor)).mul(back.mul(0.55).mul(h)).mul(float(1).sub(env.cave)); m.normalNode = normalize(vec3(0, 1, 0).add(normalLocal.mul(0.25))).transformDirection(cameraViewMatrix);
@@ -86,16 +87,16 @@ const ACCENTS = { // name: [per-cell attempts, wanted noise patch, distance, sca
   Rock_Medium_1: [0, () => false, 150, [0, 0], 0, 2], Rock_Medium_3: [0, () => false, 150, [0, 0], 0, 2], // placed by scatterRocks, which physics shares
 };
 let trail = () => 99;
-const WIDE = /Bush|Rock/;
+const WIDE = /Bush|Rock/, SNOWY = /^(Rock|Pebble|RockPath|Grass_Wispy|Bush_Common$)/;
 
 export class Vegetation {
   constructor(level, kit, graphics, farHeight) {
     Object.assign(this, { level, graphics, farHeight, group: new THREE.Group(), cells: new Map(), layers: [], last: new THREE.Vector3(1e9, 0, 0), lastDir: new THREE.Vector3(), frustum: new THREE.Frustum() });
-    trail = (x, z) => trailDistance(level, x, z); this.group.name = 'vegetation';
+    trail = (x, z) => trailDistance(level, x, z); this.group.name = 'vegetation'; this.snowy = !!level.json.look?.snow;
     const cache = new Map(), q = graphics.vegetation, vd = graphics.viewDistance;
     const mats = (opt) => (o) => {
       const src = o.material, leaf = /Leaves|Leaf|Flowers|Grass/.test(src.name), key = `${src.name}|${opt.height}|${opt.wind}|${opt.flat}`;
-      if (!cache.has(key)) cache.set(key, foliageMaterial(src, { ...opt, leaf, name: src.name, wind: leaf ? opt.wind : opt.wind * 0.5, tint: TINT[src.name] ?? '#ffffff', ground: opt.ground && leaf }));
+      if (!cache.has(key)) cache.set(key, foliageMaterial(src, { ...opt, leaf, snow: (level.json.look?.snow ?? 0) * (leaf ? 0.75 : 0.9), name: src.name, wind: leaf ? opt.wind : opt.wind * 0.5, tint: TINT[src.name] ?? '#ffffff', ground: opt.ground && leaf }));
       return cache.get(key);
     };
     // trees with three levels of detail
@@ -111,11 +112,11 @@ export class Vegetation {
     // ground cover
     this.accents = Object.entries(ACCENTS).map(([name, a], i) => ({ name, a, i, layer: this.add(new Layer(this.group, kit.get(name), { max: 1400, distance: a[2] * vd, shadow: WIDE.test(name) || /Plant_1_Big|Fern/.test(name), materials: mats({ wind: a[4], height: a[5], ground: /Grass/.test(name), flat: name === 'Bush_Common' ? '#4b7f30' : null }) })) }));
     for (const a of this.accents) if (kit.has(`${a.name}__L1`)) a.far = this.add(new Layer(this.group, kit.get(`${a.name}__L1`), { max: 900, distance: a.layer.distance, shadow: false, materials: mats({ wind: a.a[4], height: a.a[5], ground: false, flat: a.name === 'Bush_Common' ? '#4b7f30' : null }) }));
-    const blades = new THREE.Mesh(bladeClump()); this.bladeLayer = this.add(new Layer(this.group, blades, { max: Math.round(26000 * q), distance: 42 * Math.min(1.2, vd + 0.1), materials: () => (this.bladeMat = bladeMaterial()) }));
+    const blades = new THREE.Mesh(bladeClump()); this.bladeLayer = this.add(new Layer(this.group, blades, { max: Math.round(26000 * q), distance: 42 * Math.min(1.2, vd + 0.1), materials: () => (this.bladeMat = bladeMaterial(this.snowy)) }));
     this.distantBlades = this.add(new Layer(this.group, new THREE.Mesh(bladeClump(true)), {
       max: this.bladeLayer.max, distance: this.bladeLayer.distance, materials: () => this.bladeMat
     }));
-    this.bladeDensity = 8.4 * q;
+    this.bladeDensity = 8.4 * q * (level.json.look?.grass ?? 1); // under snow: sparse frosted grass, no flowers
   }
   add(l) { this.layers.push(l); return l; }
   packTree(t) {
@@ -124,7 +125,7 @@ export class Vegetation {
     return { pos: new THREE.Vector3(...t.pos), m: new Float32Array(M.elements), c: new Float32Array([C.r, C.g, C.b]), r: 6 * t.scale };
   }
   farTrees() {
-    const out = [], r = rng(501), t = this.level.terrain; for (let i = 0; i < 1500; i++) { const a = r() * 6.28, d = 95 + r() * 130, x = Math.cos(a) * d, z = -2 + Math.sin(a) * (d + 150); const inside = Math.abs(x) < 92 && z > -233 && z < 229; if (inside) continue; out.push({ model: r() < 0.7 ? `Pine_${1 + Math.floor(r() * 5)}` : `CommonTree_${1 + Math.floor(r() * 5)}`, pos: [x, this.farHeight(x, z) - 0.6, z], yaw: r() * 360, scale: 1.5 + r() * 1.3 }); } return out; }
+    const out = [], r = rng(501), t = this.level.terrain; for (let i = 0; i < 1500; i++) { const z0 = t.minZ, z1 = t.minZ + (t.nz - 1) * t.cell, a = r() * 6.28, d = 95 + r() * 130, x = Math.cos(a) * d, z = (z0 + z1) / 2 + Math.sin(a) * (d + (z1 - z0) / 2 - 80); const inside = Math.abs(x) < -t.minX + 2 && z > z0 - 2 && z < z1 + 2; if (inside) continue; out.push({ model: r() < (this.snowy ? 1 : 0.7) ? `Pine_${1 + Math.floor(r() * 5)}` : `CommonTree_${1 + Math.floor(r() * 5)}`, pos: [x, this.farHeight(x, z) - 0.6, z], yaw: r() * 360, scale: 1.5 + r() * 1.3 }); } return out; }
   /** Deterministic contents of a cell, generated the first time it is seen. */
   cell(cx, cz, grass = false) {
     const key = (cx * 4096 + cz) * 2 + Number(grass); let c = this.cells.get(key); if (c) return c;
@@ -133,7 +134,7 @@ export class Vegetation {
     const inside = (x, z) => x > t.minX + 1 && x < -t.minX - 1 && z > t.minZ + 1 && z < t.minZ + (t.nz - 1) - 1;
     const sample = () => { const x = x0 + r() * CELL, z = z0 + r() * CELL; if (!inside(x, z)) return null; t.normal(x, z, n); return [x, z, t.height(x, z)]; };
     if (!grass) for (const { name, a, i } of this.accents) {
-      const want = a[0] * (name.startsWith('Rock') ? 1 : 1.3), k = Math.floor(want) + (r() < want % 1 ? 1 : 0);
+      const want = this.snowy && !SNOWY.test(name) ? 0 : a[0] * (name.startsWith('Rock') ? 1 : 1.3) * (this.snowy && /Grass/.test(name) ? 0.35 : 1), k = Math.floor(want) + (r() < want % 1 ? 1 : 0);
       for (let j = 0; j < k; j++) {
         const s = sample(), z1 = r(), z2 = r(); if (!s || n[1] < (WIDE.test(name) ? 0.7 : 0.78) || !a[1](s[0], s[1])) continue;
         const wide = WIDE.test(name);

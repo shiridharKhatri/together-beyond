@@ -56,9 +56,15 @@ export class TerrainView {
     const cGrass = groundTint(xz).mul(grass.rgb.mul(1.5).add(0.25)), cFloor = mix(rgb(COLORS.dirt), rgb(COLORS.moss), n2.r.mul(0.9)).mul(dirt.rgb.mul(1.5)).mul(0.85), cPath = rgb(COLORS.path).mul(path.rgb.mul(1.9)).mul(n1.b.mul(0.4).add(0.75));
     const cRock = mix(rgb(COLORS.rock).mul(strata.mul(0.7).add(0.62)).mul(cliff.rgb.mul(1.9).add(0.02)).mul(cliffFine.g.mul(0.8).add(0.6)), rgb(COLORS.moss).mul(cliffFine.g.mul(1.2).add(0.35)), mossy.mul(0.78));
     let c = mix(cGrass, cFloor, floor.mul(0.8)); c = mix(c, cPath, trail); c = mix(c, cRock, rock);
+    const snow = this.level.json.look?.snow ?? 0; let snowMask = float(0);
+    if (snow) { // snow lies on the ground and on the tops of rocks; trodden paths show through
+      const flat = smoothstep(0.6, 0.86, slope.add(n2.b.sub(0.5).mul(0.3))), drift = n1.g.mul(0.7).add(grass.g.mul(0.3));
+      snowMask = clamp(max(float(1).sub(rock), flat).mul(float(1).sub(trail.mul(0.6))).mul(snow), 0, 1);
+      c = mix(c, mix(vec3(0.6, 0.67, 0.78), vec3(0.84, 0.86, 0.9), drift).add(n2.g.mul(0.04)), snowMask);
+    }
     const wet = w.y.mul(0.9); c = mix(c, vec3(0.2, 0.18, 0.13).mul(dirt.rgb.mul(1.8)), smoothstep(0.45, 0.95, wet).mul(0.75)); c = c.mul(float(1).sub(wet.mul(0.35)));
     m.colorNode = vec4(c, 1);
-    m.roughnessNode = clamp(mix(float(0.96), float(0.42), wet).sub(env.wet.mul(0.3)), 0.2, 1);
+    m.roughnessNode = clamp(mix(mix(float(0.96), float(0.7), snowMask), float(0.42), wet).sub(env.wet.mul(0.3)), 0.2, 1);
     const ng = texture(tex.grassN, xz.mul(0.42)).rgb.mul(2).sub(1), nd = texture(tex.dirtN, xz.mul(0.3)).rgb.mul(2).sub(1), nr = triplanarTexture(texture(tex.cliffN), null, null, float(0.13)).rgb.mul(2).sub(1);
     const flat = mix(ng, nd, max(trail, floor)), relief = mix(vec3(flat.x, 0, flat.y.negate()).mul(0.5), vec3(nr.x, nr.y, nr.x.mul(0.5)).mul(0.95), rock);
     m.normalNode = normalize(normalWorld.add(relief.sub(normalWorld.mul(dot(relief, normalWorld))))).transformDirection(cameraViewMatrix);

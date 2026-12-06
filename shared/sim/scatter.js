@@ -24,6 +24,7 @@ export function isReserved(level, x, z, pad = 0, clearings = true) {
   return trailDistance(level, x, z) < pad;
 }
 
+const DEAD = ['DeadTree_2', 'DeadTree_5', 'DeadTree_2', 'DeadTree_5', 'DeadTree_2'];
 const FAMILY = [['CommonTree_1', 'CommonTree_2', 'CommonTree_3', 'CommonTree_4', 'CommonTree_5'], ['Pine_1', 'Pine_2', 'Pine_3', 'Pine_4', 'Pine_5'], ['TwistedTree_1', 'TwistedTree_2', 'TwistedTree_3', 'TwistedTree_4', 'TwistedTree_5']];
 /** Deterministic forest. Shared because trees near the path are solid. Memoised per level. */
 export function scatterTrees(level) {
@@ -37,7 +38,7 @@ export function scatterTrees(level) {
     if (t.normal(px, pz, n)[1] < 0.74) continue;
     if (edge < 5 && isReserved(level, px, pz, 3.4)) continue;
     if (isReserved(level, px, pz, 0.6)) continue;
-    const grove = noise2(px * 0.022, pz * 0.022, 47), fam = FAMILY[edge > 14 && grove > -0.1 ? 1 : pick < 0.12 && edge > 5 ? 2 : grove > 0.35 ? 1 : 0];
+    const grove = noise2(px * 0.022, pz * 0.022, 47), fam = level.json.look?.trees === 'alpine' ? (pick > 0.93 ? DEAD : FAMILY[1]) : FAMILY[edge > 14 && grove > -0.1 ? 1 : pick < 0.12 && edge > 5 ? 2 : grove > 0.35 ? 1 : 0]; // a snowy chapter grows pines and the odd bare tree
     out.push({ model: fam[Math.floor(pick * 4.999)], pos: [px, t.height(px, pz) - 0.12, pz], yaw, scale: (fam === FAMILY[2] ? 0.8 : 1.15) + size * 0.75, edge });
   }
   return (level._trees = out);

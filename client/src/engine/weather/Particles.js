@@ -15,6 +15,16 @@ export function motes(count, box = 34) {
 }
 function identity(mesh) { const a = mesh.instanceMatrix.array; for (let i = 0; i < mesh.count; i++) a[i * 16] = a[i * 16 + 5] = a[i * 16 + 10] = a[i * 16 + 15] = 1; return mesh; }
 
+/** Soft snowflakes drifting down around the camera. `userData.amount` (0 to 1) thins them out. */
+export function snowfall(count, box = 32) {
+  const m = new THREE.SpriteNodeMaterial({ transparent: true, depthWrite: false, fog: false }), r = rng(29), seed = new Float32Array(count * 4); for (let i = 0; i < seed.length; i++) seed[i] = r();
+  const g = quad.clone(); g.setAttribute('seed', new THREE.InstancedBufferAttribute(seed, 4)); const a = attribute('seed', 'vec4'), t = time, amount = uniform(1), c = cameraPosition;
+  const p = a.xyz.mul(box).add(vec3(t.mul(env.wind).mul(0.9).add(sin(t.mul(0.7).add(a.w.mul(30))).mul(0.6)), t.mul(a.w.mul(0.8).add(0.6)).negate(), cos(t.mul(0.6).add(a.x.mul(20))).mul(0.6)));
+  const w = mod(p.sub(c), box).sub(box / 2).add(c), d = length(w.sub(c)); m.positionNode = w; m.scaleNode = vec2(a.z.mul(0.05).add(0.035));
+  m.colorNode = vec4(0.96, 0.97, 1, soft().mul(smoothstep(0.6, 2.2, d)).mul(smoothstep(box / 2, box / 3, d)).mul(0.85).mul(smoothstep(a.y.sub(0.05), a.y.add(0.05), amount)).mul(oneMinus(env.cave)));
+  const mesh = identity(new THREE.InstancedMesh(g, m, count)); mesh.frustumCulled = false; mesh.renderOrder = 6; mesh.userData.amount = amount; return mesh;
+}
+
 /** Petals or leaves tumbling down around the camera. */
 export function fallingLeaves(count, color = '#f3b6a0', box = 30) {
   const m = new THREE.MeshStandardNodeMaterial({ side: THREE.DoubleSide, roughness: 0.8 }), g = new THREE.CircleGeometry(0.055, 5), r = rng(5), seed = new Float32Array(count * 4); for (let i = 0; i < seed.length; i++) seed[i] = r(); g.setAttribute('seed', new THREE.InstancedBufferAttribute(seed, 4));

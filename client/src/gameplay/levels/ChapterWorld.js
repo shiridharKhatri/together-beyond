@@ -4,7 +4,7 @@ import { TerrainView } from '../../engine/terrain/TerrainView.js';
 import { Vegetation } from '../../engine/vegetation/Vegetation.js';
 import { WaterView } from '../../engine/water/WaterView.js';
 import { Atmosphere } from '../../engine/weather/Atmosphere.js';
-import { Bursts, emitter, fallingLeaves, lightShafts, motes, rain } from '../../engine/weather/Particles.js';
+import { Bursts, emitter, fallingLeaves, lightShafts, motes, rain, snowfall } from '../../engine/weather/Particles.js';
 import { EntityViews } from '../puzzles/EntityViews.js';
 import { crystalCluster, glow } from '../puzzles/pieces.js';
 import { LightPool, LightSource } from '../../engine/rendering/LightPool.js';
@@ -46,7 +46,7 @@ export class ChapterWorld {
   build(hdr) {
     const { scene, level, graphics: g } = this; this.atmosphere = new Atmosphere(scene, this.renderer, g); this.atmosphere.setEnvironment(hdr);
     this.terrain = new TerrainView(level, this.tex); this.water = new WaterView(level, g, hdr); this.entities = new EntityViews({ level, kits: this.kits, tex: this.tex, graphics: g }); this.vegetation = new Vegetation(level, this.kits.nature, g, this.terrain.farHeight); scene.add(this.terrain.group, this.water.group, this.entities.group, this.vegetation.group);
-    this.dress(); this.bursts = new Bursts(scene); const n = (v) => Math.round(v * g.particles); this.motes = motes(n(520)); this.leaves = fallingLeaves(n(150)); scene.add(this.motes, this.leaves); this.rain = rain(n(2600)); this.rain.visible = false; scene.add(this.rain);
+    this.dress(); this.bursts = new Bursts(scene); const n = (v) => Math.round(v * g.particles); this.motes = motes(n(520)); this.leaves = fallingLeaves(n(150)); scene.add(this.motes, this.leaves); const look = level.json.look ?? {}; if (look.snow) this.leaves.visible = false; if (look.snowfall) { this.snowfall = snowfall(n(2400)); this.snowfall.userData.amount.value = look.snowfall; scene.add(this.snowfall); } this.rain = rain(n(2600)); this.rain.visible = false; scene.add(this.rain);
     this.lights = new LightPool(scene, g.detail ? 5 : 3); this.lights.collect();
     if (g.shafts) scene.add(lightShafts(level.json.shafts ?? [], [0.5, 0.5, 0.42]));
     for (const m of level.json.mist ?? []) { const e = emitter({ count: n(m.count ?? 50), size: m.size ?? 3, life: m.life ?? 4, area: m.area, velocity: m.velocity ?? [0, 0.7, 0], spread: 0.6, color: '#eef6f4', opacity: m.opacity ?? 0.22, seed: m.pos[0] | 0 }); e.position.set(...m.pos); scene.add(e); }
