@@ -143,15 +143,20 @@ export const ruleOf = (t) => RULES[t] ?? RULES[t.replace(/(_.*|\d+)$/, '')] ?? {
 const parse = (s) => { const [words, mood = 'calm'] = s.split('|'), [text, say] = words.split(' / say:'); return { text: text.trim(), say: say?.trim(), mood }; };
 const other = { luna: 'sol', sol: 'luna' };
 
+/** Chapter 1 keeps its original ids; later chapters' scenes share names like "intro", so theirs carry the chapter. */
+const own = (level) => level.id && level.id !== 'forgotten-forest';
+export const sceneLine = (level, scene, shot) => `scene.${own(level.json ?? level) ? `${(level.json ?? level).id}:` : ''}${scene}.${shot}`;
+/** The voice pack a chapter's own story lines go in, so one chapter never downloads another's. */
+export const storyPack = (level) => (own(level.json ?? level) ? `story-${(level.json ?? level).id}` : 'story');
 /** Every line as one flat table: id -> {id, who, text, say, mood, group}. Story scenes and found memories come from the level. */
 export function allLines(source) {
-  const level = source.json ?? source;
+  const level = source.json ?? source, story = storyPack(level);
   const out = new Map(), put = (id, who, s, group) => out.set(id, { id, who, group, ...(typeof s === 'string' ? parse(s) : s) });
   for (const [t, by] of Object.entries(LINES)) for (const [who, list] of Object.entries(by)) list.forEach((s, i) => put(`${t}.${who[0]}${i}`, who, s, /^(ask_|yes|no$|letdown|hands|hug|kiss|dance$|highfive|celebrate|sitDown|carr|setDown|boosting|thanks|caught)/.test(t) ? 'partner' : /^(hint|solved|wrong|rune|lever|pickup|drop|checkpoint|memory|castFar|refused|thaw|freeze|crystal|reveal|slow|grow|power|admire)/.test(t) ? 'puzzle' : 'body'));
   for (const [id, c] of Object.entries(CHATS)) c.lines.forEach(([who, s], i) => put(`chat.${id}.${i}`, who, s, c.sit || c.hands ? 'partner' : 'talk'));
   const moods = level.voiceMoods ?? {};
-  for (const e of level.entities) if (e.type === 'story') e.lines.forEach(([who, text], i) => put(`story.${e.id}.${i}`, who, { text, mood: moods[`${e.id}.${i}`] ?? 'soft' }, 'story')); else if (e.type === 'collectible') for (const who of ['luna', 'sol']) put(`read.${e.id}.${who[0]}`, who, { text: e.text, mood: 'soft' }, 'story');
-  for (const c of level.cinematics) c.shots.forEach((s, i) => { if (s.caption) put(`scene.${c.id}.${i}`, s.voice ?? 'luna', { text: s.caption, mood: 'soft', narrate: true }, 'story'); });
+  for (const e of level.entities) if (e.type === 'story') e.lines.forEach(([who, text], i) => put(`story.${e.id}.${i}`, who, { text, mood: moods[`${e.id}.${i}`] ?? 'soft' }, story)); else if (e.type === 'collectible') for (const who of ['luna', 'sol']) put(`read.${e.id}.${who[0]}`, who, { text: e.text, mood: 'soft' }, story);
+  for (const c of level.cinematics) c.shots.forEach((s, i) => { if (s.caption) put(sceneLine(level, c.id, i), s.voice ?? 'luna', { text: s.caption, mood: 'soft', narrate: true }, story); });
   return out;
 }
 export { other as otherChar };

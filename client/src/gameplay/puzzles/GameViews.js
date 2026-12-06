@@ -31,6 +31,7 @@ export const GAME_VIEWS = {
   },
   /** A small glowing snow hare that hops when it runs and sparkles away when caught. */
   make_critter(e) {
+    if (e.style === 'moth') return this.moth(e);
     const g = new THREE.Group(), body = glow('#ffd98a', { base: '#f3e6cf', idle: 0.35, power: 1.6, rough: 0.7 }), eye = new THREE.MeshBasicNodeMaterial({ color: '#1c2430' });
     const b = this.mesh(new THREE.SphereGeometry(0.22, 12, 10).scale(0.9, 0.8, 1.25), body), h = this.mesh(new THREE.SphereGeometry(0.15, 12, 10), body), t = this.mesh(new THREE.SphereGeometry(0.07, 8, 6), body);
     h.position.set(0, 0.2, 0.22); t.position.set(0, 0.08, -0.27); b.position.y = 0.17; g.add(b, h, t);
@@ -44,6 +45,14 @@ export const GAME_VIEWS = {
       const air = v > 0.3 ? Math.abs(Math.sin(hop * Math.PI)) * 0.22 : Math.sin(time * 2 + e.index) * 0.01; b.position.y = 0.17 + air; h.position.y = 0.2 + air; t.position.y = 0.08 + air;
       body.userData.u.value = 0.25 + k * 1.2; g.scale.setScalar(size * Math.max(0.01, 1 - ease(k))); g.visible = k < 0.99;
     } };
+  },
+  /** An optional hunt waits in a glowing ring on the ground. */
+  make_herd(e) { if (!e.ring) return null; const g = new THREE.Group(), b = beacon('#ffcf7a', e.ring); g.position.set(e.pos[0], e.pos[1] + 0.25, e.pos[2]); g.add(b); return { group: g, rate: 1, update: (k, st, { time }) => { b.userData.u.value = st.n === 1 || st.on ? 0 : 0.5 + Math.sin(time * 3) * 0.15; } }; },
+  /** A glow moth: a warm light on fluttering wings, hovering at head height. */
+  moth(e) {
+    const g = new THREE.Group(), m = glow('#ffcf7a', { base: '#fff0cf', idle: 1, power: 2.4, rough: 0.4 }), body = this.mesh(new THREE.SphereGeometry(0.12, 10, 8), m, false), wings = [-1, 1].map((s) => { const w = this.mesh(new THREE.CircleGeometry(0.22, 12).scale(1, 0.7, 1), m, false); w.position.x = s * 0.18; g.add(w); return { w, s }; }), at = new THREE.Vector3(); let first = true;
+    const sp = emitter({ count: 10, size: 0.08, life: 1, area: [0.1, 0.1, 0.1], velocity: [0, -0.2, 0], spread: 0.15, color: '#ffd27a', opacity: 0.9, additive: true, noise: false, seed: e.index }); g.add(body, sp);
+    return { group: g, rate: 2.5, update: (k, st, { dt, time }) => { at.set(st.x, st.y + 1.3 + Math.sin(time * 2.3 + e.index) * 0.25, st.z); if (first) { g.position.copy(at); first = false; } g.position.lerp(at, 1 - Math.exp(-dt * 8)); for (const { w, s } of wings) w.rotation.y = s * (0.4 + Math.sin(time * 22 + e.index) * 0.6); m.userData.u.value = 0.6 + k; g.scale.setScalar(Math.max(0.01, 1 - ease(k))); g.visible = k < 0.99; } };
   },
   /** The wind spirit: a bright swirling wisp with orbiting motes and a trail of snow. */
   make_spirit(e) {

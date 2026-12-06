@@ -38,17 +38,18 @@ export class HudFeed {
   }
   /** The panel for whichever Chapter 2 game is under way or waiting nearby. */
   games(S, lvl, st, me) {
+    if (S.state.cinematic) return null;
     const tick = S.clock.tick, left = (until) => Math.max(0, Math.ceil((until - tick) / 60)), partner = S.char === 'luna' ? 'Sol' : 'Luna', i = S.char === 'luna' ? 0 : 1;
     for (const e of lvl.entities) {
       if (!['race', 'herd', 'spirit'].includes(e.type)) continue; const s = st.get(e.id); if (!s || s.on || !S.helper.cond(e.requires)) continue;
       if (e.type === 'race') {
         const o = raceOrder(s), of = e.gates.length, near = Math.hypot(me.x - e.pos[0], me.z - e.pos[2]) < 30;
-        if (s.n === 0) { if (near) return { kind: 'race', title: e.solves ?? 'Race', lines: ['Stand in the start ring together'] }; continue; }
+        if (s.n === 0) { if (near) return { kind: 'race', title: e.solves ?? 'Race', lines: [e.optional ? 'Just for fun: stand in the start ring together' : 'Stand in the start ring together'] }; continue; }
         if (s.n === 1) return { kind: 'race', title: e.solves ?? 'Race', lines: ['Get ready'], big: String(Math.max(1, left(s.t0))) };
         const mine = o[2 + i] ? 'You finished!' : `Gate ${o[i]} of ${of}`, theirs = o[3 - i] ? `${partner} finished` : `${partner}: ${o[1 - i]} of ${of}`;
         return { kind: 'race', title: e.solves ?? 'Race', lines: [mine, theirs], time: left(s.until), big: tick - s.t0 < 50 ? 'Go!' : null };
       }
-      if (e.type === 'herd') { if (s.n !== 1) continue; const all = lvl.entities.filter((c) => c.type === 'critter' && c.herd === e.id), got = all.filter((c) => st.get(c.id)?.on).length; return { kind: 'herd', title: e.solves ?? 'Catch them', lines: [`Caught ${got} of ${all.length}`], time: left(s.until) }; }
+      if (e.type === 'herd') { if (s.n !== 1) { if (e.ring && Math.hypot(me.x - e.pos[0], me.z - e.pos[2]) < 14) return { kind: 'herd', title: e.solves ?? 'Catch them', lines: [e.optional ? 'Just for fun: stand in the glowing ring together' : 'Stand in the glowing ring together'] }; continue; } const all = lvl.entities.filter((c) => c.type === 'critter' && c.herd === e.id), got = all.filter((c) => st.get(c.id)?.on).length; return { kind: 'herd', title: e.solves ?? 'Catch them', lines: [`Caught ${got} of ${all.length}`], time: left(s.until) }; }
       if (e.type === 'spirit' && Math.hypot(me.x - s.x, me.z - s.z) < 40) return { kind: 'spirit', title: e.solves ?? 'Wind spirit', lines: [s.rate > 0 ? 'It is getting away!' : 'Walk up to it together'] };
     }
     return null;

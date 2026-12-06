@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu';
-import { LINES, allLines, ruleOf } from '@tb/shared/dialogue/lines.js';
+import { LINES, allLines, ruleOf, sceneLine, storyPack } from '@tb/shared/dialogue/lines.js';
 import { voice } from '../../engine/audio/VoicePlayer.js';
 import { settings } from '../../stores/settings.js';
 
@@ -7,8 +7,10 @@ const V = new THREE.Vector3(), SOUND = { laugh: 'laughs', giggle: 'giggles', chu
 
 /** Gives the server's words a body: the right mouth, the right face, the right place in the world, and a subtitle. */
 export class Dialogue {
-  constructor(game) { this.game = game; this.lines = allLines(game.world.level); this.speaking = new Map(); this.rest = new Map(); this.last = new Map(); this.mouth = [0, 0]; }
-  begin() { voice.warm(['body', 'story', 'puzzle', 'partner', 'talk']); }
+  constructor(game) { this.game = game; this.speaking = new Map(); this.rest = new Map(); this.last = new Map(); this.mouth = [0, 0]; }
+  /** The lines of whichever chapter is loaded now. */
+  get lines() { const l = this.game.world.level; if (this.for !== l) { this.for = l; this.table = allLines(l); } return this.table; }
+  begin() { voice.warm(['body', storyPack(this.game.world.level), 'puzzle', 'partner', 'talk']); }
   end() { voice.stopAll(); this.speaking.clear(); }
   viewOf(char) { const S = this.game.session; if (S) for (const v of S.views.values()) if (v.char === char) return v; return null; }
   /** A line chosen by the server. Both players get the same one. */
@@ -25,7 +27,7 @@ export class Dialogue {
   }
   priority(h) { const t = h.id.split('.')[0]; return ruleOf(t === 'read' ? 'memory' : t).p; }
   /** A narrated caption in a cut scene: no place in the world, just close to the ear. */
-  narrate(scene, shot) { const l = this.lines.get(`scene.${scene}.${shot}`); if (!l) return; for (const w of [...this.speaking.keys()]) this.hush(w); voice.speak(l.id, 'narrator', { volume: 1.05 }); }
+  narrate(scene, shot) { const l = this.lines.get(sceneLine(this.game.world.level, scene, shot)); if (!l) return; for (const w of [...this.speaking.keys()]) this.hush(w); voice.speak(l.id, 'narrator', { volume: 1.05 }); }
   stopNarration() { voice.stop('narrator', 0.25); }
   update() { voice.update(); for (const [w, h] of this.speaking) if (h.done) { this.speaking.delete(w); const v = this.viewOf(w); if (v?.voice === h) v.voice = null; } }
 }

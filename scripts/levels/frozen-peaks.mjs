@@ -139,6 +139,44 @@ hazard('cliffFall', 'cliff', [0, -26, 0], [40, 6, 6]);
 add({ id: 'stairsKindle', type: 'target', verb: 'power', style: 'machine', zone: 'stairs', pos: [6, 'g', -11], requires: ['cp10'] });
 add({ id: 'stairsSlow', type: 'target', verb: 'slow', style: 'slow', mover: 'skyStone1', offset: [0, 1, 0], zone: 'stairs', pos: [-0.2, 3.6, -16.8], duration: 20, range: 14, requires: ['cp10'] });
 
+// ---------------------------------------------------------------- story, memories, caves, side games
+const say = (id, zone, pos, radius, lines, o = {}) => add({ id, type: 'story', zone, pos, radius, lines, ...o });
+say('peakStart', 'trailhead', [0, 'g', 8], 14, [['sol', 'Snow! Real snow! Luna, it is everywhere.'], ['luna', 'It is in my hat, is where it is.']]);
+say('peakLake', 'lake', [0, 'g', 19], 8, [['luna', 'The water is too cold to swim. But I can make it hold us.'], ['sol', 'Ice stepping stones? Wait for me before you jump.']]);
+say('peakRematch', 'meadow', [0, 'g', -34], 8, [['sol', 'Rematch at the next flat bit. I was warming up.'], ['luna', 'You were losing. Very warmly.']], { requires: ['meadowRace'] });
+say('peakHares', 'hollow', [0, 'g', 16], 10, [['luna', 'Oh! Snow hares. They are glowing.'], ['sol', 'And fast. You go left, I go right?']]);
+say('peakMill', 'mill', [0, 'g', 8], 8, [['sol', 'An old waterwheel. I bet I can wake it.'], ['luna', 'And I will deal with that log. It looks like it bites.']]);
+say('peakCaves', 'caves', [0, 'g', 20], 8, [['luna', 'It is so dark in here. Stay where I can see you.'], ['sol', 'I am the one who glows, remember? Mostly.']], { both: true });
+say('peakEcho', 'echo', [0, 'g', 12], 9, [['luna', 'Listen. The walls repeat everything.'], ['sol', 'The walls repeat everything. Sorry. Could not help it.']]);
+say('peakSpirit', 'slope', [0, 'g', 36], 10, [['sol', 'Did that cloud just steal our gondola key?'], ['luna', 'It is a wind spirit. It wants us to play chase.']], { both: true });
+say('peakGondola', 'gondola', [0, 'g', 2], 8, [['luna', 'We ride that? Over that?'], ['sol', 'Hold my hand. Or my sleeve. Or the gondola.']]);
+say('peakCliff', 'cliff', [0, 'g', 20], 8, [['sol', 'A gap. I will grow us a way across.'], ['luna', 'And I will freeze it in place, so it stays a way.']]);
+say('peakChute', 'chute', [0, 'g', 36], 9, [['luna', 'Snowballs. Rolling, enormous snowballs.'], ['sol', 'Race you to the top. Do not get flattened.']]);
+say('peakStairs', 'stairs', [0, 'g', 22], 9, [['sol', 'Stairs made of flying rocks. Of course.'], ['luna', 'Slow ones, once I am done with them.']]);
+say('peakRuins', 'ruins', [0, 'g', 34], 10, [['luna', 'Ruins above the clouds. Someone lived up here.'], ['sol', 'And our little thief lives here now. Last chase!']]);
+say('peakSummit', 'summit', [0, 'g', 12], 9, [['sol', 'There is the bell. Together?'], ['luna', 'Always together.']], { both: true });
+
+// Eight memories, each a little off the path.
+[['memPkLake', 'lake', [2.6, 'g1.2', 2.4], 'A pair of skates, one blue, one gold, laced together.'],
+  ['memPkMeadow', 'meadow', [-17, 'g1.2', -2], 'A snowman with two scarves, one for each side of the world.'],
+  ['memPkHollow', 'hollow', [15, 'g1.2', -12], 'Paw prints and boot prints, walking the same way.'],
+  ['memPkMill', 'mill', [-11, 'g1.2', 8], 'A note pinned to the mill door: back soon, both of us.'],
+  ['memPkCave', 'caves', [7, 'g1.2', 2], 'Two names scratched into the ice, too faint to read.'],
+  ['memPkGondola', 'gondola', [9, 'g1.2', -2], 'A ticket for two, punched twice.'],
+  ['memPkStairs', 'stairs', [-9, 'g1.2', -6], 'A kite string tied to a floating stone. The kite is long gone.'],
+  ['memPkRuins', 'ruins', [15, 'g1.2', 20], 'A bell rope, worn smooth by many hands.'],
+].forEach(([id, zone, pos, text]) => add({ id, type: 'collectible', zone, pos, text }));
+
+// The ice caves get a roof of rock, so they are caves and not just a dark stretch of valley.
+for (let z = 22; z >= -24; z -= 11.5) blocks.push({ zone: 'caves', pos: [0, 'g11.5', z], half: [17, 1.6, 6.1], yaw: 0, tex: 'cliff' });
+const caveCrystals = [[-8.5, 18, 1.1], [8.6, 14, 0.9], [-8.8, 4, 1.2], [8.8, -2, 0.8], [-8.6, -14, 1.3], [8.7, -18, 1]].map(([x, z, k], i) => ['caves', [x, 'g', z], k, i * 47]);
+
+// Two games just for fun, found off the path: neither is needed to go on.
+add({ id: 'snowfieldDash', type: 'race', zone: 'trailhead', pos: [11, 'g', -2], radius: 2.8, time: 40, optional: true, solves: 'The Snowfield Dash',
+  gates: [[17, 'g', -12], [9, 'g', -22], [-7, 'g', -20], [-15, 'g', -8], [-7, 'g', 4], [11, 'g', -2, 2.8]] });
+add({ id: 'summitMoths', type: 'herd', zone: 'summit', pos: [0, 'g', 12], half: [16, 9], ring: 2.6, time: 60, flee: 5, speed: 5.2, optional: true, requires: ['cp12'], solves: 'The Glow Moths' });
+[[-10, 16], [-6, 6], [-12, 8], [10, 16], [6, 6], [12, 10], [0, 18], [3, 3]].forEach(([x, z], i) => add({ id: `moth${i}`, type: 'critter', style: 'moth', herd: 'summitMoths', zone: 'summit', pos: [x, 'g', z] }));
+
 // ---------------------------------------------------------------- stages: a lantern, then the task that opens the way on
 // Puzzle stops not built yet ask only for the next lantern.
 const stages = [
@@ -197,6 +235,7 @@ const level = {
   zones, clearings: [[0, 452, 8], [0, 318, 9], [0, -420, 12]], trails, entities, objectives, barriers, blocks, statics, cinematics,
   look: { snow: 1, trees: 'alpine', grass: 0.25, snowfall: 0.55 },
   cave: [104, 150, 36], // dark from the cave mouth to the echo chamber
+  caveCrystals,
   voiceMoods: {}, waterfalls: [], mist: [], shafts: [],
   menuShot: { from: [-10, 14, 470], look: [0, 10, 400], sway: 1.2 }, lobbyShot: { pos: [0, 6, 458] },
   skies: [[0, 'alpine', 'clear'], [6, 'afternoon', 'clear'], [9, 'golden', 'clear'], [11, 'sunset', 'clear']],

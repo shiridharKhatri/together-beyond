@@ -1,6 +1,6 @@
 # Build status
 
-Last updated 5 December 2026. Chapter 1 is playable from beginning to ending by two people over a private room. Chapter 2, The Frozen Peaks, can be played from start to finish (checked by scripted players with real physics); its story scenes and voiced lines are not done yet. Chapters 3 to 5 are listed in the menu and not built.
+Last updated 5 December 2026. Chapter 1 is playable from beginning to ending by two people over a private room. Chapter 2, The Frozen Peaks, can be played from start to finish (checked by scripted players with real physics), with its own story, voices, memories and two side games. Chapters 3 to 5 are listed in the menu and not built.
 
 ## Working
 
@@ -43,7 +43,19 @@ The plan is in `docs/chapter-2.md`. Done so far:
   - the sky stones were too far apart to jump between, and the last one was too close to the cliff face.
 - Unit tests cover every puzzle's rules (`tests/unit/peaks-puzzles.test.js`), 145 in all.
 
-Not yet: story scenes and voiced lines for Chapter 2, real caves (the ice caves are a dark stretch of open valley for now), and screenshots of every stop.
+- **Story and voices.**
+  - 14 short exchanges between Luna and Sol, one at each stop, plus the intro and ending narration.
+  - 8 hidden memories, each read aloud when found.
+  - 48 new lines recorded locally with Kokoro, like Chapter 1's. The speech recogniser understood all 48.
+  - Chapter 2's story lines are in their own pack, so neither chapter downloads the other's. Its scene lines are named by chapter, and Chapter 1's 468 recordings are unchanged.
+- **Ice caves** have a rock roof and glowing crystals.
+- **Two side games, just for fun:**
+  - **The Snowfield Dash:** a race around the trailhead.
+  - **The Glow Moths:** catch 8 moths by the summit bell.
+  
+  Each starts only when you both stand in its ring, and neither is needed to go on.
+
+Not yet: nobody has played Chapter 2 for real. Its length, difficulty and hints need real players, as Chapter 1's did. No screenshots of every stop have been kept in docs/screenshots.
 
 ## Sixth pass: four powers that look and feel different (5 December 2026, Claude)
 

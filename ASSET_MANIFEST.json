@@ -1319,8 +1319,8 @@
       "attribution": "Generated locally by scripts/generate-voices.mjs. The licence named is that of the voice model; it places no terms on what it says.",
       "localPath": "client/public/assets/audio/voice/index.json",
       "format": "json",
-      "size": 54537,
-      "sha256": "9e124dcca4595fe5c82a2810e55575e84c967b28d1a267c586937032951c5c2a",
+      "size": 64417,
+      "sha256": "389d8431013fd059bb929316cebe327a81e3b8a19a672b9159aa160eb4186fb0",
       "optimization": "index and mouth movement"
     },
     {
@@ -1349,6 +1349,20 @@
       "format": "pack",
       "size": 1180316,
       "sha256": "0072995356d81a5a323a73dc0436d204fcfb6a7cf28a171f656e50a4a80c2e7a",
+      "optimization": "mono MP3 takes laid end to end"
+    },
+    {
+      "id": "audio-voice-story-frozen-peaks-pack",
+      "name": "Character voices: story-frozen-peaks.pack",
+      "author": "Together Beyond (original dialogue), spoken by Kokoro-82M, hexgrad",
+      "sourceUrl": "https://huggingface.co/hexgrad/Kokoro-82M/tree/f3ff3571791e39611d31c381e3a41a3af07b4987",
+      "downloadUrl": null,
+      "license": "Apache-2.0",
+      "attribution": "Generated locally by scripts/generate-voices.mjs. The licence named is that of the voice model; it places no terms on what it says.",
+      "localPath": "client/public/assets/audio/voice/story-frozen-peaks.pack",
+      "format": "pack",
+      "size": 927648,
+      "sha256": "c8c8e02bea499afd47aed313d7140be4a38b01e60489b51c6be187d725c4d64f",
       "optimization": "mono MP3 takes laid end to end"
     },
     {

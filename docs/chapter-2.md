@@ -50,7 +50,11 @@ project already ships; no downloads needed.
 
 ## Built so far (6 December 2026)
 
-Stages 1 to 4 are done, and the chapter can be finished. Stage 5's scripted route and tests are done; the story scenes and voiced lines are not. Changes from the plan: the woodcutter's mill became a millrace crossing, the gondola has a brake crystal instead of a frozen cable, and the side games (snowball range, sled run) and hidden memories are not built.
+All five stages are done. Changes from the plan:
+
+- The woodcutter's mill became a millrace crossing.
+- The gondola has a brake crystal instead of a frozen cable.
+- The side games are the Snowfield Dash race and the Glow Moths hunt, in place of a snowball range and a sled run, since there is no throwing or sledding.
 
 ## Stages
 

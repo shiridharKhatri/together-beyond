@@ -9,7 +9,7 @@ import { SECONDS } from '../../shared/dialogue/timing.js';
 import { getLevel } from '../../shared/level-data/index.js';
 import { createSession, feed } from './helpers.js';
 
-const voices = path.resolve(import.meta.dirname, '../../client/public/assets/audio/voice'), table = allLines(getLevel('forgotten-forest')), index = JSON.parse(fs.readFileSync(path.join(voices, 'index.json'), 'utf8'));
+const voices = path.resolve(import.meta.dirname, '../../client/public/assets/audio/voice'), table = new Map(['forgotten-forest', 'frozen-peaks'].flatMap((c) => [...allLines(getLevel(c))])), index = JSON.parse(fs.readFileSync(path.join(voices, 'index.json'), 'utf8'));
 
 describe('the script and its recordings', () => {
   it('every line is recorded, and packs hold exactly what the index says', () => {
@@ -32,5 +32,5 @@ describe('who speaks when', () => {
   it('notices swimming, climbing and falling', () => { const a = sim.players.get('A'); a.sim.mode = MODE.SWIM; host.watch(a, sim.tick); step(1); expect(said().at(-1)).toMatch(/^swimIn\.l/); host.hush(); host.state.clear(); a.sim.mode = MODE.WALK; host.watch(a, sim.tick); Object.assign(a.sim, { grounded: false, vy: -18 }); host.watch(a, sim.tick); step(1); expect(said().some((i) => /^falling\.l/.test(i))).toBe(true); });
   it('a story scene waits for an unrelated cut scene, but plays over its own', () => { sim.startCinematic('gorge'); log = []; host.hear({ type: 'story', id: 'storyMeet' }); step(30); expect(said()).toEqual([]); for (const i of ['A', 'B']) sim.voteSkip(i); step(5); expect(said()[0]).toBe('story.storyMeet.0'); host.hush(); sim.startCinematic('falls'); host.hear({ type: 'story', id: 'storyFalls' }); step(2); expect(said().at(-1)).toBe('story.storyFalls.0'); });
   it('says nothing during a cut scene and forgets its plans when hushed', () => { host.say('solved', 'luna', { after: 1, force: true }); host.hush(); step(120); expect(said()).toEqual([]); sim.startCinematic('gorge'); log = []; step(60); expect(said()).toEqual([]); });
-  it('the whole chapter stays conversational, not constant', () => { expect(Object.values(CHATS).every((c) => c.lines.length >= 2)).toBe(true); expect(new DialogueHost(sim, 3).table.size).toBe(table.size); });
+  it('the whole chapter stays conversational, not constant', () => { expect(Object.values(CHATS).every((c) => c.lines.length >= 2)).toBe(true); expect(new DialogueHost(sim, 3).table.size).toBe(allLines(getLevel('forgotten-forest')).size); });
 });

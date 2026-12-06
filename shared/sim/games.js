@@ -67,7 +67,8 @@ function race(sys, e, st, tick, live) {
 function herd(sys, e, st, tick, live) {
   if (st.on || !sys.cond(e.requires)) return;
   const list = critters(sys, e), inside = (x, z) => Math.abs(x - e.pos[0]) < e.half[0] && Math.abs(z - e.pos[2]) < e.half[1];
-  if (st.n === 0) { if (live.some((p) => inside(p.sim.x, p.sim.z))) { st.n = 1; st.until = tick + sec(e.time); sys.emit('herdStart', { id: e.id, count: list.length }, tick); } return; }
+  const begin = e.ring ? live.length >= 2 && live.every((p) => Math.hypot(p.sim.x - e.pos[0], p.sim.z - e.pos[2]) < e.ring) : live.some((p) => inside(p.sim.x, p.sim.z)); // an optional hunt waits for both in its ring
+  if (st.n === 0) { if (begin) { st.n = 1; st.until = tick + sec(e.time); sys.emit('herdStart', { id: e.id, count: list.length }, tick); } return; }
   const dt = 1 / TICK_RATE; let left = 0;
   for (const c of list) {
     const s = sys.states.get(c.id); if (s.on) continue; left++;

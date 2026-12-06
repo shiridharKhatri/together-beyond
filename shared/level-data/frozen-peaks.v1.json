@@ -698,6 +698,106 @@
    "surface": "wood"
   },
   {
+   "id": "peakStart",
+   "type": "story",
+   "zone": "trailhead",
+   "pos": [
+    0,
+    "g",
+    8
+   ],
+   "radius": 14,
+   "lines": [
+    [
+     "sol",
+     "Snow! Real snow! Luna, it is everywhere."
+    ],
+    [
+     "luna",
+     "It is in my hat, is where it is."
+    ]
+   ]
+  },
+  {
+   "id": "peakLake",
+   "type": "story",
+   "zone": "lake",
+   "pos": [
+    0,
+    "g",
+    19
+   ],
+   "radius": 8,
+   "lines": [
+    [
+     "luna",
+     "The water is too cold to swim. But I can make it hold us."
+    ],
+    [
+     "sol",
+     "Ice stepping stones? Wait for me before you jump."
+    ]
+   ]
+  },
+  {
+   "id": "memPkLake",
+   "type": "collectible",
+   "zone": "lake",
+   "pos": [
+    2.6,
+    "g1.2",
+    2.4
+   ],
+   "text": "A pair of skates, one blue, one gold, laced together."
+  },
+  {
+   "id": "snowfieldDash",
+   "type": "race",
+   "zone": "trailhead",
+   "pos": [
+    11,
+    "g",
+    -2
+   ],
+   "radius": 2.8,
+   "time": 40,
+   "optional": true,
+   "solves": "The Snowfield Dash",
+   "gates": [
+    [
+     17,
+     "g",
+     -12
+    ],
+    [
+     9,
+     "g",
+     -22
+    ],
+    [
+     -7,
+     "g",
+     -20
+    ],
+    [
+     -15,
+     "g",
+     -8
+    ],
+    [
+     -7,
+     "g",
+     4
+    ],
+    [
+     11,
+     "g",
+     -2,
+     2.8
+    ]
+   ]
+  },
+  {
    "id": "cp1",
    "type": "checkpoint",
    "order": 1,
@@ -833,6 +933,41 @@
    "surface": "snow"
   },
   {
+   "id": "peakRematch",
+   "type": "story",
+   "zone": "meadow",
+   "pos": [
+    0,
+    "g",
+    -34
+   ],
+   "radius": 8,
+   "lines": [
+    [
+     "sol",
+     "Rematch at the next flat bit. I was warming up."
+    ],
+    [
+     "luna",
+     "You were losing. Very warmly."
+    ]
+   ],
+   "requires": [
+    "meadowRace"
+   ]
+  },
+  {
+   "id": "memPkMeadow",
+   "type": "collectible",
+   "zone": "meadow",
+   "pos": [
+    -17,
+    "g1.2",
+    -2
+   ],
+   "text": "A snowman with two scarves, one for each side of the world."
+  },
+  {
    "id": "cp2",
    "type": "checkpoint",
    "order": 2,
@@ -961,6 +1096,38 @@
    ],
    "when": "!hollowHares",
    "surface": "snow"
+  },
+  {
+   "id": "peakHares",
+   "type": "story",
+   "zone": "hollow",
+   "pos": [
+    0,
+    "g",
+    16
+   ],
+   "radius": 10,
+   "lines": [
+    [
+     "luna",
+     "Oh! Snow hares. They are glowing."
+    ],
+    [
+     "sol",
+     "And fast. You go left, I go right?"
+    ]
+   ]
+  },
+  {
+   "id": "memPkHollow",
+   "type": "collectible",
+   "zone": "hollow",
+   "pos": [
+    15,
+    "g1.2",
+    -12
+   ],
+   "text": "Paw prints and boot prints, walking the same way."
   },
   {
    "id": "cp3",
@@ -1153,6 +1320,38 @@
    ]
   },
   {
+   "id": "peakMill",
+   "type": "story",
+   "zone": "mill",
+   "pos": [
+    0,
+    "g",
+    8
+   ],
+   "radius": 8,
+   "lines": [
+    [
+     "sol",
+     "An old waterwheel. I bet I can wake it."
+    ],
+    [
+     "luna",
+     "And I will deal with that log. It looks like it bites."
+    ]
+   ]
+  },
+  {
+   "id": "memPkMill",
+   "type": "collectible",
+   "zone": "mill",
+   "pos": [
+    -11,
+    "g1.2",
+    8
+   ],
+   "text": "A note pinned to the mill door: back soon, both of us."
+  },
+  {
    "id": "cp4",
    "type": "checkpoint",
    "order": 4,
@@ -1295,6 +1494,39 @@
    ],
    "when": "!caveThaw",
    "surface": "ice"
+  },
+  {
+   "id": "peakCaves",
+   "type": "story",
+   "zone": "caves",
+   "pos": [
+    0,
+    "g",
+    20
+   ],
+   "radius": 8,
+   "lines": [
+    [
+     "luna",
+     "It is so dark in here. Stay where I can see you."
+    ],
+    [
+     "sol",
+     "I am the one who glows, remember? Mostly."
+    ]
+   ],
+   "both": true
+  },
+  {
+   "id": "memPkCave",
+   "type": "collectible",
+   "zone": "caves",
+   "pos": [
+    7,
+    "g1.2",
+    2
+   ],
+   "text": "Two names scratched into the ice, too faint to read."
   },
   {
    "id": "cp5",
@@ -1456,6 +1688,27 @@
    "when": "echoSeq"
   },
   {
+   "id": "peakEcho",
+   "type": "story",
+   "zone": "echo",
+   "pos": [
+    0,
+    "g",
+    12
+   ],
+   "radius": 9,
+   "lines": [
+    [
+     "luna",
+     "Listen. The walls repeat everything."
+    ],
+    [
+     "sol",
+     "The walls repeat everything. Sorry. Could not help it."
+    ]
+   ]
+  },
+  {
    "id": "cp6",
    "type": "checkpoint",
    "order": 6,
@@ -1536,6 +1789,28 @@
     4,
     5
    ]
+  },
+  {
+   "id": "peakSpirit",
+   "type": "story",
+   "zone": "slope",
+   "pos": [
+    0,
+    "g",
+    36
+   ],
+   "radius": 10,
+   "lines": [
+    [
+     "sol",
+     "Did that cloud just steal our gondola key?"
+    ],
+    [
+     "luna",
+     "It is a wind spirit. It wants us to play chase."
+    ]
+   ],
+   "both": true
   },
   {
    "id": "cp7",
@@ -1673,6 +1948,38 @@
     8,
     20
    ]
+  },
+  {
+   "id": "peakGondola",
+   "type": "story",
+   "zone": "gondola",
+   "pos": [
+    0,
+    "g",
+    2
+   ],
+   "radius": 8,
+   "lines": [
+    [
+     "luna",
+     "We ride that? Over that?"
+    ],
+    [
+     "sol",
+     "Hold my hand. Or my sleeve. Or the gondola."
+    ]
+   ]
+  },
+  {
+   "id": "memPkGondola",
+   "type": "collectible",
+   "zone": "gondola",
+   "pos": [
+    9,
+    "g1.2",
+    -2
+   ],
+   "text": "A ticket for two, punched twice."
   },
   {
    "id": "cp8",
@@ -1822,6 +2129,27 @@
     40,
     6,
     6
+   ]
+  },
+  {
+   "id": "peakCliff",
+   "type": "story",
+   "zone": "cliff",
+   "pos": [
+    0,
+    "g",
+    20
+   ],
+   "radius": 8,
+   "lines": [
+    [
+     "sol",
+     "A gap. I will grow us a way across."
+    ],
+    [
+     "luna",
+     "And I will freeze it in place, so it stays a way."
+    ]
    ]
   },
   {
@@ -2078,6 +2406,27 @@
    "mover": "ball3"
   },
   {
+   "id": "peakChute",
+   "type": "story",
+   "zone": "chute",
+   "pos": [
+    0,
+    "g",
+    36
+   ],
+   "radius": 9,
+   "lines": [
+    [
+     "luna",
+     "Snowballs. Rolling, enormous snowballs."
+    ],
+    [
+     "sol",
+     "Race you to the top. Do not get flattened."
+    ]
+   ]
+  },
+  {
    "id": "cp10",
    "type": "checkpoint",
    "order": 10,
@@ -2255,6 +2604,38 @@
    ]
   },
   {
+   "id": "peakStairs",
+   "type": "story",
+   "zone": "stairs",
+   "pos": [
+    0,
+    "g",
+    22
+   ],
+   "radius": 9,
+   "lines": [
+    [
+     "sol",
+     "Stairs made of flying rocks. Of course."
+    ],
+    [
+     "luna",
+     "Slow ones, once I am done with them."
+    ]
+   ]
+  },
+  {
+   "id": "memPkStairs",
+   "type": "collectible",
+   "zone": "stairs",
+   "pos": [
+    -9,
+    "g1.2",
+    -6
+   ],
+   "text": "A kite string tied to a floating stone. The kite is long gone."
+  },
+  {
    "id": "cp11",
    "type": "checkpoint",
    "order": 11,
@@ -2371,6 +2752,38 @@
    "surface": "snow"
   },
   {
+   "id": "peakRuins",
+   "type": "story",
+   "zone": "ruins",
+   "pos": [
+    0,
+    "g",
+    34
+   ],
+   "radius": 10,
+   "lines": [
+    [
+     "luna",
+     "Ruins above the clouds. Someone lived up here."
+    ],
+    [
+     "sol",
+     "And our little thief lives here now. Last chase!"
+    ]
+   ]
+  },
+  {
+   "id": "memPkRuins",
+   "type": "collectible",
+   "zone": "ruins",
+   "pos": [
+    15,
+    "g1.2",
+    20
+   ],
+   "text": "A bell rope, worn smooth by many hands."
+  },
+  {
    "id": "cp12",
    "type": "checkpoint",
    "order": 12,
@@ -2395,6 +2808,147 @@
      "g0.1",
      17
     ]
+   ]
+  },
+  {
+   "id": "peakSummit",
+   "type": "story",
+   "zone": "summit",
+   "pos": [
+    0,
+    "g",
+    12
+   ],
+   "radius": 9,
+   "lines": [
+    [
+     "sol",
+     "There is the bell. Together?"
+    ],
+    [
+     "luna",
+     "Always together."
+    ]
+   ],
+   "both": true
+  },
+  {
+   "id": "summitMoths",
+   "type": "herd",
+   "zone": "summit",
+   "pos": [
+    0,
+    "g",
+    12
+   ],
+   "half": [
+    16,
+    9
+   ],
+   "ring": 2.6,
+   "time": 60,
+   "flee": 5,
+   "speed": 5.2,
+   "optional": true,
+   "requires": [
+    "cp12"
+   ],
+   "solves": "The Glow Moths"
+  },
+  {
+   "id": "moth0",
+   "type": "critter",
+   "style": "moth",
+   "herd": "summitMoths",
+   "zone": "summit",
+   "pos": [
+    -10,
+    "g",
+    16
+   ]
+  },
+  {
+   "id": "moth1",
+   "type": "critter",
+   "style": "moth",
+   "herd": "summitMoths",
+   "zone": "summit",
+   "pos": [
+    -6,
+    "g",
+    6
+   ]
+  },
+  {
+   "id": "moth2",
+   "type": "critter",
+   "style": "moth",
+   "herd": "summitMoths",
+   "zone": "summit",
+   "pos": [
+    -12,
+    "g",
+    8
+   ]
+  },
+  {
+   "id": "moth3",
+   "type": "critter",
+   "style": "moth",
+   "herd": "summitMoths",
+   "zone": "summit",
+   "pos": [
+    10,
+    "g",
+    16
+   ]
+  },
+  {
+   "id": "moth4",
+   "type": "critter",
+   "style": "moth",
+   "herd": "summitMoths",
+   "zone": "summit",
+   "pos": [
+    6,
+    "g",
+    6
+   ]
+  },
+  {
+   "id": "moth5",
+   "type": "critter",
+   "style": "moth",
+   "herd": "summitMoths",
+   "zone": "summit",
+   "pos": [
+    12,
+    "g",
+    10
+   ]
+  },
+  {
+   "id": "moth6",
+   "type": "critter",
+   "style": "moth",
+   "herd": "summitMoths",
+   "zone": "summit",
+   "pos": [
+    0,
+    "g",
+    18
+   ]
+  },
+  {
+   "id": "moth7",
+   "type": "critter",
+   "style": "moth",
+   "herd": "summitMoths",
+   "zone": "summit",
+   "pos": [
+    3,
+    "g",
+    3
    ]
   },
   {
@@ -2649,6 +3203,81 @@
    ],
    "yaw": 0,
    "tex": "cliff"
+  },
+  {
+   "zone": "caves",
+   "pos": [
+    0,
+    "g11.5",
+    22
+   ],
+   "half": [
+    17,
+    1.6,
+    6.1
+   ],
+   "yaw": 0,
+   "tex": "cliff"
+  },
+  {
+   "zone": "caves",
+   "pos": [
+    0,
+    "g11.5",
+    10.5
+   ],
+   "half": [
+    17,
+    1.6,
+    6.1
+   ],
+   "yaw": 0,
+   "tex": "cliff"
+  },
+  {
+   "zone": "caves",
+   "pos": [
+    0,
+    "g11.5",
+    -1
+   ],
+   "half": [
+    17,
+    1.6,
+    6.1
+   ],
+   "yaw": 0,
+   "tex": "cliff"
+  },
+  {
+   "zone": "caves",
+   "pos": [
+    0,
+    "g11.5",
+    -12.5
+   ],
+   "half": [
+    17,
+    1.6,
+    6.1
+   ],
+   "yaw": 0,
+   "tex": "cliff"
+  },
+  {
+   "zone": "caves",
+   "pos": [
+    0,
+    "g11.5",
+    -24
+   ],
+   "half": [
+    17,
+    1.6,
+    6.1
+   ],
+   "yaw": 0,
+   "tex": "cliff"
   }
  ],
  "statics": [],
@@ -2771,6 +3400,68 @@
   104,
   150,
   36
+ ],
+ "caveCrystals": [
+  [
+   "caves",
+   [
+    -8.5,
+    "g",
+    18
+   ],
+   1.1,
+   0
+  ],
+  [
+   "caves",
+   [
+    8.6,
+    "g",
+    14
+   ],
+   0.9,
+   47
+  ],
+  [
+   "caves",
+   [
+    -8.8,
+    "g",
+    4
+   ],
+   1.2,
+   94
+  ],
+  [
+   "caves",
+   [
+    8.8,
+    "g",
+    -2
+   ],
+   0.8,
+   141
+  ],
+  [
+   "caves",
+   [
+    -8.6,
+    "g",
+    -14
+   ],
+   1.3,
+   188
+  ],
+  [
+   "caves",
+   [
+    8.7,
+    "g",
+    -18
+   ],
+   1,
+   235
+  ]
  ],
  "voiceMoods": {},
  "waterfalls": [],
