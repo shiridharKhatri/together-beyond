@@ -48,6 +48,10 @@ Snow on the ground and on rock tops (the terrain shader blends to snow by height
 in place of grass, falling snow, cold blue mornings that warm to a gold sunset at the top. Built from the assets the
 project already ships; no downloads needed.
 
+## Built so far (6 December 2026)
+
+Stages 1 to 4 are done, and the chapter can be finished. Stage 5's scripted route and tests are done; the story scenes and voiced lines are not. Changes from the plan: the woodcutter's mill became a millrace crossing, the gondola has a brake crystal instead of a frozen cable, and the side games (snowball range, sled run) and hidden memories are not built.
+
 ## Stages
 
 1. Rooms and saves pick a chapter; the menu offers Chapter 2.

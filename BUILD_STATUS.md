@@ -1,6 +1,6 @@
 # Build status
 
-Last updated 5 December 2026. Chapter 1 is playable from beginning to ending by two people over a private room. Chapter 2, The Frozen Peaks, is being built: its route, snow and five games work; its puzzles, story and voices are not done yet. Chapters 3 to 5 are listed in the menu and not built.
+Last updated 5 December 2026. Chapter 1 is playable from beginning to ending by two people over a private room. Chapter 2, The Frozen Peaks, can be played from start to finish (checked by scripted players with real physics); its story scenes and voiced lines are not done yet. Chapters 3 to 5 are listed in the menu and not built.
 
 ## Working
 
@@ -27,7 +27,23 @@ The plan is in `docs/chapter-2.md`. Done so far:
   - **The Last Run:** the spirit's final, faster chase through the ruins.
   A panel shows the countdown, gates, the partner's progress and the time, and the result is announced. Unit tests cover the gate order, timeouts, fleeing and catching, and the cornering rule. In two browsers, scripted players finished the race and caught 5 of 6 hares in 28 seconds.
 
-Not yet: the puzzles at the lake, mill, caves, echo chamber, gondola, cliff and sky stairs (those stops only ask you to walk on for now); rolling snowballs on the avalanche run; the story scenes and voiced lines; and a scripted route through the whole chapter for the end-to-end test.
+- **Seven puzzles**, each needing both players. The ground itself bars the way on until it is solved:
+  - **Frozen Lake:** the water is too cold to swim. Luna freezes stepping floes to an island and Sol follows on her ice; there her crystal and his engine raise a bridge.
+  - **Mill:** Sol's waterwheel raises a bridge over the millrace, which stays up while anyone is on it. A swinging log knocks you off unless Luna slows it.
+  - **Ice Caves:** moss only grows in light, so Luna's crystal lets Sol grow a vine up a 5 m wall. An ice door melts only while her crystal and his brazier burn together.
+  - **Echo Chamber:** Luna keeps the hidden runes showing while Sol wakes four stones in their order.
+  - **Gondola:** Sol's engine (it needs the spirit's key), Luna's brake crystal, and both aboard.
+  - **Cliff Path:** Sol's vine up a rock pillar lets Luna reach the anchor, and with Sol's bridge vine a bridge spans the gap.
+  - **Sky Stairs:** four floating stones bob too fast to step between until Luna slows them.
+- **Rolling snowballs** cross the avalanche run and knock you back to the lantern.
+- **Played through.** `tests/unit/peaks-play.test.js` has two scripted players (`shared/sim/bot-peaks.js`) climb the whole chapter with real physics and button presses only. They finish 32 steps in about 7.5 minutes of game time; people who explore, talk and fail will take far longer. The run found and fixed real level faults:
+  - the first lantern could never light;
+  - the lake's water did not cover its whole hollow, and the lake bridge stopped short of the shore;
+  - the cliff vine's root sat on the crumbling lip of the gap;
+  - the sky stones were too far apart to jump between, and the last one was too close to the cliff face.
+- Unit tests cover every puzzle's rules (`tests/unit/peaks-puzzles.test.js`), 145 in all.
+
+Not yet: story scenes and voiced lines for Chapter 2, real caves (the ice caves are a dark stretch of open valley for now), and screenshots of every stop.
 
 ## Sixth pass: four powers that look and feel different (5 December 2026, Claude)
 

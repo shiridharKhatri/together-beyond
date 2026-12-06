@@ -58,6 +58,10 @@ export const GAME_VIEWS = {
       core.userData.u.value = 0.7 + fly * 0.6 + (k ? 0.8 : 0); light.intensity = 6 + fly * 6; g.visible = k < 0.999; if (k) g.scale.setScalar(Math.max(0.01, 1 - ease(k) * 0.9));
     } };
   },
+  /** A rolling snowball: turns as it travels, so it reads as rolling rather than sliding. */
+  snowball(e, g) { const H = e.half, b = this.mesh(new THREE.IcosahedronGeometry(H[0] * 1.05, 3), snow()), last = new THREE.Vector3(); let first = true; g.add(b); return (st, dt) => { if (first) { last.copy(g.position); first = false; } const d = g.position.x - last.x + (g.position.z - last.z); b.rotation.z -= (g.position.x - last.x) / H[0]; b.rotation.x += (g.position.z - last.z) / H[0]; last.copy(g.position); return d; }; },
+  /** A heavy log on chains, swinging across a bridge. */
+  log(e, g) { const H = e.half, along = H[2] >= H[0], len = Math.max(H[0], H[2]) * 2, l = this.mesh(new THREE.CylinderGeometry(H[1], H[1] * 1.08, len, 10).rotateX(along ? Math.PI / 2 : 0).rotateZ(along ? 0 : Math.PI / 2), this.mats.wood); g.add(l); for (const s of [-1, 1]) { const c = this.mesh(new THREE.CylinderGeometry(0.04, 0.04, 6, 4), this.mats.bronze, false); c.position.set(along ? 0 : s * len * 0.35, 3 + H[1], along ? s * len * 0.35 : 0); g.add(c); } return () => 0; },
   /** A drift of snow that fills a pass, and slumps away when the game before it is won. */
   snowbank(e) {
     const g = this.at(e), H = e.half, r = rng(e.index), parts = []; g.position.y = this.level.terrain.height(e.pos[0], e.pos[2]) - 0.3;

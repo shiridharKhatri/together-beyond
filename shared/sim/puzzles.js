@@ -223,7 +223,7 @@ export class PuzzleSystem {
   }
   /** Is this position lethal? Returns the hazard entity. */
   hazardAt(s, tick) {
-    for (const e of this.of('hazard')) if (Math.abs(s.x - e.pos[0]) < e.half[0] && Math.abs(s.y - e.pos[1]) < e.half[1] && Math.abs(s.z - e.pos[2]) < e.half[2]) return e;
+    for (const e of this.of('hazard')) { const p = this.posOf(e, tick); if (Math.abs(s.x - p[0]) < e.half[0] && Math.abs(s.y - p[1]) < e.half[1] && Math.abs(s.z - p[2]) < e.half[2]) return e; } // a hazard can ride a mover: a swinging log, a rolling snowball
     for (const e of this.of('water')) if (e.hazard && Math.abs(s.x - e.pos[0]) < e.half[0] && Math.abs(s.z - e.pos[2]) < e.half[2]) { const l = waterLevel(e, this.states.get(e.id), tick); if (s.y < l - 0.7 && s.y > l - e.depth) return e; }
     return s.y < this.level.json.terrain.killY ? { id: 'void' } : null;
   }

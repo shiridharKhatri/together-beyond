@@ -98,13 +98,15 @@ export class Bot {
         if (v.me.grounded && v.me.y < a.minY - 8) { this.mem = new Map(); return false; }
         const d = this.steer(v, a.via); if (d < 3.2) this.out.buttons |= m.t % 40 < 26 ? BTN.JUMP : 0; if (d < 0.4) this.out.mx = this.out.mz = 0; return false;
       }
-      case 'climb': this.goal = null; this.out.mx = a.dir[0]; this.out.mz = a.dir[1]; this.out.ax = a.dir[0]; this.out.az = a.dir[1]; return v.me.grounded && v.me.z < a.past;
-      case 'rune': { const id = v.order()[a.n]; if (v.on(id)) return true; m.g ??= { go: go('ruins', [RUNE_POS[id][0] * 0.84, RUNE_POS[id][1] * 0.84]), press: use(R, 'ruins', RUNE_POS[id], on(id)) }; if (!m.at) { m.at = this.run(m.g.go, v); return false; } return this.run(m.g.press, v); }
-      default: throw new Error(`bot cannot ${a.do}`);
+      case 'climb': this.goal = null; this.out.mx = a.dir[0]; this.out.mz = a.dir[1]; this.out.ax = a.dir[0]; this.out.az = a.dir[1]; return a.until ? a.until(v) : v.me.grounded && v.me.z < a.past;
+      case 'rune': if (a.at) { const id = v.order(a.seq)[a.n]; if (v.on(id)) return true; const p = a.at[id]; m.g ??= { go: { do: 'go', path: [(() => { const dx = a.from[0] - p[0], dz = a.from[1] - p[1], d = Math.hypot(dx, dz) || 1; return [p[0] + dx / d * 2.2, p[1] + dz / d * 2.2]; })()] }, press: { do: 'press', btn: R, face: p, until: on(id) } }; if (!m.at) { m.at = this.run(m.g.go, v); return false; } return this.run(m.g.press, v); } else { const id = v.order()[a.n]; if (v.on(id)) return true; m.g ??= { go: go('ruins', [RUNE_POS[id][0] * 0.84, RUNE_POS[id][1] * 0.84]), press: use(R, 'ruins', RUNE_POS[id], on(id)) }; if (!m.at) { m.at = this.run(m.g.go, v); return false; } return this.run(m.g.press, v); }
+      default: { const f = EXTRA[a.do]; if (!f) throw new Error(`bot cannot ${a.do}`); return f.call(this, a, v, m); }
     }
   }
 }
-export function makeView(level, me, partner, getState, moverPhase) {
-  return { me, partner, on: (id) => getState(id).on, carrying: () => me.carrying, held: (id) => !!getState(id).holder, order: () => getState('runeSeq').order,
+/** Moves added for Chapter 2 (shared/sim/bot-peaks.js); each is (action, view, memory) => done. */
+export const EXTRA = {};
+export function makeView(level, me, partner, getState, moverPhase, extra = {}) {
+  return { ...extra, me, partner, st: getState, on: (id) => getState(id).on, carrying: () => me.carrying, held: (id) => !!getState(id).holder, order: (seq = 'runeSeq') => getState(seq).order,
     moverAt: (id, end) => Math.abs(moverPhase(id) - end) < 0.04, near: (id, offset, tol) => { const m = level.byId.get(id); return Math.abs(m.a[0] + (m.b[0] - m.a[0]) * moverPhase(id) - (m.a[0] + m.b[0]) / 2 - offset) < tol; } };
 }

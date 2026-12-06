@@ -129,10 +129,28 @@
     18
    ],
    [
-    56,
+    57,
     -6,
     28,
     18
+   ],
+   [
+    55.5,
+    -6,
+    28.1,
+    3.5
+   ],
+   [
+    50.5,
+    -5,
+    28.5,
+    3.5
+   ],
+   [
+    48,
+    -3,
+    28.7,
+    14
    ],
    [
     44,
@@ -195,13 +213,13 @@
     18
    ],
    [
-    -298,
+    -294.2,
     0,
     84,
     18
    ],
    [
-    -302,
+    -295.4,
     0,
     100,
     24
@@ -242,11 +260,28 @@
     "type": "pit",
     "x": 0,
     "z": 392,
-    "hx": 24,
-    "hz": 22,
+    "hx": 40,
+    "hz": 14,
     "y": 1.6,
-    "edge": 4,
-    "noise": 0.6
+    "edge": 3,
+    "noise": 0.4
+   },
+   {
+    "type": "disc",
+    "x": 0,
+    "z": 392,
+    "r": 4.5,
+    "y": 6.4,
+    "falloff": 1.6
+   },
+   {
+    "type": "river",
+    "x": 6,
+    "z": 182,
+    "halfWidth": 4.5,
+    "bank": 1.4,
+    "bed": 13,
+    "wobble": 1.5
    },
    {
     "type": "pit",
@@ -579,6 +614,90 @@
    ]
   },
   {
+   "id": "lakeWater",
+   "type": "water",
+   "zone": "lake",
+   "pos": [
+    0,
+    -0.4,
+    0
+   ],
+   "half": [
+    40,
+    1,
+    17.2
+   ],
+   "depth": 4.5,
+   "freezable": true,
+   "hazard": true,
+   "style": "pond"
+  },
+  {
+   "id": "lakeCrystal",
+   "type": "target",
+   "verb": "crystal",
+   "style": "crystal",
+   "zone": "lake",
+   "pos": [
+    -1.6,
+    "g",
+    1.2
+   ],
+   "range": 4
+  },
+  {
+   "id": "lakeEngine",
+   "type": "target",
+   "verb": "power",
+   "style": "machine",
+   "zone": "lake",
+   "pos": [
+    1.8,
+    "g",
+    -1.2
+   ]
+  },
+  {
+   "id": "lakeOpen",
+   "type": "logic",
+   "op": "all",
+   "in": [
+    "lakeCrystal",
+    "lakeEngine"
+   ],
+   "latch": true,
+   "solves": "The Frozen Lake"
+  },
+  {
+   "id": "lakeBridge",
+   "type": "mover",
+   "style": "bridge",
+   "zone": "lake",
+   "pos": [
+    0,
+    0.05,
+    -10.5
+   ],
+   "a": [
+    0,
+    -4,
+    -10.5
+   ],
+   "b": [
+    0,
+    0.05,
+    -10.5
+   ],
+   "half": [
+    1.6,
+    0.2,
+    7.2
+   ],
+   "duration": 3,
+   "when": "lakeOpen",
+   "surface": "wood"
+  },
+  {
    "id": "cp1",
    "type": "checkpoint",
    "order": 1,
@@ -590,7 +709,7 @@
    ],
    "radius": 9,
    "requires": [
-    "cp0"
+    "lakeOpen"
    ],
    "spawn": [
     [
@@ -871,6 +990,169 @@
    ]
   },
   {
+   "id": "millRace",
+   "type": "water",
+   "zone": "mill",
+   "pos": [
+    0,
+    -0.9,
+    -6
+   ],
+   "half": [
+    40,
+    1,
+    4.6
+   ],
+   "depth": 4.5,
+   "flow": [
+    1.4,
+    0
+   ],
+   "hazard": true,
+   "style": "river"
+  },
+  {
+   "id": "millWheel",
+   "type": "target",
+   "verb": "power",
+   "style": "machine",
+   "zone": "mill",
+   "pos": [
+    -4.5,
+    "g",
+    3
+   ],
+   "duration": 25,
+   "requires": [
+    "cp3"
+   ]
+  },
+  {
+   "id": "millBridge",
+   "type": "mover",
+   "style": "bridge",
+   "zone": "mill",
+   "pos": [
+    0,
+    0.85,
+    -6
+   ],
+   "a": [
+    0,
+    -5,
+    -6
+   ],
+   "b": [
+    0,
+    0.85,
+    -6
+   ],
+   "half": [
+    1.5,
+    0.2,
+    5.8
+   ],
+   "duration": 2.5,
+   "when": "millDown",
+   "surface": "wood"
+  },
+  {
+   "id": "millOnBridge",
+   "type": "occupancy",
+   "zone": "mill",
+   "pos": [
+    0,
+    0.85,
+    -6
+   ],
+   "mover": "millBridge",
+   "offset": [
+    0,
+    1,
+    0
+   ],
+   "half": [
+    1.8,
+    1.8,
+    6
+   ],
+   "count": 1
+  },
+  {
+   "id": "millDown",
+   "type": "logic",
+   "op": "any",
+   "in": [
+    "millWheel",
+    "millOnBridge"
+   ]
+  },
+  {
+   "id": "millLog",
+   "type": "mover",
+   "style": "log",
+   "mode": "oscillate",
+   "zone": "mill",
+   "a": [
+    -7,
+    1.6,
+    -6
+   ],
+   "b": [
+    7,
+    1.6,
+    -6
+   ],
+   "half": [
+    0.45,
+    0.45,
+    1.4
+   ],
+   "period": 1.4,
+   "dwell": 0.15,
+   "slow": "millSlow",
+   "slowFactor": 5
+  },
+  {
+   "id": "millLogHit",
+   "type": "hazard",
+   "zone": "mill",
+   "pos": [
+    0,
+    1.6,
+    -6
+   ],
+   "half": [
+    0.75,
+    1.1,
+    1.6
+   ],
+   "mover": "millLog"
+  },
+  {
+   "id": "millSlow",
+   "type": "target",
+   "verb": "slow",
+   "style": "slow",
+   "mover": "millLog",
+   "offset": [
+    0,
+    0.8,
+    0
+   ],
+   "zone": "mill",
+   "pos": [
+    0,
+    1.6,
+    -6
+   ],
+   "duration": 14,
+   "range": 10,
+   "requires": [
+    "cp3"
+   ]
+  },
+  {
    "id": "cp4",
    "type": "checkpoint",
    "order": 4,
@@ -898,6 +1180,123 @@
    ]
   },
   {
+   "id": "caveCrystalA",
+   "type": "target",
+   "verb": "crystal",
+   "style": "crystal",
+   "zone": "caves",
+   "pos": [
+    -3.5,
+    "g",
+    12.5
+   ],
+   "duration": 16,
+   "range": 5,
+   "requires": [
+    "cp4"
+   ]
+  },
+  {
+   "id": "caveMoss",
+   "type": "target",
+   "verb": "grow",
+   "style": "sprout",
+   "zone": "caves",
+   "pos": [
+    2,
+    "g",
+    11.8
+   ],
+   "requires": [
+    "caveCrystalA"
+   ]
+  },
+  {
+   "id": "caveClimb",
+   "type": "climb",
+   "style": "vineWall",
+   "zone": "caves",
+   "pos": [
+    0,
+    "g2.6",
+    10
+   ],
+   "half": [
+    1.3,
+    2.9,
+    0.6
+   ],
+   "normal": [
+    0,
+    1
+   ],
+   "when": "caveMoss"
+  },
+  {
+   "id": "caveBrazier",
+   "type": "target",
+   "verb": "power",
+   "style": "machine",
+   "zone": "caves",
+   "pos": [
+    3.5,
+    "g",
+    -5
+   ],
+   "duration": 12,
+   "requires": [
+    "cp4"
+   ]
+  },
+  {
+   "id": "caveCrystalB",
+   "type": "target",
+   "verb": "crystal",
+   "style": "crystal",
+   "zone": "caves",
+   "pos": [
+    -3.5,
+    "g",
+    -5
+   ],
+   "duration": 12,
+   "range": 5,
+   "requires": [
+    "cp4"
+   ]
+  },
+  {
+   "id": "caveThaw",
+   "type": "logic",
+   "op": "all",
+   "in": [
+    "caveBrazier",
+    "caveCrystalB"
+   ],
+   "solves": "Light and Heat",
+   "requires": [
+    "cp4"
+   ]
+  },
+  {
+   "id": "caveDoor",
+   "type": "solid",
+   "style": "iceSheet",
+   "zone": "caves",
+   "pos": [
+    0,
+    "g3.6",
+    -10
+   ],
+   "half": [
+    12,
+    3.6,
+    0.5
+   ],
+   "when": "!caveThaw",
+   "surface": "ice"
+  },
+  {
    "id": "cp5",
    "type": "checkpoint",
    "order": 5,
@@ -923,6 +1322,138 @@
      19
     ]
    ]
+  },
+  {
+   "id": "echoWall",
+   "type": "reveal",
+   "verb": "reveal",
+   "style": "runeWall",
+   "zone": "echo",
+   "pos": [
+    -12,
+    "g1.6",
+    2
+   ],
+   "duration": 16,
+   "retireWhen": "echoSeq",
+   "range": 6.5,
+   "requires": [
+    "cp5"
+   ]
+  },
+  {
+   "id": "echoMoon",
+   "type": "obelisk",
+   "verb": "power",
+   "glyph": "moon",
+   "zone": "echo",
+   "pos": [
+    8,
+    "g",
+    10
+   ],
+   "requires": [
+    "echoWall"
+   ],
+   "retireWhen": "echoSeq",
+   "range": 3.5
+  },
+  {
+   "id": "echoSun",
+   "type": "obelisk",
+   "verb": "power",
+   "glyph": "sun",
+   "zone": "echo",
+   "pos": [
+    10,
+    "g",
+    -4
+   ],
+   "requires": [
+    "echoWall"
+   ],
+   "retireWhen": "echoSeq",
+   "range": 3.5
+  },
+  {
+   "id": "echoLeaf",
+   "type": "obelisk",
+   "verb": "power",
+   "glyph": "leaf",
+   "zone": "echo",
+   "pos": [
+    -4,
+    "g",
+    -10
+   ],
+   "requires": [
+    "echoWall"
+   ],
+   "retireWhen": "echoSeq",
+   "range": 3.5
+  },
+  {
+   "id": "echoWave",
+   "type": "obelisk",
+   "verb": "power",
+   "glyph": "wave",
+   "zone": "echo",
+   "pos": [
+    2,
+    "g",
+    4
+   ],
+   "requires": [
+    "echoWall"
+   ],
+   "retireWhen": "echoSeq",
+   "range": 3.5
+  },
+  {
+   "id": "echoSeq",
+   "type": "sequence",
+   "zone": "echo",
+   "pos": [
+    -12,
+    "g1.6",
+    2
+   ],
+   "length": 4,
+   "obelisks": [
+    "echoMoon",
+    "echoSun",
+    "echoLeaf",
+    "echoWave"
+   ],
+   "solves": "The Echo Chamber"
+  },
+  {
+   "id": "echoGate",
+   "type": "mover",
+   "style": "gateBig",
+   "zone": "echo",
+   "pos": [
+    0,
+    "g2.6",
+    -21
+   ],
+   "a": [
+    0,
+    "g2.6",
+    -21
+   ],
+   "b": [
+    0,
+    "g-2.7",
+    -21
+   ],
+   "half": [
+    4,
+    2.6,
+    0.4
+   ],
+   "duration": 2.5,
+   "when": "echoSeq"
   },
   {
    "id": "cp6",
@@ -1034,6 +1565,116 @@
    ]
   },
   {
+   "id": "gondola",
+   "type": "mover",
+   "style": "lift",
+   "zone": "gondola",
+   "pos": [
+    0,
+    0,
+    -6
+   ],
+   "a": [
+    0,
+    0,
+    -6
+   ],
+   "b": [
+    0,
+    16.05,
+    -47
+   ],
+   "half": [
+    2.4,
+    0.2,
+    2.4
+   ],
+   "duration": 12,
+   "when": "gondolaGo"
+  },
+  {
+   "id": "gondolaAboard",
+   "type": "occupancy",
+   "zone": "gondola",
+   "pos": [
+    0,
+    0,
+    -6
+   ],
+   "mover": "gondola",
+   "offset": [
+    0,
+    1,
+    0
+   ],
+   "half": [
+    2.6,
+    1.8,
+    2.6
+   ],
+   "count": 2
+  },
+  {
+   "id": "gondolaEngine",
+   "type": "target",
+   "verb": "power",
+   "style": "machine",
+   "zone": "gondola",
+   "pos": [
+    -4,
+    "g",
+    -1.5
+   ],
+   "duration": 20,
+   "requires": [
+    "slopeSpirit"
+   ]
+  },
+  {
+   "id": "gondolaBrake",
+   "type": "target",
+   "verb": "crystal",
+   "style": "crystal",
+   "zone": "gondola",
+   "pos": [
+    4,
+    "g",
+    -1.5
+   ],
+   "duration": 20,
+   "range": 4.5,
+   "requires": [
+    "cp7"
+   ]
+  },
+  {
+   "id": "gondolaGo",
+   "type": "logic",
+   "op": "all",
+   "in": [
+    "gondolaAboard",
+    "gondolaEngine",
+    "gondolaBrake"
+   ],
+   "latch": true,
+   "solves": "The Gondola"
+  },
+  {
+   "id": "chasmFall",
+   "type": "hazard",
+   "zone": "gondola",
+   "pos": [
+    0,
+    -24,
+    -26
+   ],
+   "half": [
+    60,
+    8,
+    20
+   ]
+  },
+  {
    "id": "cp8",
    "type": "checkpoint",
    "order": 8,
@@ -1058,6 +1699,129 @@
      "g0.1",
      25
     ]
+   ]
+  },
+  {
+   "id": "cliffClimbVine",
+   "type": "target",
+   "verb": "grow",
+   "style": "sprout",
+   "zone": "cliff",
+   "pos": [
+    -2.4,
+    "g",
+    14.6
+   ],
+   "requires": [
+    "cp8"
+   ]
+  },
+  {
+   "id": "cliffClimb",
+   "type": "climb",
+   "style": "vineWall",
+   "zone": "cliff",
+   "pos": [
+    -3.1,
+    "g3.2",
+    12
+   ],
+   "half": [
+    0.6,
+    3.5,
+    2
+   ],
+   "normal": [
+    1,
+    0
+   ],
+   "when": "cliffClimbVine"
+  },
+  {
+   "id": "cliffAnchor",
+   "type": "target",
+   "verb": "freeze",
+   "style": "iceAnchor",
+   "zone": "cliff",
+   "pos": [
+    -6.4,
+    "g6.5",
+    11
+   ],
+   "duration": 16,
+   "range": 3.2,
+   "requires": [
+    "cp8"
+   ]
+  },
+  {
+   "id": "cliffVine",
+   "type": "target",
+   "verb": "grow",
+   "style": "sprout",
+   "zone": "cliff",
+   "pos": [
+    2,
+    "g",
+    8.2
+   ],
+   "requires": [
+    "cp8"
+   ]
+  },
+  {
+   "id": "cliffOpen",
+   "type": "logic",
+   "op": "all",
+   "in": [
+    "cliffAnchor",
+    "cliffVine"
+   ],
+   "latch": true,
+   "solves": "The Cliff Path"
+  },
+  {
+   "id": "cliffBridge",
+   "type": "mover",
+   "style": "bridge",
+   "zone": "cliff",
+   "pos": [
+    0,
+    1.05,
+    0
+   ],
+   "a": [
+    0,
+    -10,
+    0
+   ],
+   "b": [
+    0,
+    1.05,
+    0
+   ],
+   "half": [
+    1.6,
+    0.2,
+    6.6
+   ],
+   "duration": 3,
+   "when": "cliffOpen",
+   "surface": "wood"
+  },
+  {
+   "id": "cliffFall",
+   "type": "hazard",
+   "zone": "cliff",
+   "pos": [
+    0,
+    -26,
+    0
+   ],
+   "half": [
+    40,
+    6,
+    6
    ]
   },
   {
@@ -1150,6 +1914,170 @@
    "surface": "snow"
   },
   {
+   "id": "ball0",
+   "type": "mover",
+   "style": "snowball",
+   "mode": "oscillate",
+   "zone": "chute",
+   "a": [
+    -8,
+    "g1",
+    14
+   ],
+   "b": [
+    8,
+    "g1",
+    14
+   ],
+   "half": [
+    1,
+    1,
+    1
+   ],
+   "period": 3.2,
+   "dwell": 0.25,
+   "phase": 0
+  },
+  {
+   "id": "ballHit0",
+   "type": "hazard",
+   "zone": "chute",
+   "pos": [
+    0,
+    "g1",
+    14
+   ],
+   "half": [
+    1.15,
+    1.2,
+    1.15
+   ],
+   "mover": "ball0"
+  },
+  {
+   "id": "ball1",
+   "type": "mover",
+   "style": "snowball",
+   "mode": "oscillate",
+   "zone": "chute",
+   "a": [
+    -8,
+    "g1",
+    0
+   ],
+   "b": [
+    8,
+    "g1",
+    0
+   ],
+   "half": [
+    1,
+    1,
+    1
+   ],
+   "period": 3.6,
+   "dwell": 0.25,
+   "phase": 0.35
+  },
+  {
+   "id": "ballHit1",
+   "type": "hazard",
+   "zone": "chute",
+   "pos": [
+    0,
+    "g1",
+    0
+   ],
+   "half": [
+    1.15,
+    1.2,
+    1.15
+   ],
+   "mover": "ball1"
+  },
+  {
+   "id": "ball2",
+   "type": "mover",
+   "style": "snowball",
+   "mode": "oscillate",
+   "zone": "chute",
+   "a": [
+    -8,
+    "g1",
+    -14
+   ],
+   "b": [
+    8,
+    "g1",
+    -14
+   ],
+   "half": [
+    1,
+    1,
+    1
+   ],
+   "period": 2.9,
+   "dwell": 0.25,
+   "phase": 0.7
+  },
+  {
+   "id": "ballHit2",
+   "type": "hazard",
+   "zone": "chute",
+   "pos": [
+    0,
+    "g1",
+    -14
+   ],
+   "half": [
+    1.15,
+    1.2,
+    1.15
+   ],
+   "mover": "ball2"
+  },
+  {
+   "id": "ball3",
+   "type": "mover",
+   "style": "snowball",
+   "mode": "oscillate",
+   "zone": "chute",
+   "a": [
+    -8,
+    "g1",
+    -28
+   ],
+   "b": [
+    8,
+    "g1",
+    -28
+   ],
+   "half": [
+    1,
+    1,
+    1
+   ],
+   "period": 3.4,
+   "dwell": 0.25,
+   "phase": 0.15
+  },
+  {
+   "id": "ballHit3",
+   "type": "hazard",
+   "zone": "chute",
+   "pos": [
+    0,
+    "g1",
+    -28
+   ],
+   "half": [
+    1.15,
+    1.2,
+    1.15
+   ],
+   "mover": "ball3"
+  },
+  {
    "id": "cp10",
    "type": "checkpoint",
    "order": 10,
@@ -1174,6 +2102,156 @@
      "g0.1",
      27
     ]
+   ]
+  },
+  {
+   "id": "skyStone0",
+   "type": "mover",
+   "style": "platform",
+   "mode": "oscillate",
+   "zone": "stairs",
+   "a": [
+    -3,
+    0.3,
+    -14.6
+   ],
+   "b": [
+    -3,
+    4.2,
+    -14.6
+   ],
+   "half": [
+    1.4,
+    0.25,
+    1.4
+   ],
+   "period": 2.6,
+   "dwell": 0.4,
+   "phase": 0,
+   "power": "stairsKindle",
+   "slow": "stairsSlow",
+   "slowFactor": 4
+  },
+  {
+   "id": "skyStone1",
+   "type": "mover",
+   "style": "platform",
+   "mode": "oscillate",
+   "zone": "stairs",
+   "a": [
+    -0.2,
+    3.6,
+    -16.8
+   ],
+   "b": [
+    -0.2,
+    8,
+    -16.8
+   ],
+   "half": [
+    1.4,
+    0.25,
+    1.4
+   ],
+   "period": 2.6,
+   "dwell": 0.4,
+   "phase": 0.5,
+   "power": "stairsKindle",
+   "slow": "stairsSlow",
+   "slowFactor": 4
+  },
+  {
+   "id": "skyStone2",
+   "type": "mover",
+   "style": "platform",
+   "mode": "oscillate",
+   "zone": "stairs",
+   "a": [
+    2.6,
+    7.4,
+    -19
+   ],
+   "b": [
+    2.6,
+    11.8,
+    -19
+   ],
+   "half": [
+    1.4,
+    0.25,
+    1.4
+   ],
+   "period": 2.6,
+   "dwell": 0.4,
+   "phase": 0,
+   "power": "stairsKindle",
+   "slow": "stairsSlow",
+   "slowFactor": 4
+  },
+  {
+   "id": "skyStone3",
+   "type": "mover",
+   "style": "platform",
+   "mode": "oscillate",
+   "zone": "stairs",
+   "a": [
+    0.4,
+    11.3,
+    -21
+   ],
+   "b": [
+    0.4,
+    16.15,
+    -21
+   ],
+   "half": [
+    1.4,
+    0.25,
+    1.4
+   ],
+   "period": 2.6,
+   "dwell": 0.4,
+   "phase": 0.5,
+   "power": "stairsKindle",
+   "slow": "stairsSlow",
+   "slowFactor": 4
+  },
+  {
+   "id": "stairsKindle",
+   "type": "target",
+   "verb": "power",
+   "style": "machine",
+   "zone": "stairs",
+   "pos": [
+    6,
+    "g",
+    -11
+   ],
+   "requires": [
+    "cp10"
+   ]
+  },
+  {
+   "id": "stairsSlow",
+   "type": "target",
+   "verb": "slow",
+   "style": "slow",
+   "mover": "skyStone1",
+   "offset": [
+    0,
+    1,
+    0
+   ],
+   "zone": "stairs",
+   "pos": [
+    -0.2,
+    3.6,
+    -16.8
+   ],
+   "duration": 20,
+   "range": 14,
+   "requires": [
+    "cp10"
    ]
   },
   {
@@ -1348,12 +2426,12 @@
  "objectives": [
   {
    "text": "Cross the frozen lake",
-   "luna": "Follow the path round the lake.",
-   "sol": "Follow the path round the lake.",
+   "luna": "The water is too cold to swim. Freeze stepping floes out to the island; Sol follows on your ice. Then light the crystal there.",
+   "sol": "Follow Luna across on her ice, then wake the old engine on the island.",
    "done": "cp1",
    "focus": {
-    "luna": "cp1",
-    "sol": "cp1"
+    "luna": "lakeCrystal",
+    "sol": "lakeEngine"
    }
   },
   {
@@ -1377,33 +2455,61 @@
    }
   },
   {
-   "text": "Start the old mill",
-   "luna": "Follow the path to the mill.",
-   "sol": "Follow the path to the mill.",
+   "text": "Cross the millrace",
+   "luna": "A log swings across the bridge. Slow it with Stillness so you can both get past.",
+   "sol": "Kindle the waterwheel to raise the bridge over the millrace.",
    "done": "cp4",
    "focus": {
-    "luna": "cp4",
-    "sol": "cp4"
+    "luna": "millSlow",
+    "sol": "millWheel"
    }
   },
   {
    "text": "Find a way through the ice caves",
-   "luna": "Follow the tunnel.",
-   "sol": "Follow the tunnel.",
+   "luna": "Moss only grows in light: light the crystal so Sol can grow a vine up the wall. At the ice door, light the crystal as he lights the brazier.",
+   "sol": "Grow the moss into a vine while Luna’s crystal is lit, and climb. At the ice door, kindle the brazier as she lights her crystal.",
    "done": "cp5",
    "focus": {
-    "luna": "cp5",
-    "sol": "cp5"
+    "luna": "caveCrystalA",
+    "sol": "caveMoss"
+   },
+   "steps": {
+    "luna": [
+     {
+      "focus": "caveCrystalA",
+      "text": "Light the crystal so Sol’s moss can grow up the wall, then climb his vine.",
+      "until": {
+       "on": "caveMoss"
+      }
+     },
+     {
+      "focus": "caveCrystalB",
+      "text": "Light the crystal by the ice door at the same moment Sol kindles the brazier."
+     }
+    ],
+    "sol": [
+     {
+      "focus": "caveMoss",
+      "text": "Grow the moss into a vine while Luna’s crystal is lit, then climb it.",
+      "until": {
+       "on": "caveMoss"
+      }
+     },
+     {
+      "focus": "caveBrazier",
+      "text": "Kindle the brazier by the ice door at the same moment Luna lights her crystal."
+     }
+    ]
    }
   },
   {
    "text": "Wake the stones in the echo chamber",
-   "luna": "Cross the chamber.",
-   "sol": "Cross the chamber.",
+   "luna": "Reveal the hidden runes on the wall and keep them showing.",
+   "sol": "Wake the four stones in the order the wall shows. A wrong stone starts the order again.",
    "done": "cp6",
    "focus": {
-    "luna": "cp6",
-    "sol": "cp6"
+    "luna": "echoWall",
+    "sol": "echoWall"
    }
   },
   {
@@ -1418,22 +2524,37 @@
   },
   {
    "text": "Ride the gondola across the chasm",
-   "luna": "Find the way across.",
-   "sol": "Find the way across.",
+   "luna": "Light the brake crystal, then step aboard with Sol.",
+   "sol": "Wake the engine with the spirit’s key, then step aboard with Luna.",
    "done": "cp8",
    "focus": {
-    "luna": "cp8",
-    "sol": "cp8"
+    "luna": "gondolaBrake",
+    "sol": "gondolaEngine"
    }
   },
   {
-   "text": "Cross the cliff path",
-   "luna": "Follow the ledge.",
-   "sol": "Follow the ledge.",
+   "text": "Bridge the gap on the cliff path",
+   "luna": "Climb Sol’s vine up the rock and freeze the anchor on top.",
+   "sol": "Grow a vine up the rock for Luna, then grow the bridge vine by the gap.",
    "done": "cp9",
    "focus": {
-    "luna": "cp9",
-    "sol": "cp9"
+    "luna": "cliffAnchor",
+    "sol": "cliffClimbVine"
+   },
+   "steps": {
+    "sol": [
+     {
+      "focus": "cliffClimbVine",
+      "text": "Grow a vine up the rock so Luna can reach the anchor.",
+      "until": {
+       "on": "cliffClimbVine"
+      }
+     },
+     {
+      "focus": "cliffVine",
+      "text": "Grow the bridge vine by the gap while Luna’s anchor is frozen."
+     }
+    ]
    }
   },
   {
@@ -1448,12 +2569,12 @@
   },
   {
    "text": "Climb the sky stairs",
-   "luna": "Find the way up.",
-   "sol": "Find the way up.",
+   "luna": "Slow the floating stones with Stillness, then step from one to the next.",
+   "sol": "Kindle the engine to wake the floating stones, then climb them with Luna.",
    "done": "cp11",
    "focus": {
-    "luna": "cp11",
-    "sol": "cp11"
+    "luna": "stairsSlow",
+    "sol": "stairsKindle"
    }
   },
   {
@@ -1483,8 +2604,53 @@
    "done": "complete"
   }
  ],
- "barriers": [],
- "blocks": [],
+ "barriers": [
+  {
+   "zone": "echo",
+   "pos": [
+    0,
+    12,
+    -21
+   ],
+   "half": [
+    20,
+    7,
+    0.6
+   ]
+  }
+ ],
+ "blocks": [
+  {
+   "zone": "caves",
+   "pos": [
+    0,
+    "g2.6",
+    8
+   ],
+   "half": [
+    12,
+    2.6,
+    1.6
+   ],
+   "yaw": 0,
+   "tex": "cliff"
+  },
+  {
+   "zone": "cliff",
+   "pos": [
+    -5.5,
+    "g3.2",
+    12
+   ],
+   "half": [
+    2.2,
+    3.2,
+    2.2
+   ],
+   "yaw": 0,
+   "tex": "cliff"
+  }
+ ],
  "statics": [],
  "cinematics": [
   {
@@ -1601,6 +2767,11 @@
   "grass": 0.25,
   "snowfall": 0.55
  },
+ "cave": [
+  104,
+  150,
+  36
+ ],
  "voiceMoods": {},
  "waterfalls": [],
  "mist": [],
