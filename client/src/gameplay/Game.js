@@ -26,6 +26,7 @@ import { HudFeed } from './progression/HudFeed.js';
 import { Soundscape } from './progression/Soundscape.js';
 import { Dialogue } from './progression/Dialogue.js';
 import { PowerFX } from './effects/PowerFX.js';
+import { CHAPTERS } from '@tb/shared/level-data/index.js';
 import { AutoQuality } from '../engine/optimization/AutoQuality.js';
 
 const MAX_STEPS = 6;
@@ -40,8 +41,8 @@ export class Game {
     await Promise.all([initPhysics(), this.loadWorld()]); app.set({ screen: 'menu' }); this.start();
     const code = /^\/play\/([A-Za-z0-9-]+)/.exec(location.pathname)?.[1]; if (await this.net.resumeSession()) return; if (code) app.set({ invite: code.toUpperCase() });
   }
-  async loadWorld() {
-    const g = settings.get().graphics; this.world?.dispose(); const w = new ChapterWorld('forgotten-forest', this.assets, this.renderer, g); await w.load((label) => app.set({ loading: { ...app.get().loading, stage: label } })); this.world = w; this.rig.camera = this.camera; this.menuCamera(0); w.vegetation.prewarm(this.camera); w.atmosphere.update(1, this.camera.position, 0);
+  async loadWorld(id = this.world?.id ?? 'forgotten-forest') {
+    const g = settings.get().graphics; this.world?.dispose(); const w = new ChapterWorld(id, this.assets, this.renderer, g); await w.load((label) => app.set({ loading: { ...app.get().loading, stage: label } })); this.world = w; this.rig.camera = this.camera; this.menuCamera(0); w.vegetation.prewarm(this.camera); w.atmosphere.update(1, this.camera.position, 0);
     this.renderer.configure(w.scene, this.camera, g); app.set({ loading: { ...app.get().loading, stage: 'Preparing shaders' } }); await this.renderer.warm(w.scene, this.camera); this.sound = new Soundscape(w.level); this.dialogue ??= new Dialogue(this);
   }
   bind() {
@@ -51,12 +52,15 @@ export class Game {
     let prev = settings.get(); this.off.push(settings.subscribe(() => { const s = settings.get(); if (s.graphics !== prev.graphics) { clearTimeout(this.regfx); this.regfx = setTimeout(() => this.applyGraphics(), 350); } prev = s; }));
   }
   lost() { if (app.get().error) return; this.stop(); app.set({ error: { title: 'The graphics device was lost', detail: 'Your computer reset its graphics. Reload to continue; your adventure is saved.', retry: 'reload' } }); }
+  /** Load another chapter's world while the room starts it. The next state after loading begins the session. */
+  async switchChapter(id) { if (this.busy) return; this.busy = true; app.set({ applying: `Travelling to ${CHAPTERS.find((c) => c.id === id)?.title ?? 'the next chapter'}` }); try { this.stop(); await this.loadWorld(id); this.start(); } finally { this.busy = false; app.set({ applying: false }); } }
   async applyGraphics() { if (!this.world || this.busy) return; this.busy = true; app.set({ applying: true }); try { const s = this.session, was = this.running; this.stop(); if (s) { s.views.forEach((v) => v.dispose()); s.views.clear(); } await this.loadWorld(); if (was) this.start(); } finally { this.busy = false; app.set({ applying: false }); } }
 
   // ---------------------------------------------------------------- session
   onState(s) {
     this.chat.presence([...s.players].some(([id, p]) => id !== this.net.room?.sessionId && p.connected));
     if (s.phase === 'lobby') { if (this.session) this.endSession(); if (app.get().screen !== 'lobby') { app.set({ screen: 'lobby', paused: false }); audio.playMusic('menu'); } return; }
+    if (!this.session && s.chapter && s.chapter !== this.world.id) { this.switchChapter(s.chapter); return; } // the room plays another chapter than the one loaded
     if (!this.session && s.entities.size >= this.world.level.entities.length) this.beginSession(s); const S = this.session; if (!S) return;
     const now = performance.now(); if (s.tick !== S.lastTick) { S.lastTick = s.tick; S.director.read(s.pair, s.tick); S.predictor.pair = S.director.now ?? null; for (const [id, p] of s.players) { const track = () => ({ interp: new Interpolator(this.world.level, s.entities), out: {} }); if (id !== S.me && !S.remote.has(id)) S.remote.set(id, track()); (id === S.me ? (S.mirror ??= track()) : S.remote.get(id)).interp.push(p, s.tick, now); } } // our own snapshots matter too, while someone carries us
   }

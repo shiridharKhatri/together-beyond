@@ -1,7 +1,7 @@
 import { PARTNER_KINDS } from '../constants/partner.js';
 import { BTN, CHARACTERS, EMOTES, QUICK_MESSAGES } from '../constants/game.js';
 
-export const MSG = { INPUT: 'i', ACK: 'a', EVENTS: 'e', CHOOSE: 'choose', READY: 'ready', START: 'start', EMOTE: 'emote', SAY: 'say', PING: 'mark', SKIP: 'skip', RESTART: 'restart', LOBBY: 'lobby', TIME: 't', SESSION: 'session', NOTICE: 'notice', PARTNER: 'partner', RTC: 'rtc' };
+export const MSG = { INPUT: 'i', ACK: 'a', EVENTS: 'e', CHOOSE: 'choose', READY: 'ready', START: 'start', EMOTE: 'emote', SAY: 'say', PING: 'mark', SKIP: 'skip', RESTART: 'restart', LOBBY: 'lobby', TIME: 't', SESSION: 'session', NOTICE: 'notice', PARTNER: 'partner', RTC: 'rtc', CHAPTER: 'chapter' };
 export const ROOM_NAME = 'adventure';
 export const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // no I, L, O, 0 or 1
 export const CODE_LENGTH = 6;
@@ -47,6 +47,7 @@ export const validators = {
   // Handshake for the optional voice chat. Passed to the partner as it is, so only known shapes of modest size get through.
   [MSG.RTC]: (m) => !!m && typeof m === 'object' && (m.k === 'bye' || ((m.k === 'hello' || m.k === 'hi') && typeof m.muted === 'boolean') || (m.k === 'muted' && typeof m.v === 'boolean') || (m.k === 'sdp' && ['offer', 'answer', 'rollback'].includes(m.type) && text(m.sdp, 12000)) || (m.k === 'ice' && text(m.c, 600) && (m.mid == null || text(m.mid, 32)) && (m.line == null || Number.isInteger(m.line)))) && Object.keys(m).length <= 4,
   [MSG.TIME]: (m) => num(m, 1e15),
+  [MSG.CHAPTER]: (m) => text(m, 40) && /^[a-z-]+$/.test(m),
   [MSG.START]: (m) => m == null, [MSG.SKIP]: (m) => m == null, [MSG.RESTART]: (m) => m == null, [MSG.LOBBY]: (m) => m == null,
 };
 export const cleanName = (s) => String(s ?? '').normalize('NFKC').replace(/[^\p{L}\p{N} '._-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 18);

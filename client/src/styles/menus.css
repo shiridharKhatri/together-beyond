@@ -30,3 +30,6 @@ input[role='switch'] { appearance: none; width: 46px; height: 26px; border-radiu
   .settings .row:has(.segmented) { justify-content: flex-start; gap: 2em; } .settings .row:has(.segmented) > span { flex: 0 0 auto; }
   .settings .keys { display: grid; grid-template-columns: 1fr 1fr; column-gap: 5em; }
 }
+.lobby-chapter { justify-self: start; margin-bottom: .6em; } .lobby-chapter label, .lobby-chapter p { display: flex; align-items: center; gap: .7em; } .lobby-chapter span { color: var(--paper-2); }
+.lobby-chapter select { font: inherit; color: var(--paper); background: rgb(0 0 0 / .45); border: 1px solid rgb(245 238 221 / .35); border-radius: 4px; padding: .35em .6em; }
+.panel .chosen { color: var(--glow); }

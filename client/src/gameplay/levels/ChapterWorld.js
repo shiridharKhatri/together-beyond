@@ -13,13 +13,23 @@ import { env, noiseTex, rgb, smoothstep } from '../../engine/rendering/shared-no
 
 const TEX = { grass: 'ground/grass_d', grassN: 'ground/grass_n', path: 'ground/path_d', dirt: 'ground/dirt_d', dirtN: 'ground/dirt_n', cliff: 'rocks/cliff_d', cliffN: 'rocks/cliff_n', mossy: 'rocks/mossy_d', blocks: 'rocks/blocks_d', blocksN: 'rocks/blocks_n', masonry: 'rocks/masonry_d', masonryN: 'rocks/masonry_n' };
 export const CHAPTER_ASSETS = { 'forgotten-forest': [...Object.values(TEX).map((t) => `textures/${t}.ktx2`), 'hdri/morning.hdr', 'vegetation/nature.glb', 'environments/ruins.glb', 'props/props.glb'] };
+CHAPTER_ASSETS['frozen-peaks'] = CHAPTER_ASSETS['forgotten-forest']; // the same kits and textures, dressed for snow
 
 /** Everything visible in a chapter. Built from level data; updated with synchronised state each frame. */
 export class ChapterWorld {
   constructor(id, assets, renderer, graphics) { Object.assign(this, { id, assets, renderer, graphics, scene: new THREE.Scene(), level: getLevel(id) }); }
   async load(progress = () => {}) {
-    const a = this.assets; await a.expect(CHAPTER_ASSETS[this.id]); const tex = {}, jobs = Object.entries(TEX).map(async ([k, p]) => { tex[k] = await a.texture(`textures/${p}.ktx2`, { srgb: p.endsWith("_d") }); });
-    const [, nature, ruins, props, hdr] = await Promise.all([Promise.all(jobs), a.kit('vegetation/nature.glb'), a.kit('environments/ruins.glb'), a.kit('props/props.glb'), a.hdr('hdri/morning.hdr')]);
+    const a = this.assets, mobile = this.graphics.mobile, tex = {};
+    const entries = Object.entries(TEX).filter(([k]) => !mobile || !['grassN', 'dirtN'].includes(k));
+    const [hdrPath, naturePath, ruinsPath, propsPath] = CHAPTER_ASSETS[this.id].slice(-4);
+    const pathOf = (p) => `textures/${p}.ktx2`;
+    await a.expect([...entries.map(([, p]) => pathOf(p)), hdrPath, naturePath, ruinsPath, propsPath]);
+    const jobs = entries.map(([k, p]) => async () => {
+      tex[k] = await a.texture(pathOf(p), { srgb: p.endsWith('_d'), anisotropy: mobile ? 2 : 8 });
+    });
+    const [nature, ruins, props, hdr] = await a.batch([
+      () => a.kit(naturePath), () => a.kit(ruinsPath), () => a.kit(propsPath), () => a.hdr(hdrPath), ...jobs,
+    ]);
     this.kits = { nature, ruins, props }; this.tex = tex; progress('Growing the forest'); await new Promise((r) => setTimeout(r)); this.build(hdr); return this;
   }
   get characters() { return this.assets.travellers.characters; }
@@ -29,7 +39,7 @@ export class ChapterWorld {
     assets.travellers = await assets.once('travellers', async () => {
       const paths = ['characters/luna/luna.glb', 'characters/sol/sol.glb', 'animations/animations.glb'];
       await assets.expect(paths);
-      const [luna, sol, animations] = await Promise.all(paths.map(path => assets.model(path)));
+      const [luna, sol, animations] = await assets.batch(paths.map(path => () => assets.model(path)));
       return { characters: { luna, sol }, animations };
     });
   }

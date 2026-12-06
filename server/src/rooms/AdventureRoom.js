@@ -2,7 +2,7 @@ import { randomBytes, randomInt } from 'node:crypto';
 import { CloseCode, Room, ServerError, matchMaker } from '@colyseus/core';
 import { CHARACTERS, PATCH_MS, PROTOCOL_VERSION, TICK_RATE } from '@tb/shared/constants/game.js';
 import { CODE_ALPHABET, CODE_LENGTH, MSG, cleanName, decodeInputs, validators } from '@tb/shared/protocol/messages.js';
-import { getLevel } from '@tb/shared/level-data/index.js';
+import { getLevel, playable } from '@tb/shared/level-data/index.js';
 import { AdventureSim } from '@tb/shared/sim/adventure.js';
 import { SIM_FIELDS } from '@tb/shared/sim/character.js';
 import { PAIR_FIELDS } from '@tb/shared/sim/partner.js';
@@ -31,11 +31,12 @@ export class AdventureRoom extends Room {
   async onCreate(options) {
     for (let i = 0; ; i++) { const code = newCode(); if (!(await matchMaker.query({ roomId: code })).length) { this.roomId = code; break; } if (i > 20) throw new ServerError(500, 'Could not allocate a room code'); }
     this.setPrivate(true); // reachable by code only, never listed
-    this.state = new AdventureState(); this.level = getLevel('forgotten-forest'); this.saved = null;
+    this.state = new AdventureState(); this.useChapter(playable(options?.chapter) ? options.chapter : 'forgotten-forest'); this.saved = null;
     this.adventureId = randomBytes(16).toString('hex'); this.state.seed = randomInt(1, 2 ** 31);
     if (options?.resume) {
       const raw = await store.load(options.resume).catch(() => null);
       if (!raw) throw new ServerError(404, 'That saved adventure could not be found.');
+      if (playable(raw.chapter)) this.useChapter(raw.chapter); // a save reopens in its own chapter
       try { this.saved = parseSave(raw, this.level); } catch (e) { throw new ServerError(422, `That save cannot be used: ${e.message}.`); }
       this.adventureId = options.resume; this.state.seed = this.saved.seed; this.state.resumed = true; this.state.checkpoint = this.saved.checkpoint;
       if (this.saved.completed) this.saved = null; // a finished chapter replays from the start
@@ -101,9 +102,11 @@ export class AdventureRoom extends Room {
       case MSG.SKIP: this.sim?.voteSkip(client.sessionId); break;
       case MSG.RESTART: if (this.sim && !this.sim.cinematic && this.state.phase === 'playing') this.sim.restartCheckpoint(); break;
       case MSG.LOBBY: if (!lobby) this.toLobby(); break;
+      case MSG.CHAPTER: if (lobby && client.sessionId === this.state.host && playable(m) && m !== this.state.chapter) { this.useChapter(m); this.saved = null; this.state.checkpoint = 0; this.state.resumed = false; this.adventureId = randomBytes(16).toString('hex'); } break; // a new chapter is a new adventure
       case MSG.TIME: client.send(MSG.TIME, [m, this.state.tick]); break;
     }
   }
+  useChapter(id) { this.level = getLevel(id); this.state.chapter = id; }
   begin(client) {
     const ps = [...this.state.players.values()];
     const problem = ps.length < 2 ? 'Your partner has not joined yet.' : new Set(ps.map((p) => p.char)).size < 2 || ps.some((p) => !p.char) ? 'Each of you needs a different traveller.' : ps.some((p) => !p.ready || !p.connected) ? 'Both players need to be ready.' : null;

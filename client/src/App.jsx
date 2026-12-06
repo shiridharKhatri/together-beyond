@@ -30,7 +30,7 @@ export function App() {
       {s.modal === 'pause' && <PauseMenu game={game} />}
       {s.modal === 'complete' && <ChapterComplete game={game} />}
       {(s.screen === 'menu' || (s.screen === 'playing' && s.modal === 'complete')) && <QuickBar game={game} />}
-      {s.applying && <p className="applying" role="status">Applying graphics settings</p>}
+      {s.applying && <p className="applying" role="status">{typeof s.applying === 'string' ? s.applying : 'Applying graphics settings'}</p>}
       {s.error && <ErrorScreen error={s.error} retry={() => { if (s.error.retry === 'reload') location.reload(); else { app.set({ error: null }); game.boot().catch((e) => app.set({ error: { title: 'Still no luck', detail: e.message, retry: 'reload' } })); } }} />}
     </div>
   );
