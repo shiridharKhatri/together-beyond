@@ -17,6 +17,7 @@ export function loadLevel(json) {
     for (const k of ['a', 'b', 'look', 'from', 'to']) if (Array.isArray(e[k])) out[k] = place(e.zone, e[k]);
     if (e.spawn) out.spawn = e.spawn.map((p) => place(e.zone, p));
     if (e.points) out.points = e.points.map((p) => place(e.zone, p));
+    if (e.gates) out.gates = e.gates.map((g) => [...place(e.zone, g), ...g.slice(3)]); // a race gate may carry its radius
     if (e.shots) out.shots = e.shots.map((s) => ({ ...s, from: place(e.zone, s.from), to: place(e.zone, s.to), look: place(e.zone, s.look), lookTo: place(e.zone, s.lookTo ?? s.look) }));
     return out;
   };

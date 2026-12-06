@@ -169,7 +169,7 @@ export class AdventureRoom extends Room {
   testHook(client, m) {
     if (m?.checkpoint !== undefined && this.sim) {
       const order = this.level.checkpoints[m.checkpoint];
-      const solved = this.level.entities.filter((e) => e.index < order.index && this.sim.puzzles.persistent(e) && e.type !== 'collectible').map((e) => e.id);
+      const solved = this.level.entities.filter((e) => (e.index < order.index || e === order) && this.sim.puzzles.persistent(e) && e.type !== 'collectible').map((e) => e.id); // as a real save would have it: that lantern lit too
       this.saved = { checkpoint: m.checkpoint, solved }; this.createSim();
     }
   }

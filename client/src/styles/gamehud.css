@@ -1,0 +1,9 @@
+/* Chapter 2's game panel, under the objective, and the countdown in the middle of the screen. */
+.game-panel { position: absolute; left: 34px; top: 118px; min-width: 13em; padding: .6em .9em .7em; background: rgb(10 20 18 / .55); border: 1px solid rgb(245 238 221 / .18); border-radius: 8px; }
+.game-panel h3 { font: 700 .95em var(--sans); letter-spacing: .04em; text-transform: uppercase; color: var(--glow); }
+.game-panel p { margin-top: .2em; font-variant-numeric: tabular-nums; }
+.game-time { font: 700 1.6em var(--serif); } .game-time.low { color: var(--bad); }
+.game-big { position: absolute; left: 50%; top: 34%; translate: -50% -50%; font: 700 7em/1 var(--serif); color: var(--glow); text-shadow: 0 4px 18px rgb(0 0 0 / .6); animation: game-pop .9s var(--ease) both; pointer-events: none; }
+@keyframes game-pop { from { scale: 1.6; opacity: 0; } 30% { scale: 1; opacity: 1; } to { opacity: .85; } }
+.touch-hud .game-panel { left: var(--left); top: calc(var(--top) + 64px); font-size: 13px; }
+@media (max-width: 700px) { .game-panel { left: 16px; top: 96px; font-size: .85em; } .game-big { font-size: 4.5em; } }

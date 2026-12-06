@@ -1,8 +1,9 @@
 import { ABILITIES, BTN, EMOTES, FLOE, INTERACT_RANGE, TICK_RATE } from '../constants/game.js';
 import { rng } from './noise.js';
 import { moverPos, rawPhase, setRate, waterLevel } from './movers.js';
+import { GAME_TYPES, gameState, resetGame, updateGames } from './games.js';
 
-const PERSISTENT = new Set(['lever', 'collectible', 'sequence', 'checkpoint', 'story', 'coop']);
+const PERSISTENT = new Set(['lever', 'collectible', 'sequence', 'checkpoint', 'story', 'coop', ...GAME_TYPES]);
 const sec = (s) => Math.round(s * TICK_RATE);
 
 /**
@@ -29,7 +30,7 @@ export class PuzzleSystem {
   initial(e) {
     const st = { on: e.type === 'solid' || e.type === 'climb' ? !e.when : false, t0: 0, until: 0, phase0: e.phase ?? 0, rate: 0, tick0: this.tick, n: 0 };
     if (e.type === 'carryable') Object.assign(st, { x: e.pos[0], y: e.pos[1], z: e.pos[2], holder: '' });
-    return st;
+    return Object.assign(st, gameState(e));
   }
   of(type) { return (this._by ??= Map.groupBy(this.level.entities, (e) => e.type)).get(type) ?? []; }
   persistent(e) { return PERSISTENT.has(e.type) || e.latch || (e.type === 'target' && !e.duration); }
@@ -50,6 +51,7 @@ export class PuzzleSystem {
       if (e.type === 'carryable') { if (!(e.doneWhen && this.cond(e.doneWhen))) Object.assign(st, { x: e.pos[0], y: e.pos[1], z: e.pos[2], holder: '' }); }
       else if (['target', 'reveal', 'obelisk'].includes(e.type)) Object.assign(st, { on: false, until: 0 });
       else if (e.type === 'sequence') st.n = 0;
+      else if (GAME_TYPES.has(e.type)) resetGame(this, e, tick);
     }
     this.floes.fill(null); this.emit('reset', {}, tick);
   }
@@ -183,6 +185,7 @@ export class PuzzleSystem {
       st.n = this.cond(e.requires) && near.length >= 2 && near[0].char !== near[1].char ? st.n + 1 : Math.max(0, st.n - 3);
       if (st.n >= sec(e.hold)) this.set(e, true, tick);
     }
+    updateGames(this, tick, live);
     for (const e of this.logic) {
       const st = S.get(e.id);
       if (e.type === 'waterFull') { this.set(e, S.get(e.water).rate >= 0 && rawPhase(S.get(e.water), tick) >= 0.96, tick); continue; }

@@ -11,11 +11,12 @@ const OUT = path.resolve(import.meta.dirname, '../../shared/level-data/frozen-pe
 // (the chasm and the sky stairs) are taken by gondola and floating stones instead.
 const valley = [
   [500, 0, 6, 24], [446, 0, 6, 24], [428, 0, 6, 34], [356, 0, 6, 34], [342, 0, 6.5, 22], [300, 6, 8, 22],
-  [284, 2, 10, 24], [262, -6, 13, 26], [232, -6, 14, 26], [218, 0, 16, 16], [204, 6, 18, 18], [172, 6, 19, 18],
+  [295, 6, 8.5, 8], [287, 4, 9.5, 8], [278, -2, 11, 24], [262, -6, 13, 26], [232, -6, 14, 26], [226, -2, 15, 8],
+  [218, 0, 16, 8], [210, 6, 17.5, 18], [172, 6, 19, 18],
   [160, 0, 22, 12], [150, 0, 24, 10], [104, 0, 26, 10], [94, -6, 27, 18], [56, -6, 28, 18], [44, 0, 29, 14],
   [-26, 0, 44, 14], [-34, 4, 44, 16], [-46, 4, 44, 16], [-86, 4, 60, 16], [-98, -6, 60, 8], [-150, -6, 64, 8],
-  [-160, 0, 64, 12], [-234, 0, 84, 10], [-244, 0, 84, 18], [-298, 0, 84, 18], [-302, 0, 100, 24], [-380, 0, 100, 24],
-  [-392, 0, 102, 26], [-500, 0, 102, 26],
+  [-160, 0, 64, 12], [-234, 0, 84, 10], [-244, 0, 84, 18], [-298, 0, 84, 18], [-302, 0, 100, 24], [-378, 0, 100, 24],
+  [-383, 0, 100.5, 8], [-389, 0, 101, 8], [-396, 0, 102, 26], [-500, 0, 102, 26],
 ];
 
 const zones = [
@@ -35,39 +36,65 @@ const features = [
 
 const entities = [], objectives = [], statics = [], trails = [], barriers = [], blocks = [];
 const add = (e) => { entities.push(e); return e; };
+const both = (text) => ({ luna: text, sol: text });
+const lap = (gates, n) => Array.from({ length: n }, () => gates).flat();
 
-// ---------------------------------------------------------------- lanterns: one per stop, reached in order
-const stops = [
-  ['trailhead', [0, 'g', 6], [[-2, 'g0.1', 10], [2, 'g0.1', 10]], 'Cross the frozen lake'],
-  ['lake', [0, 'g', -30], null, 'Race around the lake'],
-  ['meadow', [0, 'g', -8], null, 'Catch the snow hares in Pine Hollow'],
-  ['hollow', [0, 'g', -22], null, 'Start the old mill'],
-  ['mill', [0, 'g', -14], null, 'Find a way through the ice caves'],
-  ['caves', [0, 'g', -18], null, 'Wake the stones in the echo chamber'],
-  ['echo', [0, 'g', -16], null, 'Chase the wind spirit up the slope'],
-  ['slope', [0, 'g', -26], null, 'Ride the gondola across the chasm'],
-  ['gondola', [0, 'g', -50], null, 'Cross the cliff path'],
-  ['cliff', [0, 'g', -22], null, 'Run the avalanche chute'],
-  ['chute', [0, 'g', -40], null, 'Climb the sky stairs'],
-  ['stairs', [0, 'g', -32], null, 'Catch the wind spirit in the ruins'],
-  ['ruins', [0, 'g', -52], null, 'Ring the bell at the summit'],
-  ['summit', [0, 'g', -6], null, ''],
+// ---------------------------------------------------------------- the games
+// A snowdrift fills each narrow pass until the game before it is won, so nobody can walk round a game.
+const drift = (id, zone, pos, half, until) => add({ id, type: 'solid', style: 'snowbank', zone, pos, half, when: `!${until}`, surface: 'snow' });
+
+add({ id: 'meadowRace', type: 'race', zone: 'meadow', pos: [0, 'g', 16], radius: 3.2, time: 75, requires: ['cp1'], solves: 'The Lake Race',
+  gates: lap([[-12, 'g', 8], [-14, 'g', -6], [-4, 'g', -14], [10, 'g', -10], [14, 'g', 4], [6, 'g', 14], [0, 'g', 16, 3.2]], 2) });
+drift('meadowDrift', 'meadow', [-2, 'g1.6', -27], [11, 3, 1.4], 'meadowRace');
+
+const hares = [[-12, 10], [10, 12], [-14, -8], [12, -6], [0, -14], [2, 4]];
+add({ id: 'hollowHares', type: 'herd', zone: 'hollow', pos: [0, 'g', 0], half: [17, 15], time: 80, requires: ['cp2'], solves: 'The Snow Hares' });
+hares.forEach(([x, z], i) => add({ id: `hare${i}`, type: 'critter', herd: 'hollowHares', zone: 'hollow', pos: [x, 'g', z] }));
+drift('hollowDrift', 'hollow', [4, 'g1.6', -28], [11, 3, 1.4], 'hollowHares');
+
+add({ id: 'slopeSpirit', type: 'spirit', zone: 'slope', pos: [0, 'g1.4', 30], speed: 8, startle: 6, reach: 2.6, requires: ['cp6'], solves: 'The Wind Spirit',
+  points: [[0, 'g1.4', 30], [-6, 'g1.6', 20], [5, 'g1.4', 8], [-5, 'g1.8', -4], [6, 'g1.4', -16], [-2, 'g1.4', -28]], rests: [0, 2, 4, 5] });
+
+add({ id: 'chuteRace', type: 'race', zone: 'chute', pos: [0, 'g', 32], radius: 3.2, time: 32, requires: ['cp9'], solves: 'The Avalanche Run',
+  gates: [[-5, 'g', 20], [5, 'g', 6], [-5, 'g', -8], [5, 'g', -22], [0, 'g', -36, 3.4]] });
+drift('chuteDrift', 'chute', [0, 'g1.6', -42], [13, 3, 1.4], 'chuteRace');
+
+add({ id: 'ruinsSpirit', type: 'spirit', zone: 'ruins', pos: [0, 'g1.4', 30], speed: 9, startle: 7, reach: 2.6, requires: ['cp11'], solves: 'The Last Run',
+  points: [[0, 'g1.4', 30], [-14, 'g1.6', 22], [-16, 'g1.4', 6], [-4, 'g2', -2], [12, 'g1.6', -6], [16, 'g1.4', -20], [4, 'g1.8', -30], [-10, 'g1.4', -36], [0, 'g1.4', -34]], rests: [0, 2, 4, 6, 8] });
+drift('ruinsDrift', 'ruins', [0, 'g1.6', -45], [11, 3, 1.4], 'ruinsSpirit');
+
+// ---------------------------------------------------------------- stages: a lantern, then the task that opens the way on
+// Puzzle stops not built yet ask only for the next lantern.
+const stages = [
+  ['trailhead', [0, 'g', 6], 'Cross the frozen lake', null, both('Follow the path round the lake.')],
+  ['meadow', [-4, 'g', 22], 'Race around the meadow', 'meadowRace', { luna: 'Stand in the start ring together. Pass every gate, twice round.', sol: 'Stand in the start ring together. Pass every gate, twice round.' }, 'meadowRace'],
+  ['hollow', [0, 'g', 22], 'Catch the snow hares', 'hollowHares', { luna: 'They run from whoever is closest. Drive them towards Sol.', sol: 'They run from whoever is closest. Drive them towards Luna.' }, 'hare0'],
+  ['mill', [0, 'g', 12], 'Start the old mill', null, both('Follow the path to the mill.')],
+  ['caves', [0, 'g', 24], 'Find a way through the ice caves', null, both('Follow the tunnel.')],
+  ['echo', [0, 'g', 16], 'Wake the stones in the echo chamber', null, both('Cross the chamber.')],
+  ['slope', [0, 'g', 34], 'Catch the wind spirit', 'slopeSpirit', both('It flies from one of you. Walk up to it together, from two sides.'), 'slopeSpirit'],
+  ['gondola', [0, 'g', 4], 'Ride the gondola across the chasm', null, both('Find the way across.')],
+  ['cliff', [0, 'g', 22], 'Cross the cliff path', null, both('Follow the ledge.')],
+  ['chute', [0, 'g', 38], 'Run the avalanche chute', 'chuteRace', both('Stand in the start ring together, then race to the top.'), 'chuteRace'],
+  ['stairs', [0, 'g', 24], 'Climb the sky stairs', null, both('Find the way up.')],
+  ['ruins', [0, 'g', 36], 'Catch the wind spirit in the ruins', 'ruinsSpirit', both('Its last run. Corner it together.'), 'ruinsSpirit'],
+  ['summit', [0, 'g', 14], 'Ring the bell at the summit', 'complete', both('Stand by the bell and hold the cooperate button together.'), 'bell'],
 ];
-stops.forEach(([zone, pos, spawn, next], i) => {
-  add({ id: `cp${i}`, type: 'checkpoint', order: i, zone, pos, radius: i ? 9 : 0, ...(i ? { requires: [`cp${i - 1}`] } : {}), spawn: spawn ?? [[-1.5, 'g0.1', pos[2] + 3], [1.5, 'g0.1', pos[2] + 3]] });
-});
-
-// ---------------------------------------------------------------- the end: ring the bell together
-add({ id: 'bell', type: 'coop', zone: 'summit', pos: [0, 'g', -10], radius: 4, hold: 2.5, requires: ['cp13'] });
-add({ id: 'complete', type: 'logic', op: 'all', in: ['bell'], latch: true, solves: 'The Frozen Peaks' });
-
-// Until each stop has its puzzle, its objective is reaching the next lantern.
-stops.forEach(([zone, , , next], i) => {
-  if (i === stops.length - 1) return;
-  const last = i === stops.length - 2;
-  objectives.push({ text: next, luna: last ? 'Stand by the bell and hold the cooperate button together.' : 'Follow the path up the mountain.', sol: last ? 'Stand by the bell and hold the cooperate button together.' : 'Follow the path up the mountain.', done: last ? 'complete' : `cp${i + 1}`, focus: { luna: last ? 'bell' : `cp${i + 1}`, sol: last ? 'bell' : `cp${i + 1}` } });
+// Entities are listed in route order (tests and saves treat everything before a lantern as behind you), so each
+// game is moved to just after the lantern that starts it.
+const games = entities.splice(0);
+stages.forEach(([zone, pos, text, done, hints, focus], i) => {
+  const prev = stages[i - 1];
+  add({ id: `cp${i}`, type: 'checkpoint', order: i, zone, pos, radius: i ? 9 : 0, ...(i ? { requires: [prev[3] ?? `cp${i - 1}`] } : {}), spawn: i ? [[pos[0] - 1.5, 'g0.1', pos[2] + 3], [pos[0] + 1.5, 'g0.1', pos[2] + 3]] : [[-2, 'g0.1', 10], [2, 'g0.1', 10]] });
+  for (const g of games.filter((x) => x.requires?.[0] === `cp${i}`)) { add(g); for (const c of games.filter((y) => y.herd === g.id || y.when === `!${g.id}`)) add(c); }
+  const target = done ?? `cp${i + 1}`;
+  objectives.push({ text, ...hints, done: target, focus: { luna: focus ?? `cp${i + 1}`, sol: focus ?? `cp${i + 1}` } });
 });
 objectives.push({ text: 'The mountain remembers', luna: '', sol: '', done: 'complete' });
+
+// ---------------------------------------------------------------- the end: ring the bell together
+add({ id: 'bell', type: 'coop', zone: 'summit', pos: [0, 'g', -10], radius: 4, hold: 2.5, requires: ['cp12'] });
+add({ id: 'complete', type: 'logic', op: 'all', in: ['bell'], latch: true, solves: 'The Frozen Peaks' });
 
 // ---------------------------------------------------------------- paths
 trails.push({ width: 1.4, points: [[0, 'g', 470], [0, 'g', 430], [-22, 'g', 412], [-26, 'g', 392], [-22, 'g', 372], [0, 'g', 350], [6, 'g', 318], [-4, 'g', 280], [-6, 'g', 250], [2, 'g', 214], [6, 'g', 188], [4, 'g', 166], [0, 'g', 128], [-6, 'g', 74], [0, 'g', 40], [0, 'g', -20], [4, 'g', -40]] });
@@ -93,7 +120,7 @@ const level = {
   look: { snow: 1, trees: 'alpine', grass: 0.25, snowfall: 0.55 },
   voiceMoods: {}, waterfalls: [], mist: [], shafts: [],
   menuShot: { from: [-10, 14, 470], look: [0, 10, 400], sway: 1.2 }, lobbyShot: { pos: [0, 6, 458] },
-  skies: [[0, 'alpine', 'clear'], [7, 'afternoon', 'clear'], [10, 'golden', 'clear'], [12, 'sunset', 'clear']],
+  skies: [[0, 'alpine', 'clear'], [6, 'afternoon', 'clear'], [9, 'golden', 'clear'], [11, 'sunset', 'clear']],
 };
 writeFileSync(OUT, JSON.stringify(level, null, 1) + '\n');
 console.log(`wrote ${path.relative(process.cwd(), OUT)}: ${entities.length} entities, ${objectives.length} objectives`);

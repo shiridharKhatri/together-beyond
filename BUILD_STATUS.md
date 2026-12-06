@@ -1,6 +1,6 @@
 # Build status
 
-Last updated 5 December 2026. Chapter 1 is playable from beginning to ending by two people over a private room. Chapters 2 to 5 are listed in the menu and not built.
+Last updated 5 December 2026. Chapter 1 is playable from beginning to ending by two people over a private room. Chapter 2, The Frozen Peaks, is being built: its route, snow and five games work; its puzzles, story and voices are not done yet. Chapters 3 to 5 are listed in the menu and not built.
 
 ## Working
 
@@ -11,6 +11,23 @@ Last updated 5 December 2026. Chapter 1 is playable from beginning to ending by 
 - Opening and ending cinematics plus three scenic ones, with captions and two-player skip voting
 - WebGPU and WebGL 2 renderers, four presets, dynamic resolution, graphics, sound, key binding and comfort settings
 - Level editor (`/?editor`) and asset gallery (`/?gallery`) in development
+
+## Seventh pass: Chapter 2, The Frozen Peaks (in progress, 6 December 2026, Claude)
+
+The plan is in `docs/chapter-2.md`. Done so far:
+
+- **Choosing a chapter.** The Chapters menu starts a room on the chosen chapter, the host can switch it in the lobby, saves reopen in their own chapter, and Chapter Complete offers the next one. Checked with two browsers.
+- **The route.** `scripts/levels/frozen-peaks.mjs` builds a 1,000 m valley that climbs from 6 m to 102 m: a frozen lake, a meadow, Pine Hollow, a mill, ice caves, an echo chamber, a slope, a chasm, a cliff path, an avalanche chute, sky stairs, sky ruins and a summit bell. There are 13 lanterns, and a narrow pass blocked by a snowdrift after each game.
+- **The snow look.** Snow on the ground and rock tops with trodden paths, pines with snow on their branches and a few bare trees, sparse frosted grass, falling snow, and cold alpine light that warms to a sunset at the top. Chapter 1 is unchanged.
+- **Five games** (`shared/sim/games.js`, run by the server like every puzzle):
+  - **The Lake Race:** two laps of 7 gates around the meadow, starting together from a ring with a countdown, with your next gate lit.
+  - **The Snow Hares:** 6 glowing hares that run from whoever is closest, caught by touch, all within 80 seconds.
+  - **The Wind Spirit:** it flies to its next stone when one of you comes near, freezes when you close in together, and is caught when you both reach it.
+  - **The Avalanche Run:** a race up the chute.
+  - **The Last Run:** the spirit's final, faster chase through the ruins.
+  A panel shows the countdown, gates, the partner's progress and the time, and the result is announced. Unit tests cover the gate order, timeouts, fleeing and catching, and the cornering rule. In two browsers, scripted players finished the race and caught 5 of 6 hares in 28 seconds.
+
+Not yet: the puzzles at the lake, mill, caves, echo chamber, gondola, cliff and sky stairs (those stops only ask you to walk on for now); rolling snowballs on the avalanche run; the story scenes and voiced lines; and a scripted route through the whole chapter for the end-to-end test.
 
 ## Sixth pass: four powers that look and feel different (5 December 2026, Claude)
 

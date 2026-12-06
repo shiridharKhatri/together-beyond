@@ -6,6 +6,7 @@ import { emitter } from '../../engine/weather/Particles.js';
 import { waterfallMesh } from '../../engine/water/WaterView.js';
 import { LightSource } from '../../engine/rendering/LightPool.js';
 import { HUE } from '../characters/CharacterView.js';
+import { GAME_VIEWS } from './GameViews.js';
 import { beacon, blockGeometry, createMaterials, crystalCluster, gear, giantMushroom, glow, glyphPlane, ice, merge, mushroomMaterials, put, tube } from './pieces.js';
 
 const V = new THREE.Vector3();
@@ -67,6 +68,7 @@ export class EntityViews {
     const P = [0, 0, 0]; return { group: g, rate: 1, moving: true, update: (k, st, { tick, dt }) => { moverPos(e, st, tick, P); g.position.set(...P); extra?.(st, dt); } };
   }
   make_solid(e) {
+    if (e.style === 'snowbank') return this.snowbank(e);
     const g = this.at(e), H = e.half, r = rng(e.index + 3);
     if (e.style === 'vineBridge') {
       const L = [], len = H[2]; for (let s = 0; s < 11; s++) { const x0 = (s / 10 - 0.5) * H[0] * 1.95, ph = r() * 6; L.push(tube(Array.from({ length: 12 }, (_, i) => { const t = i / 11; return [x0 + Math.sin(t * 9 + ph) * 0.2, -0.02 - Math.sin(t * Math.PI) * 0.05 + Math.sin(t * 14 + ph) * 0.035, len - t * 2 * len]; }), 0.15, 60, false)); } for (const s of [-1, 1]) L.push(tube(Array.from({ length: 12 }, (_, i) => { const t = i / 11; return [s * (H[0] + 0.12), 0.75 + Math.sin(t * 8 + s) * 0.13 - Math.sin(t * Math.PI) * 0.2, len - t * 2 * len]; }), 0.07, 60, false)); for (let i = 0; i < 18; i++) { const z = len - (i + 0.5) / 18 * len * 2, s = i % 2 ? 1 : -1; L.push(tube([[s * H[0], 0, z], [s * (H[0] + 0.2), 0.35, z + 0.1], [s * (H[0] + 0.12), 0.75, z]], 0.04, 6, false)); }
@@ -94,3 +96,4 @@ export class EntityViews {
   bounce(pos) { let best = null, d = 4; for (const v of this.views) if ('squash' in v) { const q = v.group.position.distanceTo(pos); if (q < d) { d = q; best = v; } } if (best) best.squash = 1; }
   dispose() { this.group.traverse((o) => { if (o.isMesh && !o.isInstancedMesh) o.geometry.dispose(); }); this.group.removeFromParent(); }
 }
+Object.assign(EntityViews.prototype, GAME_VIEWS); // Chapter 2's games

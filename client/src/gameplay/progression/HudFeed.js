@@ -1,6 +1,7 @@
 import * as THREE from 'three/webgpu';
 import { ABILITIES } from '@tb/shared/constants/game.js';
 import { hud } from '../../stores/store.js';
+import { raceOrder } from '../puzzles/GameViews.js';
 
 const V = new THREE.Vector3(), VERB = { freeze: 'Freeze', crystal: 'Light the crystal', reveal: 'Reveal the runes', slow: 'Slow it down', grow: 'Grow', power: 'Kindle', move: 'Move' };
 /** Turns simulation state into the few facts the HUD shows. Runs at 10 Hz; markers are positioned directly on DOM nodes. */
@@ -33,7 +34,24 @@ export class HudFeed {
     if (now < this.next) return; this.next = now + 100; const s = S.state, h = S.helper, st = s.entities, prompts = [], aim = this.game.rig.forward; h.tick = S.clock.tick;
     const ab = ABILITIES[S.char], slots = {}; if (!s.cinematic) { for (const slot of ['primary', 'secondary']) { const t = h.findTarget(S.char, slot, me, aim); slots[slot] = t ? { verb: VERB[t.verb], ready: h.cond(t.requires), on: st.get(t.id).on } : null; if (t && !st.get(t.id).on) prompts.push({ action: slot === 'primary' ? 'ability' : 'ability2', text: VERB[t.verb], dim: !h.cond(t.requires) }); } const i = h.findInteract(me, me.carrying); if (me.carrying) prompts.push({ action: 'interact', text: 'Set it down' }); else if (i) prompts.push({ action: 'interact', text: i.type === 'lever' ? 'Pull the lever' : 'Carry the hearthstone' }); const c = h.coopNear(me), near = ps && Math.hypot(ps.x - me.x, ps.z - me.z) < 3.4, q = S.director.now; if (c) prompts.push({ action: 'coop', text: 'Hold together' }); else if (near && !q && !me.carrying && !hud.get().partnerMenu) prompts.push({ action: 'coop', text: 'Together', quiet: true }); }
     const timers = []; for (const e of lvl.entities) if ((e.type === 'target' || e.type === 'reveal') && e.duration) { const x = st.get(e.id); if (x.on && x.until > S.clock.tick && !(e.retireWhen && st.get(e.retireWhen).on)) timers.push({ id: e.id, verb: VERB[e.verb], owner: ['freeze', 'crystal', 'reveal', 'slow'].includes(e.verb) ? 'luna' : 'sol', left: Math.ceil((x.until - S.clock.tick) / 60), total: e.duration }); }
-    let mem = 0; for (const e of lvl.entities) if (e.type === 'collectible' && st.get(e.id).on) mem++; const coop = st.get(lvl.entities.find((e) => e.type === 'coop')?.id ?? ''), patch = { objective: obj?.text, hint: this.hint, abilities: { char: S.char, primary: ab.primary.name, secondary: ab.secondary.name, does: [ab.primary.does, ab.secondary.does], slots }, checkpoint: s.checkpoint, memories: mem, coop: coop && !coop.on ? Math.min(1, coop.n / 150) : 0, partner: partner ? { name: partner[1].name, char: partner[1].char, distance: ps ? Math.round(Math.hypot(ps.x - me.x, ps.z - me.z)) : 0 } : null }; const keep = (k, v) => { if (JSON.stringify(hud.get()[k]) !== JSON.stringify(v)) patch[k] = v; }; keep('prompts', prompts); keep('timers', timers); if (JSON.stringify(patch.abilities) === JSON.stringify(hud.get().abilities)) delete patch.abilities; if (JSON.stringify(patch.partner) === JSON.stringify(hud.get().partner)) delete patch.partner; hud.set(patch);
+    let mem = 0; for (const e of lvl.entities) if (e.type === 'collectible' && st.get(e.id).on) mem++; const coop = st.get(lvl.entities.find((e) => e.type === 'coop')?.id ?? ''), patch = { objective: obj?.text, hint: this.hint, abilities: { char: S.char, primary: ab.primary.name, secondary: ab.secondary.name, does: [ab.primary.does, ab.secondary.does], slots }, checkpoint: s.checkpoint, memories: mem, coop: coop && !coop.on ? Math.min(1, coop.n / 150) : 0, partner: partner ? { name: partner[1].name, char: partner[1].char, distance: ps ? Math.round(Math.hypot(ps.x - me.x, ps.z - me.z)) : 0 } : null }; const keep = (k, v) => { if (JSON.stringify(hud.get()[k]) !== JSON.stringify(v)) patch[k] = v; }; keep('prompts', prompts); keep('timers', timers); keep('game', this.games(S, lvl, st, me)); if (JSON.stringify(patch.abilities) === JSON.stringify(hud.get().abilities)) delete patch.abilities; if (JSON.stringify(patch.partner) === JSON.stringify(hud.get().partner)) delete patch.partner; hud.set(patch);
+  }
+  /** The panel for whichever Chapter 2 game is under way or waiting nearby. */
+  games(S, lvl, st, me) {
+    const tick = S.clock.tick, left = (until) => Math.max(0, Math.ceil((until - tick) / 60)), partner = S.char === 'luna' ? 'Sol' : 'Luna', i = S.char === 'luna' ? 0 : 1;
+    for (const e of lvl.entities) {
+      if (!['race', 'herd', 'spirit'].includes(e.type)) continue; const s = st.get(e.id); if (!s || s.on || !S.helper.cond(e.requires)) continue;
+      if (e.type === 'race') {
+        const o = raceOrder(s), of = e.gates.length, near = Math.hypot(me.x - e.pos[0], me.z - e.pos[2]) < 30;
+        if (s.n === 0) { if (near) return { kind: 'race', title: e.solves ?? 'Race', lines: ['Stand in the start ring together'] }; continue; }
+        if (s.n === 1) return { kind: 'race', title: e.solves ?? 'Race', lines: ['Get ready'], big: String(Math.max(1, left(s.t0))) };
+        const mine = o[2 + i] ? 'You finished!' : `Gate ${o[i]} of ${of}`, theirs = o[3 - i] ? `${partner} finished` : `${partner}: ${o[1 - i]} of ${of}`;
+        return { kind: 'race', title: e.solves ?? 'Race', lines: [mine, theirs], time: left(s.until), big: tick - s.t0 < 50 ? 'Go!' : null };
+      }
+      if (e.type === 'herd') { if (s.n !== 1) continue; const all = lvl.entities.filter((c) => c.type === 'critter' && c.herd === e.id), got = all.filter((c) => st.get(c.id)?.on).length; return { kind: 'herd', title: e.solves ?? 'Catch them', lines: [`Caught ${got} of ${all.length}`], time: left(s.until) }; }
+      if (e.type === 'spirit' && Math.hypot(me.x - s.x, me.z - s.z) < 40) return { kind: 'spirit', title: e.solves ?? 'Wind spirit', lines: [s.rate > 0 ? 'It is getting away!' : 'Walk up to it together'] };
+    }
+    return null;
   }
   /** Project a world point to a DOM marker, clamped to the screen edge with an arrow when off-screen. */
   place(id, pos, me) {
